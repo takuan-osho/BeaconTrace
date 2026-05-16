@@ -17,3 +17,7 @@ layout.
 - Derived ADR: [ADR-ifyc8](adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - Implementation task: [T-4ynzy](tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)
 - Active analysis: [AN-e3s2i](analysis/AN-e3s2i-target-ui-ux-gap-analysis.md)
+- Active requirement: [FR-cf9il](requirements/FR-cf9il-target-ui-analysis-surface.md)
+- Visual confidence requirement: [NFR-ubj4m](requirements/NFR-ubj4m-visual-verification-confidence.md)
+- Analysis surface ADR: [ADR-esxfh](adr/ADR-esxfh-native-analysis-surface-rendering.md)
+- Active task: [T-smuj7](tasks/T-smuj7-improve-analysis-surface/design.md)

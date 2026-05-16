@@ -12,9 +12,9 @@
 ## Links
 
 - **Analysis**: N/A - This document is the comparison analysis
-- **Requirements**: [FR-5nsmh](../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
-- **Related ADRs**: [ADR-ifyc8](../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
-- **Tasks**: [T-4ynzy](../tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)
+- **Requirements**: [FR-5nsmh](../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md), [FR-cf9il](../requirements/FR-cf9il-target-ui-analysis-surface.md), [NFR-ubj4m](../requirements/NFR-ubj4m-visual-verification-confidence.md)
+- **Related ADRs**: [ADR-ifyc8](../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md), [ADR-esxfh](../adr/ADR-esxfh-native-analysis-surface-rendering.md)
+- **Tasks**: [T-4ynzy](../tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md), [T-smuj7](../tasks/T-smuj7-improve-analysis-surface/design.md)
 - **Issue**: N/A - No issue linked
 - **PR**: N/A - Not yet submitted
 
@@ -143,8 +143,11 @@ The work should be split into analysis-facing product behavior:
 
 1. Should BeaconTrace copy the target UI's independent panel tabs, or should
    it use a native macOS segmented-control model with clearer state ownership?
+   Initial direction: use native segmented controls with explicit panel labels.
 2. Should channel-overlap rendering stay in Swift Charts, or is a SwiftUI
    `Canvas`-based custom view now justified by the analysis requirement?
+   Initial direction: prefer Swift Charts for range bars and axis semantics;
+   use Canvas only if overlap curves remain unreadable after a Charts attempt.
 3. What is the minimum supported window size for the analysis dashboard?
 4. Should CSV export include signal-quality percentage, or should it remain a
    UI-only derived value?

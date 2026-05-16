@@ -3,12 +3,18 @@ import SwiftUI
 
 @main
 struct BeaconTraceApp: App {
-    @State private var scanStore = ScanStore(
-        scanner: CoreWLANScanner(),
-        locationPermissionService: LocationPermissionService()
-    )
+    @State private var scanStore: ScanStore
 
     init() {
+        let usesFixtures = Self.usesFixtures()
+        _scanStore = State(
+            initialValue: ScanStore(
+                scanner: usesFixtures ? FixtureWiFiScanner() : CoreWLANScanner(),
+                locationPermissionService: LocationPermissionService(),
+                startsAuthorized: usesFixtures
+            )
+        )
+
         let application = NSApplication.shared
         application.setActivationPolicy(.regular)
         application.activate(ignoringOtherApps: true)
@@ -24,5 +30,22 @@ struct BeaconTraceApp: App {
         Settings {
             SettingsView()
         }
+    }
+
+    private static func usesFixtures() -> Bool {
+        if ProcessInfo.processInfo.arguments.contains("--fixture-mode") {
+            return true
+        }
+        if ProcessInfo.processInfo.environment["BEACONTRACE_FIXTURE_MODE"] == "1" {
+            return true
+        }
+        if (Bundle.main.object(forInfoDictionaryKey: "BeaconTraceFixtureMode") as? Bool) == true {
+            return true
+        }
+        if Bundle.main.url(forResource: "fixture-mode", withExtension: nil) != nil {
+            return true
+        }
+        return FileManager.default.fileExists(atPath: Bundle.main.bundlePath + "/Contents/Resources/fixture-mode")
+            || FileManager.default.fileExists(atPath: "/tmp/beacontrace-fixture-mode")
     }
 }

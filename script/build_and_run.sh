@@ -56,6 +56,16 @@ cat >"$INFO_PLIST" <<PLIST
 PLIST
 
 open_app() {
+  rm -f "$APP_CONTENTS/Resources/fixture-mode"
+  rm -f /tmp/beacontrace-fixture-mode
+  /usr/bin/open -n "$APP_BUNDLE"
+}
+
+run_fixture_app() {
+  mkdir -p "$APP_CONTENTS/Resources"
+  : > "$APP_CONTENTS/Resources/fixture-mode"
+  : > /tmp/beacontrace-fixture-mode
+  /usr/bin/plutil -insert BeaconTraceFixtureMode -bool YES "$INFO_PLIST"
   /usr/bin/open -n "$APP_BUNDLE"
 }
 
@@ -79,8 +89,16 @@ case "$MODE" in
     sleep 2
     pgrep -x "$APP_NAME" >/dev/null
     ;;
+  --fixture|fixture)
+    run_fixture_app
+    ;;
+  --verify-fixture|verify-fixture)
+    run_fixture_app
+    sleep 2
+    pgrep -x "$APP_NAME" >/dev/null
+    ;;
   *)
-    echo "usage: $0 [run|--debug|--logs|--telemetry|--verify]" >&2
+    echo "usage: $0 [run|--debug|--logs|--telemetry|--verify|--fixture|--verify-fixture]" >&2
     exit 2
     ;;
 esac

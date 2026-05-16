@@ -22,15 +22,20 @@ final class ScanStore {
     @ObservationIgnored private let scanner: any WiFiScanning
     @ObservationIgnored private let scheduler = ScanScheduler()
     @ObservationIgnored private let locationPermissionService: LocationPermissionService
+    @ObservationIgnored private let ignoresLocationAuthorizationChanges: Bool
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var autoScanTask: Task<Void, Never>?
 
-    init(scanner: any WiFiScanning, locationPermissionService: LocationPermissionService) {
+    init(scanner: any WiFiScanning, locationPermissionService: LocationPermissionService, startsAuthorized: Bool = false) {
         self.scanner = scanner
         self.locationPermissionService = locationPermissionService
-        self.locationState = locationPermissionService.authorizationState
+        self.ignoresLocationAuthorizationChanges = startsAuthorized
+        self.locationState = startsAuthorized ? .authorized : locationPermissionService.authorizationState
 
         locationPermissionService.onAuthorizationChange = { [weak self] state in
+            guard self?.ignoresLocationAuthorizationChanges == false else {
+                return
+            }
             self?.locationState = state
             if state == .authorized, self?.scanState == .permissionRequired {
                 self?.scanNow()

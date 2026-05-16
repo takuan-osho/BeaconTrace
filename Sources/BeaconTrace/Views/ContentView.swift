@@ -11,9 +11,12 @@ struct ContentView: View {
                 ScanToolbarView(store: store)
                 SummaryMetricsView(summary: store.summary)
                 AnalyzerChartsView(networks: store.filteredNetworks)
+                Divider()
                 NetworkTableView(networks: store.filteredNetworks)
+                    .frame(minHeight: 260)
             }
             .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }

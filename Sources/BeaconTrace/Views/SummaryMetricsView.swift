@@ -4,13 +4,11 @@ struct SummaryMetricsView: View {
     let summary: ScanSummary
 
     var body: some View {
-        Grid(alignment: .leading) {
-            GridRow {
-                MetricView(title: "Networks", value: summary.totalNetworks.formatted(.number))
-                MetricView(title: "Connected", value: summary.connectedNetworks.formatted(.number))
-                MetricView(title: "Strongest RSSI", value: strongestRSSI)
-                MetricView(title: "Last Scan", value: lastScan)
-            }
+        HStack {
+            MetricView(title: "Networks", value: summary.totalNetworks.formatted(.number))
+            MetricView(title: "Connected", value: summary.connectedNetworks.formatted(.number))
+            MetricView(title: "Strongest RSSI", value: strongestRSSI)
+            MetricView(title: "Last Scan", value: lastScan)
         }
     }
 

@@ -3,7 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     var body: some View {
         Form {
-            Text("Scanner settings will appear after the CoreWLAN services are implemented.")
+            Text("Auto scan interval is configured in the main window.")
                 .foregroundStyle(.secondary)
         }
         .formStyle(.grouped)

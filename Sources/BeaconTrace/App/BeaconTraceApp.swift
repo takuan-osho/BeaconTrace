@@ -3,6 +3,11 @@ import SwiftUI
 
 @main
 struct BeaconTraceApp: App {
+    @State private var scanStore = ScanStore(
+        scanner: CoreWLANScanner(),
+        locationPermissionService: LocationPermissionService()
+    )
+
     init() {
         let application = NSApplication.shared
         application.setActivationPolicy(.regular)
@@ -11,7 +16,7 @@ struct BeaconTraceApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(store: scanStore)
                 .frame(minWidth: 900, minHeight: 600)
         }
         .windowStyle(.titleBar)

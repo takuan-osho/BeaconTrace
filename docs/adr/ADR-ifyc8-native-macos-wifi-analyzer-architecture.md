@@ -1,10 +1,22 @@
-# ADR 0001: Native macOS Wi-Fi Analyzer Architecture
+# Native macOS Wi-Fi Analyzer Architecture
 
-Date: 2026-05-16
+## Metadata
 
-Status: Accepted
+- **ID**: ADR-ifyc8
+- **Type**: Architecture Decision Record
+- **Owner**: BeaconTrace maintainers and implementation agents
+- **Reviewers**: N/A - Not yet assigned
+- **Status**: Accepted
+- **Date**: 2026-05-16
 
-Decision owners: BeaconTrace maintainers and implementation agents
+## Links
+
+- **Analysis**: N/A - Initial specification is the project starting point
+- **Requirements**: [FR-5nsmh](../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
+- **Related ADRs**: N/A - First architecture decision
+- **Tasks**: N/A - Implementation task documents not yet created
+- **Issue**: N/A - No issue linked
+- **PR**: N/A - Not yet submitted
 
 ## Context
 
@@ -12,8 +24,10 @@ BeaconTrace is a new macOS Wi-Fi analyzer. The implementation target is a
 native Swift application, not a web app wrapped in a desktop shell and not a
 local server with browser UI.
 
-The source specification in `docs/spec.md` establishes the architectural
-direction:
+This ADR depends on the source requirement
+[FR-5nsmh](../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md), which
+was originally created as `docs/spec.md`. That requirement establishes the
+architectural direction:
 
 - SwiftUI for the application UI.
 - CoreWLAN for Wi-Fi scanning.
@@ -693,7 +707,7 @@ Negative:
 - Swift Charts may not be enough for accurate Wi-Fi channel-shape rendering.
 - App Sandbox plus CoreWLAN behavior must be verified on real release builds.
 
-## Apple Documentation References
+## External References
 
 - CoreWLAN `CWInterface.scanForNetworks(withName:)` returns
   `Set<CWNetwork>`, throws on failure, and blocks for the duration of the scan:

@@ -47,6 +47,9 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
 }
 
 public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
+    public static let noiseFloorRSSI = -95.0
+    public static let chartCeilingRSSI = -35.0
+
     public let id: NetworkObservationID
     public let displayName: String
     public let band: WiFiBand
@@ -73,6 +76,31 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
         isConnected = network.isConnected
+    }
+
+    public var channelDomain: ClosedRange<Double> {
+        lowerChannel...upperChannel
+    }
+
+    public func estimatedSignal(at channel: Double) -> Double {
+        let center = Double(primaryChannel)
+        let lowerSpan = max(center - lowerChannel, 0.5)
+        let upperSpan = max(upperChannel - center, 0.5)
+        let normalizedDistance: Double
+
+        if channel <= center {
+            normalizedDistance = abs(channel - center) / lowerSpan
+        } else {
+            normalizedDistance = abs(channel - center) / upperSpan
+        }
+
+        guard normalizedDistance <= 1 else {
+            return Self.noiseFloorRSSI
+        }
+
+        let raisedCosine = 0.5 * (1 + cos(.pi * normalizedDistance))
+        let peakRSSI = min(Double(rssi), Self.chartCeilingRSSI)
+        return Self.noiseFloorRSSI + (peakRSSI - Self.noiseFloorRSSI) * raisedCosine
     }
 }
 

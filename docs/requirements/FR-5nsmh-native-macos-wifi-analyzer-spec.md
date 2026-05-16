@@ -14,7 +14,7 @@
 - **Analysis**: N/A - This initial specification is the project starting point
 - **Requirements**: N/A - This document is the source requirement
 - **Related ADRs**: [ADR-ifyc8](../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
-- **Tasks**: N/A - Implementation task documents not yet created
+- **Tasks**: [T-4ynzy](../tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)
 - **Issue**: N/A - No issue linked
 - **PR**: N/A - Not yet submitted
 

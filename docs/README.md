@@ -15,3 +15,4 @@ layout.
 
 - Source requirement: [FR-5nsmh](requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
 - Derived ADR: [ADR-ifyc8](adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
+- Implementation task: [T-4ynzy](tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)

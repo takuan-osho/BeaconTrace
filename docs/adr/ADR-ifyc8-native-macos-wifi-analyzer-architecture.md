@@ -14,7 +14,7 @@
 - **Analysis**: N/A - Initial specification is the project starting point
 - **Requirements**: [FR-5nsmh](../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
 - **Related ADRs**: N/A - First architecture decision
-- **Tasks**: N/A - Implementation task documents not yet created
+- **Tasks**: [T-4ynzy](../tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)
 - **Issue**: N/A - No issue linked
 - **PR**: N/A - Not yet submitted
 

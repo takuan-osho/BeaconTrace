@@ -1,8 +1,27 @@
 # Native macOS Wi-Fi Analyzer Architecture
 
-**Created**: 2026-05-13 17:45 JST
-**Status**: Draft
-**Audience**: Developers implementing BeaconTrace as a Swift macOS app, including developers who are not yet familiar with Swift, macOS, or CoreWLAN.
+## Metadata
+
+- **ID**: FR-5nsmh
+- **Type**: Functional Requirement
+- **Owner**: BeaconTrace maintainers and implementation agents
+- **Reviewers**: N/A - Not yet assigned
+- **Status**: Accepted
+- **Date**: 2026-05-13
+
+## Links
+
+- **Analysis**: N/A - This initial specification is the project starting point
+- **Requirements**: N/A - This document is the source requirement
+- **Related ADRs**: [ADR-ifyc8](../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
+- **Tasks**: N/A - Implementation task documents not yet created
+- **Issue**: N/A - No issue linked
+- **PR**: N/A - Not yet submitted
+
+## Audience
+
+Developers implementing BeaconTrace as a Swift macOS app, including developers
+who are not yet familiar with Swift, macOS, or CoreWLAN.
 
 ## TL;DR
 
@@ -690,3 +709,7 @@ export, and fixture-based performance tests remain Swift Testing targets.
 - The table is the primary surface for inspection, sorting, and export. Charts are secondary analysis surfaces for congestion and history.
 - Use Swift Charts for RSSI and history. Start channel occupancy with Swift Charts, then move that chart to Canvas if band-shape precision, hover behavior, or VoiceOver alternatives are insufficient.
 - Consider accessibility and localization from the initial design.
+
+## External References
+
+- N/A - This requirement is the initial local source specification.

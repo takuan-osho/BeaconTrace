@@ -6,7 +6,7 @@
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: N/A - Not yet assigned
-- **Status**: In Progress
+- **Status**: Completed
 - **Date**: 2026-05-16
 
 ## Links
@@ -107,6 +107,25 @@ Deterministic tests use Swift Testing and avoid real Wi-Fi hardware.
 Hardware behavior is verified through manual smoke checks after the app
 launches: permission prompt, scan success, denied permission recovery, and
 connected AP highlighting.
+
+## Implementation Result
+
+BeaconTrace now builds as a SwiftPM-backed SwiftUI macOS app and launches from
+`dist/BeaconTrace.app`. The app includes:
+
+- `@MainActor @Observable` `ScanStore` state ownership
+- CoreWLAN scanning behind `CoreWLANScanner`
+- CoreLocation authorization behind `LocationPermissionService`
+- single-flight scan execution through `ScanScheduler`
+- beacon Information Element parsing and CoreWLAN security diagnostics
+- band and security filtering
+- summary metrics, RSSI chart, channel occupancy chart, and network table
+- redacted CSV export through a user-selected save panel
+
+The local environment has full Xcode installed at
+`/Applications/Xcode.app/Contents/Developer`, but `xcode-select` points at
+Command Line Tools. The run script sets `DEVELOPER_DIR` to the full Xcode path
+when present so local builds use the matching SDK and compiler.
 
 ## Commit Traceability
 

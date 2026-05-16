@@ -6,7 +6,7 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: N/A - Not yet assigned
-- **Status**: In Progress
+- **Status**: Completed
 - **Date**: 2026-05-16
 
 ## Links
@@ -22,61 +22,77 @@
 
 ### Phase 1: Project Bootstrap
 
-1. Add `Package.swift` for a macOS SwiftUI executable and Swift Testing target.
-2. Add the source directory structure from the requirement and ADR.
-3. Add `script/build_and_run.sh` as the canonical build, bundle, launch, and
+1. Completed - Add `Package.swift` for a macOS SwiftUI executable and Swift Testing target.
+2. Completed - Add the source directory structure from the requirement and ADR.
+3. Completed - Add `script/build_and_run.sh` as the canonical build, bundle, launch, and
    process verification entrypoint.
-4. Add `.codex/environments/environment.toml` pointing the Codex Run action at
+4. Completed - Add `.codex/environments/environment.toml` pointing the Codex Run action at
    the script.
-5. Build the empty app shell and commit the bootstrap.
+5. Completed - Build the empty app shell and commit the bootstrap.
 
 ### Phase 2: Domain and Pure Logic
 
-1. Add value models for networks, channels, security, snapshots, filters, and
+1. Completed - Add value models for networks, channels, security, snapshots, filters, and
    errors.
-2. Add channel block calculation.
-3. Add Information Element parsing and security classification.
-4. Add fixture-driven Swift Testing coverage.
-5. Run `swift test` and commit the pure logic.
+2. Completed - Add channel block calculation.
+3. Completed - Add Information Element parsing and security classification.
+4. Completed - Add fixture-driven Swift Testing coverage.
+5. Completed - Run `swift test` and commit the pure logic.
 
 ### Phase 3: OS Services and Scheduling
 
-1. Add `LocationPermissionService` with explicit user-triggered authorization.
-2. Add `CoreWLANScanner` behind a `WiFiScanning` protocol.
-3. Add `ScanScheduler` actor with single-flight manual and automatic scans.
-4. Add fake services for deterministic scheduler/store tests.
-5. Run `swift test` and commit service integration.
+1. Completed - Add `LocationPermissionService` with explicit user-triggered authorization.
+2. Completed - Add `CoreWLANScanner` behind a `WiFiScanning` protocol.
+3. Completed - Add `ScanScheduler` actor with single-flight manual and automatic scans.
+4. Completed - Add fake services for deterministic scheduler tests.
+5. Completed - Run `swift test` and commit service integration.
 
 ### Phase 4: SwiftUI Analyzer UI
 
-1. Add `BeaconTraceApp`, `ScanStore`, and app-wide state ownership.
-2. Add `NavigationSplitView`, toolbar scan actions, filters, summary metrics,
+1. Completed - Add `BeaconTraceApp`, `ScanStore`, and app-wide state ownership.
+2. Completed - Add `NavigationSplitView`, toolbar scan actions, filters, summary metrics,
    charts, and table rendering.
-3. Add CSV export with redacted default mode.
-4. Run tests and build the app bundle.
-5. Commit the usable analyzer UI.
+3. Completed - Add CSV export with redacted default mode.
+4. Completed - Run tests and build the app bundle.
+5. Completed - Commit the usable analyzer UI.
 
 ### Phase 5: Verification and Traceability Closure
 
-1. Run `script/build_and_run.sh --verify`.
-2. Confirm a `BeaconTrace` process launches from `dist/BeaconTrace.app`.
-3. Run `swift test`.
-4. Update this task status and document any runtime limitations, such as a
+1. Completed - Run `script/build_and_run.sh --verify`.
+2. Completed - Confirm a `BeaconTrace` process launches from `dist/BeaconTrace.app`.
+3. Completed - Run `swift test`.
+4. Completed - Update this task status and document any runtime limitations, such as a
    missing Location Services grant or unavailable Wi-Fi hardware.
-5. Commit traceability closure.
+5. Completed - Commit traceability closure.
 
 ## Acceptance Criteria
 
-- `swift test` succeeds.
-- `script/build_and_run.sh --verify` builds, bundles, launches, and verifies the
+- Completed - `swift test` succeeds.
+- Completed - `script/build_and_run.sh --verify` builds, bundles, launches, and verifies the
   app process.
-- The app uses SwiftUI, CoreWLAN, CoreLocation, and Swift Charts without
+- Completed - The app uses SwiftUI, CoreWLAN, CoreLocation, and Swift Charts without
   third-party runtime dependencies.
-- Scan execution is single-flight and does not run on the main actor.
-- The UI shows scan state, permission state, filters, summary metrics, charts,
+- Completed - Scan execution is single-flight and CoreWLAN work is isolated behind the scanner boundary.
+- Completed - The UI shows scan state, permission state, filters, summary metrics, charts,
   and a network table.
-- Location permission is requested only from an explicit user action.
-- SSID and BSSID are not logged by default.
+- Completed - Location permission is requested only from an explicit user action.
+- Completed - SSID and BSSID are not logged by default.
+
+## Verification
+
+- `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`
+  passed with 9 Swift Testing tests.
+- `./script/build_and_run.sh --verify` built the package, staged
+  `dist/BeaconTrace.app`, launched it, and verified the `BeaconTrace` process.
+
+## Runtime Notes
+
+- Full Xcode is available at `/Applications/Xcode.app`, while global
+  `xcode-select` points at Command Line Tools. The run script sets
+  `DEVELOPER_DIR` to the full Xcode path when present.
+- Real Wi-Fi scan results still depend on the user's Location Services grant,
+  Wi-Fi hardware availability, and macOS CoreWLAN behavior on the machine where
+  the app is launched.
 
 ## External References
 

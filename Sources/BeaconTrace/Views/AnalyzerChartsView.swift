@@ -4,66 +4,196 @@ import SwiftUI
 
 struct AnalyzerChartsView: View {
     let networks: [WiFiNetwork]
+    @State private var selectedChannelBand: WiFiBand = .twoPointFourGHz
+
+    private var model: AnalysisSurfaceModel {
+        AnalysisSurfaceModel(networks: networks)
+    }
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading) {
-                Text("Strongest Signals")
-                    .font(.headline)
-
-                Chart(strongestNetworks) { network in
-                    BarMark(
-                        x: .value("RSSI dBm", network.rssi),
-                        y: .value("Network", displayName(for: network))
-                    )
-                    .foregroundStyle(network.isConnected ? .green : .blue)
-                }
-                .chartXScale(domain: -100 ... -20)
-                .chartXAxisLabel("RSSI (dBm)")
-                .frame(height: 220)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top) {
+                StrongestSignalsPanel(rows: model.strongestSignals())
+                ChannelOccupancyPanel(
+                    model: model,
+                    selectedBand: $selectedChannelBand
+                )
             }
-            .chartPanelStyle()
 
             VStack(alignment: .leading) {
-                Text("Channel Occupancy")
-                    .font(.headline)
-
-                Chart(networksWithChannelBlocks) { network in
-                    if let block = network.channel.block {
-                        RectangleMark(
-                            xStart: .value("Start Channel", block.lowerBound),
-                            xEnd: .value("End Channel", block.upperBound),
-                            y: .value("Band", network.channel.band.rawValue),
-                            height: .fixed(14)
-                        )
-                        .foregroundStyle(by: .value("Band", network.channel.band.rawValue))
-                    }
-                }
-                .chartXAxisLabel("Channel")
-                .frame(height: 220)
+                StrongestSignalsPanel(rows: model.strongestSignals())
+                ChannelOccupancyPanel(
+                    model: model,
+                    selectedBand: $selectedChannelBand
+                )
             }
-            .chartPanelStyle()
         }
-    }
-
-    private var strongestNetworks: [WiFiNetwork] {
-        Array(networks.sorted { $0.rssi > $1.rssi }.prefix(8))
-    }
-
-    private var networksWithChannelBlocks: [WiFiNetwork] {
-        networks.filter { $0.channel.block != nil }
-    }
-
-    private func displayName(for network: WiFiNetwork) -> String {
-        network.ssid ?? network.bssid?.value ?? "(hidden)"
     }
 }
 
-private extension View {
-    func chartPanelStyle() -> some View {
-        self
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .background(.quaternary, in: .rect(cornerRadius: 8))
+private struct StrongestSignalsPanel: View {
+    let rows: [SignalRowModel]
+
+    var body: some View {
+        AnalysisPanel(title: "Strongest Signals") {
+            if rows.isEmpty {
+                EmptyAnalysisState(message: "No networks match the current filters.")
+            } else {
+                Chart(rows) { row in
+                    BarMark(
+                        xStart: .value("Weak", -90),
+                        xEnd: .value("RSSI", row.rssi),
+                        y: .value("Network", row.displayName),
+                        height: .fixed(12)
+                    )
+                    .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                    .accessibilityLabel(row.displayName)
+                    .accessibilityValue("\(row.rssi) dBm, \(row.quality.percentage) percent")
+                }
+                .chartXScale(domain: -90 ... -40)
+                .chartXAxis {
+                    AxisMarks(values: [-90, -80, -70, -60, -50, -40]) {
+                        AxisGridLine()
+                        AxisTick()
+                        AxisValueLabel()
+                    }
+                }
+                .chartXAxisLabel("RSSI (dBm)")
+                .chartLegend(.hidden)
+                .frame(minHeight: 220)
+            }
+        }
+    }
+
+    private func color(for category: SignalQualityCategory) -> Color {
+        switch category {
+        case .excellent:
+            .green
+        case .good:
+            .blue
+        case .fair:
+            .orange
+        case .poor:
+            .red
+        }
+    }
+}
+
+private struct ChannelOccupancyPanel: View {
+    let model: AnalysisSurfaceModel
+    @Binding var selectedBand: WiFiBand
+
+    private var rows: [ChannelOccupancyModel] {
+        model.channelOccupancy(for: selectedBand)
+    }
+
+    var body: some View {
+        AnalysisPanel(title: "Channel Occupancy") {
+            VStack(alignment: .leading) {
+                Picker("Channel band", selection: $selectedBand) {
+                    Text("2.4 GHz").tag(WiFiBand.twoPointFourGHz)
+                    Text("5 GHz").tag(WiFiBand.fiveGHz)
+                    Text("6 GHz").tag(WiFiBand.sixGHz)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(maxWidth: 280)
+
+                if rows.isEmpty {
+                    EmptyAnalysisState(message: "No \(selectedBand.rawValue) networks are visible.")
+                } else {
+                    Chart(rows) { row in
+                        BarMark(
+                            xStart: .value("Lower channel", row.lowerChannel),
+                            xEnd: .value("Upper channel", row.upperChannel),
+                            y: .value("Network", row.displayName),
+                            height: .fixed(row.isConnected ? 16 : 10)
+                        )
+                        .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                        .opacity(row.isConnected ? 1.0 : 0.72)
+                        .accessibilityLabel(row.displayName)
+                        .accessibilityValue("Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
+                    }
+                    .chartXScale(domain: domain)
+                    .chartXAxis {
+                        AxisMarks(values: axisValues) {
+                            AxisGridLine()
+                            AxisTick()
+                            AxisValueLabel()
+                        }
+                    }
+                    .chartXAxisLabel("Estimated occupied channels")
+                    .chartLegend(.hidden)
+                    .frame(minHeight: 240)
+                }
+            }
+        }
+    }
+
+    private var domain: ClosedRange<Double> {
+        switch selectedBand {
+        case .twoPointFourGHz:
+            1 ... 14
+        case .fiveGHz:
+            32 ... 170
+        case .sixGHz:
+            1 ... 233
+        case .unknown:
+            0 ... 1
+        }
+    }
+
+    private var axisValues: [Double] {
+        switch selectedBand {
+        case .twoPointFourGHz:
+            [1, 3, 6, 9, 11, 13]
+        case .fiveGHz:
+            [36, 52, 100, 132, 149, 165]
+        case .sixGHz:
+            [1, 37, 69, 101, 133, 165, 197, 229]
+        case .unknown:
+            []
+        }
+    }
+
+    private func color(for category: SignalQualityCategory) -> Color {
+        switch category {
+        case .excellent:
+            .green
+        case .good:
+            .blue
+        case .fair:
+            .orange
+        case .poor:
+            .red
+        }
+    }
+}
+
+private struct AnalysisPanel<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(title)
+                .font(.headline)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.quaternary, in: .rect(cornerRadius: 8))
+        .clipped()
+    }
+}
+
+private struct EmptyAnalysisState: View {
+    let message: String
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(message, systemImage: "chart.xyaxis.line")
+        }
+        .frame(minHeight: 180)
     }
 }

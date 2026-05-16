@@ -3,14 +3,19 @@ import SwiftUI
 
 struct NetworkTableView: View {
     let networks: [WiFiNetwork]
+    @State private var sortOrder = [KeyPathComparator(\SignalRowModel.rssi, order: .reverse)]
 
     private var rows: [SignalRowModel] {
         AnalysisSurfaceModel(networks: networks).signalRows
     }
 
+    private var sortedRows: [SignalRowModel] {
+        rows.sorted(using: sortOrder)
+    }
+
     var body: some View {
-        Table(rows) {
-            TableColumn("SSID") { row in
+        Table(sortedRows, sortOrder: $sortOrder) {
+            TableColumn("SSID", value: \.displayName) { row in
                 HStack {
                     Text(row.displayName)
                     if row.isConnected {
@@ -24,33 +29,33 @@ struct NetworkTableView: View {
                     }
                 }
             }
-            TableColumn("BSSID") { row in
+            TableColumn("BSSID", value: \.bssid) { row in
                 Text(row.bssid)
                     .foregroundStyle(.secondary)
             }
-            TableColumn("Signal") { row in
+            TableColumn("Signal", value: \.signalPercentage) { row in
                 SignalQualityCell(quality: row.quality, rssi: row.rssi)
             }
-            TableColumn("RSSI") { row in
+            TableColumn("RSSI", value: \.rssi) { row in
                 Text(row.rssi, format: .number)
             }
-            TableColumn("Band") { row in
-                Text(row.band.rawValue)
+            TableColumn("Band", value: \.bandName) { row in
+                Text(row.bandName)
             }
-            TableColumn("Channel") { row in
+            TableColumn("Channel", value: \.channel) { row in
                 Text(row.channel, format: .number)
             }
-            TableColumn("Width") { row in
-                Text(row.widthMHz.map { "\($0) MHz" } ?? "Unknown")
+            TableColumn("Width", value: \.widthSortValue) { row in
+                Text(row.widthDescription)
             }
-            TableColumn("Security") { row in
+            TableColumn("Security", value: \.security) { row in
                 Text(row.security)
                     .font(.caption)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
             }
-            TableColumn("Connected") { row in
+            TableColumn("Connected", value: \.connectedSortValue) { row in
                 Image(systemName: row.isConnected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(row.isConnected ? .green : .secondary)
             }
@@ -67,6 +72,7 @@ private struct SignalQualityCell: View {
             ProgressView(value: Double(quality.percentage), total: 100)
                 .tint(color)
                 .frame(width: 72)
+                .accessibilityHidden(true)
             Text(quality.percentage, format: .number)
                 + Text("%")
         }

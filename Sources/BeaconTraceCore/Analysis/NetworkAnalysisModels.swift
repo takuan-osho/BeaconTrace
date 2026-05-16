@@ -12,6 +12,26 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let security: String
     public let isConnected: Bool
 
+    public var signalPercentage: Int {
+        quality.percentage
+    }
+
+    public var bandName: String {
+        band.rawValue
+    }
+
+    public var widthDescription: String {
+        widthMHz.map { "\($0) MHz" } ?? "Unknown"
+    }
+
+    public var widthSortValue: Int {
+        widthMHz ?? 0
+    }
+
+    public var connectedSortValue: Int {
+        isConnected ? 1 : 0
+    }
+
     public init(network: WiFiNetwork) {
         id = network.id
         displayName = network.ssid ?? network.bssid?.value ?? "(hidden)"

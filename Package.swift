@@ -8,11 +8,20 @@ let package = Package(
         .macOS(.v14)
     ],
     products: [
+        .library(name: "BeaconTraceCore", targets: ["BeaconTraceCore"]),
         .executable(name: "BeaconTrace", targets: ["BeaconTrace"])
     ],
     targets: [
+        .target(
+            name: "BeaconTraceCore",
+            path: "Sources/BeaconTraceCore",
+            swiftSettings: [
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
         .executableTarget(
             name: "BeaconTrace",
+            dependencies: ["BeaconTraceCore"],
             path: "Sources/BeaconTrace",
             swiftSettings: [
                 .enableUpcomingFeature("ExistentialAny")
@@ -20,7 +29,7 @@ let package = Package(
         ),
         .testTarget(
             name: "BeaconTraceTests",
-            dependencies: ["BeaconTrace"],
+            dependencies: ["BeaconTraceCore"],
             path: "Tests/BeaconTraceTests"
         )
     ]

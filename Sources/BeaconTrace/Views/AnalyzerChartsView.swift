@@ -87,34 +87,80 @@ private struct ChannelOccupancyPanel: View {
         model.channelOccupancy(for: selectedBand)
     }
 
+    private var legendRows: [ChannelOccupancyModel] {
+        Array(
+            rows
+                .sorted { first, second in
+                    if first.isConnected != second.isConnected {
+                        first.isConnected
+                    } else {
+                        first.rssi > second.rssi
+                    }
+                }
+                .prefix(4)
+        )
+    }
+
     var body: some View {
         AnalysisPanel(title: "Channel Occupancy") {
             VStack(alignment: .leading) {
-                Picker("Channel band", selection: $selectedBand) {
-                    Text("2.4 GHz").tag(WiFiBand.twoPointFourGHz)
-                    Text("5 GHz").tag(WiFiBand.fiveGHz)
-                    Text("6 GHz").tag(WiFiBand.sixGHz)
+                HStack {
+                    ForEach([WiFiBand.twoPointFourGHz, .fiveGHz, .sixGHz], id: \.self) { band in
+                        ChannelBandButton(band: band, isSelected: selectedBand == band) {
+                            selectedBand = band
+                        }
+                    }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 280)
 
                 if rows.isEmpty {
                     EmptyAnalysisState(message: "No \(selectedBand.rawValue) networks are visible.")
                 } else {
-                    Chart(rows) { row in
-                        BarMark(
-                            xStart: .value("Lower channel", row.lowerChannel),
-                            xEnd: .value("Upper channel", row.upperChannel),
-                            y: .value("Network", row.displayName),
-                            height: .fixed(row.isConnected ? 16 : 10)
-                        )
-                        .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
-                        .opacity(row.isConnected ? 1.0 : 0.72)
-                        .accessibilityLabel(row.displayName)
-                        .accessibilityValue("Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
+                    Chart {
+                        ForEach(rows) { row in
+                            AreaPlot(
+                                x: "Channel",
+                                yStart: "Noise floor",
+                                yEnd: "Signal",
+                                domain: row.channelDomain
+                            ) { channel in
+                                (
+                                    yStart: ChannelOccupancyModel.noiseFloorRSSI,
+                                    yEnd: row.estimatedSignal(at: channel)
+                                )
+                            }
+                            .foregroundStyle(row.isConnected ? .green.opacity(0.28) : color(for: row.quality.category).opacity(0.18))
+                            .accessibilityLabel(row.displayName)
+                            .accessibilityValue("Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
+
+                            LinePlot(
+                                x: "Channel",
+                                y: "Signal",
+                                domain: row.channelDomain
+                            ) { channel in
+                                row.estimatedSignal(at: channel)
+                            }
+                            .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                            .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 3 : 2, lineCap: .round, lineJoin: .round))
+                            .accessibilityHidden(true)
+
+                            RuleMark(x: .value("Primary channel", row.primaryChannel))
+                                .foregroundStyle(row.isConnected ? .green.opacity(0.8) : .secondary.opacity(0.24))
+                                .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 1.5 : 1, dash: [3, 3]))
+                                .accessibilityHidden(true)
+
+                            PointMark(
+                                x: .value("Primary channel", row.primaryChannel),
+                                y: .value("RSSI", row.rssi)
+                            )
+                            .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                            .symbol(row.isConnected ? .circle : .diamond)
+                            .symbolSize(row.isConnected ? 80 : 36)
+                            .accessibilityHidden(true)
+                        }
                     }
-                    .chartXScale(domain: domain)
+                    .id(selectedBand)
+                    .chartXScale(domain: chartDomain)
+                    .chartYScale(domain: ChannelOccupancyModel.noiseFloorRSSI ... ChannelOccupancyModel.chartCeilingRSSI)
                     .chartXAxis {
                         AxisMarks(values: axisValues) {
                             AxisGridLine()
@@ -123,14 +169,25 @@ private struct ChannelOccupancyPanel: View {
                         }
                     }
                     .chartXAxisLabel("Estimated occupied channels")
+                    .chartYAxis {
+                        AxisMarks(values: [-90, -80, -70, -60, -50, -40]) {
+                            AxisGridLine()
+                            AxisTick()
+                            AxisValueLabel()
+                        }
+                    }
+                    .chartYAxisLabel("RSSI (dBm)")
                     .chartLegend(.hidden)
+                    .accessibilityHidden(true)
                     .frame(minHeight: 240)
+
+                    ChannelOccupancyLegend(rows: legendRows)
                 }
             }
         }
     }
 
-    private var domain: ClosedRange<Double> {
+    private var baseDomain: ClosedRange<Double> {
         switch selectedBand {
         case .twoPointFourGHz:
             1 ... 14
@@ -143,6 +200,16 @@ private struct ChannelOccupancyPanel: View {
         }
     }
 
+    private var chartDomain: ClosedRange<Double> {
+        guard !rows.isEmpty else {
+            return baseDomain
+        }
+
+        let lower = min(baseDomain.lowerBound, rows.map(\.lowerChannel).min() ?? baseDomain.lowerBound)
+        let upper = max(baseDomain.upperBound, rows.map(\.upperChannel).max() ?? baseDomain.upperBound)
+        return lower...upper
+    }
+
     private var axisValues: [Double] {
         switch selectedBand {
         case .twoPointFourGHz:
@@ -153,6 +220,75 @@ private struct ChannelOccupancyPanel: View {
             [1, 37, 69, 101, 133, 165, 197, 229]
         case .unknown:
             []
+        }
+    }
+
+    private func color(for category: SignalQualityCategory) -> Color {
+        switch category {
+        case .excellent:
+            .green
+        case .good:
+            .blue
+        case .fair:
+            .orange
+        case .poor:
+            .red
+        }
+    }
+}
+
+private struct ChannelBandButton: View {
+    let band: WiFiBand
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(band.rawValue, action: action)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(isSelected ? .accentColor : .secondary)
+            .bold(isSelected)
+            .background(isSelected ? Color.accentColor.opacity(0.16) : Color.clear, in: .rect(cornerRadius: 5))
+            .accessibilityLabel("Channel band \(band.rawValue)")
+            .accessibilityValue(isSelected ? "Selected" : "Not selected")
+    }
+}
+
+private struct ChannelOccupancyLegend: View {
+    let rows: [ChannelOccupancyModel]
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                chips
+            }
+
+            VStack(alignment: .leading) {
+                chips
+            }
+        }
+    }
+
+    private var chips: some View {
+        ForEach(rows) { row in
+            HStack {
+                Circle()
+                    .fill(row.isConnected ? .green : color(for: row.quality.category))
+                    .frame(width: 8, height: 8)
+                Text(row.displayName)
+                    .lineLimit(1)
+                    .bold(row.isConnected)
+                Text("Ch \(row.primaryChannel)")
+                    .foregroundStyle(.secondary)
+                Text(row.rssi, format: .number)
+                    .foregroundStyle(.secondary)
+                    + Text(" dBm")
+                    .foregroundStyle(.secondary)
+            }
+            .font(.caption)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(.secondary.opacity(0.10), in: .rect(cornerRadius: 4))
         }
     }
 

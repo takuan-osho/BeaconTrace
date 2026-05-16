@@ -41,6 +41,33 @@ struct AnalysisSurfaceModelTests {
         #expect(twoPointFour[0].isConnected)
     }
 
+    @Test("Builds raised cosine channel occupancy curves")
+    func buildsRaisedCosineChannelOccupancyCurves() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Connected", rssi: -57, channel: 6, widthMHz: 40, isConnected: true)
+        ])
+
+        let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
+
+        #expect(row.channelDomain == 2.0...10.0)
+        #expect(row.estimatedSignal(at: 6.0) == -57.0)
+        #expect(row.estimatedSignal(at: 2.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 10.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 5.0) > row.estimatedSignal(at: 3.0))
+        #expect(row.estimatedSignal(at: 7.0) > row.estimatedSignal(at: 9.0))
+    }
+
+    @Test("Clamps channel occupancy curve peaks to chart ceiling")
+    func clampsChannelOccupancyCurvePeaks() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Very Strong", rssi: -20, channel: 6, widthMHz: 20)
+        ])
+
+        let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
+
+        #expect(row.estimatedSignal(at: 6.0) == ChannelOccupancyModel.chartCeilingRSSI)
+    }
+
     @Test("Supports empty network lists")
     func supportsEmptyNetworkLists() {
         let model = AnalysisSurfaceModel(networks: [])

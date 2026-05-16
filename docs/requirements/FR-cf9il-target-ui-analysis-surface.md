@@ -6,7 +6,7 @@
 - **Type**: Functional Requirement
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: N/A - Not yet assigned
-- **Status**: Accepted
+- **Status**: Verified
 - **Date**: 2026-05-16
 
 ## Links

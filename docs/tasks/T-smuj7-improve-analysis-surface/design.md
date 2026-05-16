@@ -6,7 +6,7 @@
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: N/A - Not yet assigned
-- **Status**: Not Started
+- **Status**: Completed
 - **Date**: 2026-05-16
 
 ## Links
@@ -135,6 +135,20 @@ Add deterministic tests for:
 5. Scanning, stale, and failed-state presentation models.
 
 Runtime verification must follow NFR-ubj4m.
+
+## Implementation Notes
+
+The completed implementation keeps the analysis surface native and uses Swift
+Charts range bars for both signal strength and estimated channel occupancy.
+The first improvement loop deliberately uses interval bars instead of spectral
+curves because they are readable, bounded, accessible, and directly supported
+by Swift Charts.
+
+The table remains a SwiftUI `Table`, with explicit sort values supplied by
+`SignalRowModel` so column headers still reorder exact table data after the row
+redesign. The connected AP is shown in summary, charts, and table rows, while
+selected-network cross-highlighting remains a later enhancement because static
+readability now meets the first-loop requirement.
 
 ## Commit Traceability
 

@@ -6,7 +6,7 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS SwiftUI reviewer, localization reviewer, QA reviewer, privacy reviewer
-- **Status**: Completed
+- **Status**: Under Review
 - **Date**: 2026-05-17
 
 ## Links
@@ -127,6 +127,7 @@ Status: Completed.
   Computer Use confirmed Band and Security render as section headers only in the
   narrow sidebar while radio options remain readable.
 - 2026-05-17 - Updated task links after opening PR #3.
+- 2026-05-17 - Set task status to Under Review while PR #3 is open.
 
 ## External References
 

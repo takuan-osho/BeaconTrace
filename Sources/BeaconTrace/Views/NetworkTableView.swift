@@ -17,9 +17,13 @@ struct NetworkTableView: View {
         Table(sortedRows, sortOrder: $sortOrder) {
             TableColumn(L10n.string(.ssid), value: \.displayName) { row in
                 HStack {
-                    Text(L10n.networkDisplayName(row.displayName))
+                    let displayName = L10n.networkDisplayName(
+                        row.displayName,
+                        isPlaceholder: row.displayNameIsPlaceholder
+                    )
+                    Text(displayName)
                         .lineLimit(1)
-                        .help(L10n.networkDisplayName(row.displayName))
+                        .help(displayName)
                     if row.isConnected {
                         Text(.connected)
                             .font(.caption)

@@ -3,7 +3,8 @@ import Foundation
 public enum ScanError: Error, Equatable, Sendable, CustomStringConvertible {
     case permissionRequired
     case interfaceUnavailable
-    case scanFailed
+    case unsupportedEnvironment(String)
+    case scanFailed(String)
 
     public var description: String {
         switch self {
@@ -11,8 +12,8 @@ public enum ScanError: Error, Equatable, Sendable, CustomStringConvertible {
             "Location permission is required before Wi-Fi scanning."
         case .interfaceUnavailable:
             "Wi-Fi interface is unavailable."
-        case .scanFailed:
-            "Scan failed. Check Wi-Fi and Location settings, then try again."
+        case .unsupportedEnvironment(let message), .scanFailed(let message):
+            message
         }
     }
 }

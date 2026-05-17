@@ -90,13 +90,29 @@ struct AnalysisSurfaceModelTests {
         #expect(model.channelOccupancy.isEmpty)
     }
 
+    @Test("Distinguishes literal hidden SSIDs from placeholders")
+    func distinguishesLiteralHiddenSSIDFromPlaceholders() {
+        let literalHiddenSSID = network(ssid: "(hidden)", rssi: -60, channel: 1)
+        let placeholderNetwork = network(ssid: nil, rssi: -70, channel: 6, includesBSSID: false)
+        let model = AnalysisSurfaceModel(networks: [literalHiddenSSID, placeholderNetwork])
+
+        let literalRow = model.signalRows.first { $0.id == literalHiddenSSID.id }
+        let placeholderRow = model.signalRows.first { $0.id == placeholderNetwork.id }
+
+        #expect(literalRow?.displayName == "(hidden)")
+        #expect(literalRow?.displayNameIsPlaceholder == false)
+        #expect(placeholderRow?.displayName == "(hidden)")
+        #expect(placeholderRow?.displayNameIsPlaceholder == true)
+    }
+
     private func network(
         ssid: String?,
         rssi: Int,
         channel: Int,
         band: WiFiBand = .twoPointFourGHz,
         widthMHz: Int? = 20,
-        isConnected: Bool = false
+        isConnected: Bool = false,
+        includesBSSID: Bool = true
     ) -> WiFiNetwork {
         let calculator = ChannelBlockCalculator()
         let suffixes = [
@@ -105,11 +121,11 @@ struct AnalysisSurfaceModelTests {
             11: "0b",
             36: "24"
         ]
-        let bssid = BSSID("00:11:22:33:44:\(suffixes[channel] ?? "ff")")
+        let resolvedBSSID = includesBSSID ? BSSID("00:11:22:33:44:\(suffixes[channel] ?? "ff")") : nil
         return WiFiNetwork(
-            id: NetworkObservationID(ssid: ssid, bssid: bssid),
+            id: NetworkObservationID(ssid: ssid, bssid: resolvedBSSID),
             ssid: ssid,
-            bssid: bssid,
+            bssid: resolvedBSSID,
             rssi: rssi,
             channel: calculator.channelInfo(primary: channel, band: band, widthMHz: widthMHz),
             security: SecurityInfo(

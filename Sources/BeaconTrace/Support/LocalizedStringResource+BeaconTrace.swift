@@ -45,6 +45,7 @@ extension LocalizedStringResource {
     )
     static let networks = beaconTrace("networks", defaultValue: "Networks")
     static let noScanYet = beaconTrace("noScanYet", defaultValue: "No scan yet")
+    static let notConnected = beaconTrace("notConnected", defaultValue: "Not connected")
     static let notAvailable = beaconTrace("notAvailable", defaultValue: "N/A")
     static let permissionRequired = beaconTrace("permissionRequired", defaultValue: "Permission required")
     static let ready = beaconTrace("ready", defaultValue: "Ready")

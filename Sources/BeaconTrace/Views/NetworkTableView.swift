@@ -83,8 +83,14 @@ struct NetworkTableView: View {
             .width(min: 140, ideal: 160, max: 220)
 
             TableColumn(L10n.string(.connected), value: \.connectedSortValue) { row in
+                let connectionState = row.isConnected
+                    ? L10n.string(.connected)
+                    : L10n.string(.notConnected)
                 Image(systemName: row.isConnected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(row.isConnected ? .green : .secondary)
+                    .accessibilityLabel(L10n.string(.connected))
+                    .accessibilityValue(connectionState)
+                    .help(connectionState)
             }
             .width(min: 70, ideal: 78, max: 90)
         }

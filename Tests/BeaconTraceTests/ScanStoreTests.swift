@@ -90,6 +90,27 @@ struct ScanStoreTests {
         #expect(store.isAutoScanEnabled)
     }
 
+    @Test("Authorization denial prevents active scan from publishing")
+    func authorizationDenialPreventsActiveScanFromPublishing() async {
+        let gate = ScanGate()
+        let permissionService = FakeLocationPermissionService(state: .authorized)
+        let store = ScanStore(
+            scanner: SuspendedScanner(gate: gate),
+            settingsStore: SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true)),
+            locationPermissionService: permissionService
+        )
+
+        #expect(await gate.waitForScanStart())
+
+        permissionService.deny()
+        await gate.release()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(store.scanState == .permissionRequired)
+        #expect(store.latestSnapshot.networks.isEmpty)
+        #expect(store.isAutoScanEnabled)
+    }
+
     @Test("Channel occupancy networks ignore only the sidebar band filter")
     func channelOccupancyNetworksIgnoreOnlySidebarBandFilter() {
         let store = ScanStore(
@@ -163,6 +184,35 @@ private struct RecordingScanner: WiFiScanning {
     }
 }
 
+private struct SuspendedScanner: WiFiScanning {
+    let gate: ScanGate
+
+    func scan() async throws -> ScanSnapshot {
+        await gate.markStarted()
+        await gate.waitUntilReleased()
+        return ScanSnapshot(
+            networks: [
+                WiFiNetwork(
+                    id: NetworkObservationID(ssid: "Stale", bssid: nil),
+                    ssid: "Stale",
+                    bssid: nil,
+                    rssi: -50,
+                    channel: ChannelInfo(primary: 6, band: .twoPointFourGHz, widthMHz: 20),
+                    security: SecurityInfo(
+                        displayName: "WPA2-Personal",
+                        hasWPAInformationElement: false,
+                        hasRSNInformationElement: true
+                    ),
+                    isConnected: false,
+                    observedAt: Date()
+                )
+            ],
+            scannedAt: Date(),
+            duration: .milliseconds(10)
+        )
+    }
+}
+
 private actor ScanRecorder {
     private var scanCount = 0
     private var waiters: [CheckedContinuation<Void, Never>] = []
@@ -180,6 +230,62 @@ private actor ScanRecorder {
 
         await withCheckedContinuation { continuation in
             waiters.append(continuation)
+        }
+    }
+}
+
+private actor ScanGate {
+    private var didStart = false
+    private var isReleased = false
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    private var releaseWaiters: [CheckedContinuation<Void, Never>] = []
+
+    func markStarted() {
+        didStart = true
+        startWaiters.forEach { $0.resume() }
+        startWaiters.removeAll()
+    }
+
+    func waitForScanStart() async -> Bool {
+        await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                await self.waitForStart()
+                return true
+            }
+            group.addTask {
+                try? await Task.sleep(for: .seconds(1))
+                return false
+            }
+
+            let result = await group.next() ?? false
+            group.cancelAll()
+            return result
+        }
+    }
+
+    func waitForStart() async {
+        if didStart {
+            return
+        }
+
+        await withCheckedContinuation { continuation in
+            startWaiters.append(continuation)
+        }
+    }
+
+    func release() {
+        isReleased = true
+        releaseWaiters.forEach { $0.resume() }
+        releaseWaiters.removeAll()
+    }
+
+    func waitUntilReleased() async {
+        if isReleased {
+            return
+        }
+
+        await withCheckedContinuation { continuation in
+            releaseWaiters.append(continuation)
         }
     }
 }

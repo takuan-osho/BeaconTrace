@@ -11,6 +11,7 @@ struct LocalizationFormattingTests {
 
     @Test("Formats signal values without leaking placeholders")
     func formatsSignalValuesWithoutLeakingPlaceholders() {
+        assertFormatted(L10n.string(.notConnected), contains: [])
         assertFormatted(L10n.percentValue(94), contains: ["94"])
         assertFormatted(L10n.dbmValue(-43), contains: ["-43"])
         assertFormatted(

@@ -6,6 +6,53 @@ import Testing
 @MainActor
 @Suite("Scan store")
 struct ScanStoreTests {
+    @Test("Starts auto scan on launch when default is enabled and location is authorized")
+    func startsAutoScanOnLaunchWhenDefaultEnabledAndAuthorized() async {
+        let recorder = ScanRecorder()
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true)),
+            locationPermissionService: FakeLocationPermissionService(state: .authorized)
+        )
+
+        #expect(await waitForScan(recorder))
+        store.setAutoScanEnabled(false)
+    }
+
+    @Test("Starts auto scan after location authorization changes")
+    func startsAutoScanAfterLocationAuthorizationChanges() async {
+        let recorder = ScanRecorder()
+        let permissionService = FakeLocationPermissionService(state: .notDetermined)
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true)),
+            locationPermissionService: permissionService
+        )
+
+        #expect(store.scanState == .permissionRequired)
+
+        permissionService.authorize()
+
+        #expect(await waitForScan(recorder))
+        store.setAutoScanEnabled(false)
+    }
+
+    @Test("Manual scan requests permission when location is not determined")
+    func manualScanRequestsPermissionWhenLocationIsNotDetermined() async {
+        let permissionService = FakeLocationPermissionService(state: .notDetermined)
+        let store = ScanStore(
+            scanner: EmptyScanner(),
+            settingsStore: SettingsStore(defaults: makeDefaults()),
+            locationPermissionService: permissionService
+        )
+
+        store.scanNow()
+        await Task.yield()
+
+        #expect(store.scanState == .permissionRequired)
+        #expect(permissionService.requestAuthorizationCallCount == 1)
+    }
+
     @Test("Channel occupancy networks ignore only the sidebar band filter")
     func channelOccupancyNetworksIgnoreOnlySidebarBandFilter() {
         let store = ScanStore(
@@ -34,10 +81,11 @@ struct ScanStoreTests {
         #expect(store.channelOccupancyNetworks.compactMap(\.ssid) == ["Studio-2G", "Studio-5G"])
     }
 
-    private func makeDefaults() -> UserDefaults {
+    private func makeDefaults(defaultAutoScanEnabled: Bool = false) -> UserDefaults {
         let suiteName = "BeaconTraceScanStoreTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
+        defaults.set(defaultAutoScanEnabled, forKey: "defaultAutoScanEnabled")
         return defaults
     }
 
@@ -66,5 +114,72 @@ struct ScanStoreTests {
 private struct EmptyScanner: WiFiScanning {
     func scan() async throws -> ScanSnapshot {
         .empty
+    }
+}
+
+private struct RecordingScanner: WiFiScanning {
+    let recorder: ScanRecorder
+
+    func scan() async throws -> ScanSnapshot {
+        await recorder.recordScan()
+        return .empty
+    }
+}
+
+private actor ScanRecorder {
+    private var scanCount = 0
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func recordScan() {
+        scanCount += 1
+        waiters.forEach { $0.resume() }
+        waiters.removeAll()
+    }
+
+    func waitForScan() async {
+        if scanCount > 0 {
+            return
+        }
+
+        await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
+    }
+}
+
+@MainActor
+private final class FakeLocationPermissionService: LocationPermissionProviding {
+    var authorizationState: LocationAuthorizationState
+    var onAuthorizationChange: (@MainActor (LocationAuthorizationState) -> Void)?
+    private(set) var requestAuthorizationCallCount = 0
+
+    init(state: LocationAuthorizationState) {
+        authorizationState = state
+    }
+
+    func requestAuthorization() {
+        requestAuthorizationCallCount += 1
+    }
+
+    func authorize() {
+        authorizationState = .authorized
+        onAuthorizationChange?(.authorized)
+    }
+}
+
+private func waitForScan(_ recorder: ScanRecorder) async -> Bool {
+    await withTaskGroup(of: Bool.self) { group in
+        group.addTask {
+            await recorder.waitForScan()
+            return true
+        }
+        group.addTask {
+            try? await Task.sleep(for: .seconds(1))
+            return false
+        }
+
+        let result = await group.next() ?? false
+        group.cancelAll()
+        return result
     }
 }

@@ -3,7 +3,15 @@ import CoreLocation
 import Foundation
 
 @MainActor
-final class LocationPermissionService: NSObject, @preconcurrency CLLocationManagerDelegate {
+protocol LocationPermissionProviding: AnyObject {
+    var authorizationState: LocationAuthorizationState { get }
+    var onAuthorizationChange: (@MainActor (LocationAuthorizationState) -> Void)? { get set }
+
+    func requestAuthorization()
+}
+
+@MainActor
+final class LocationPermissionService: NSObject, LocationPermissionProviding, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     var onAuthorizationChange: (@MainActor (LocationAuthorizationState) -> Void)?
 

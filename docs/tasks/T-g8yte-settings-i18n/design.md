@@ -6,7 +6,7 @@
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS SwiftUI reviewer, localization reviewer, QA reviewer, privacy reviewer
-- **Status**: Completed
+- **Status**: Under Review
 - **Date**: 2026-05-17
 
 ## Links

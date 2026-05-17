@@ -53,6 +53,43 @@ struct ScanStoreTests {
         #expect(permissionService.requestAuthorizationCallCount == 1)
     }
 
+    @Test("Auto scan toggle requests location permission once when not determined")
+    func autoScanToggleRequestsLocationPermissionOnceWhenNotDetermined() async {
+        let permissionService = FakeLocationPermissionService(state: .notDetermined)
+        let store = ScanStore(
+            scanner: EmptyScanner(),
+            settingsStore: SettingsStore(defaults: makeDefaults()),
+            locationPermissionService: permissionService
+        )
+
+        store.setAutoScanEnabled(true)
+        await Task.yield()
+
+        #expect(store.scanState == .permissionRequired)
+        #expect(permissionService.requestAuthorizationCallCount == 1)
+
+        store.setAutoScanEnabled(false)
+    }
+
+    @Test("Authorization denial stops active auto scan")
+    func authorizationDenialStopsActiveAutoScan() async {
+        let recorder = ScanRecorder()
+        let permissionService = FakeLocationPermissionService(state: .authorized)
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true)),
+            locationPermissionService: permissionService
+        )
+
+        #expect(await waitForScan(recorder))
+
+        permissionService.deny()
+        await Task.yield()
+
+        #expect(store.scanState == .permissionRequired)
+        #expect(store.isAutoScanEnabled)
+    }
+
     @Test("Channel occupancy networks ignore only the sidebar band filter")
     func channelOccupancyNetworksIgnoreOnlySidebarBandFilter() {
         let store = ScanStore(
@@ -164,6 +201,11 @@ private final class FakeLocationPermissionService: LocationPermissionProviding {
     func authorize() {
         authorizationState = .authorized
         onAuthorizationChange?(.authorized)
+    }
+
+    func deny() {
+        authorizationState = .denied
+        onAuthorizationChange?(.denied)
     }
 }
 

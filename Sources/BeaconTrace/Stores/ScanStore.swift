@@ -46,10 +46,16 @@ final class ScanStore {
                 return
             }
             self?.locationState = state
-            if state == .authorized, self?.isAutoScanEnabled == true, self?.autoScanTask == nil {
-                self?.startAutoScan()
-            } else if state == .authorized, self?.scanState == .permissionRequired {
-                self?.scanNow()
+
+            if state == .authorized {
+                if self?.isAutoScanEnabled == true {
+                    self?.startAutoScan()
+                } else if self?.scanState == .permissionRequired {
+                    self?.scanNow()
+                }
+            } else {
+                self?.stopAutoScanTask()
+                self?.scanState = .permissionRequired
             }
         }
 
@@ -101,10 +107,13 @@ final class ScanStore {
         isAutoScanEnabled = isEnabled
 
         if isEnabled {
+            if locationState == .notDetermined {
+                scanState = .permissionRequired
+                locationPermissionService.requestAuthorization()
+            }
             startAutoScan()
         } else {
-            autoScanTask?.cancel()
-            autoScanTask = nil
+            stopAutoScanTask()
         }
     }
 
@@ -114,13 +123,18 @@ final class ScanStore {
     }
 
     private func startAutoScan() {
-        autoScanTask?.cancel()
+        stopAutoScanTask()
         autoScanTask = Task {
             while !Task.isCancelled {
-                await runScanIfAuthorized(requestsPermission: true)
+                await runScanIfAuthorized(requestsPermission: false)
                 try? await Task.sleep(for: .seconds(settingsStore.autoScanIntervalSeconds))
             }
         }
+    }
+
+    private func stopAutoScanTask() {
+        autoScanTask?.cancel()
+        autoScanTask = nil
     }
 
     private func runScanIfAuthorized(requestsPermission: Bool) async {

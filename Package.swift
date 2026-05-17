@@ -29,7 +29,7 @@ let package = Package(
         ),
         .testTarget(
             name: "BeaconTraceTests",
-            dependencies: ["BeaconTraceCore"],
+            dependencies: ["BeaconTraceCore", "BeaconTrace"],
             path: "Tests/BeaconTraceTests"
         )
     ]

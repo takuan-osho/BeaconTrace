@@ -17,20 +17,27 @@ final class ScanStore {
     var locationState: LocationAuthorizationState
     var filterState = FilterState()
     var isAutoScanEnabled = false
-    var autoScanIntervalSeconds = 5.0
 
     @ObservationIgnored private let scanner: any WiFiScanning
+    @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let scheduler = ScanScheduler()
     @ObservationIgnored private let locationPermissionService: LocationPermissionService
     @ObservationIgnored private let ignoresLocationAuthorizationChanges: Bool
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var autoScanTask: Task<Void, Never>?
 
-    init(scanner: any WiFiScanning, locationPermissionService: LocationPermissionService, startsAuthorized: Bool = false) {
+    init(
+        scanner: any WiFiScanning,
+        settingsStore: SettingsStore,
+        locationPermissionService: LocationPermissionService,
+        startsAuthorized: Bool = false
+    ) {
         self.scanner = scanner
+        self.settingsStore = settingsStore
         self.locationPermissionService = locationPermissionService
         self.ignoresLocationAuthorizationChanges = startsAuthorized
         self.locationState = startsAuthorized ? .authorized : locationPermissionService.authorizationState
+        self.isAutoScanEnabled = settingsStore.defaultAutoScanEnabled
 
         locationPermissionService.onAuthorizationChange = { [weak self] state in
             guard self?.ignoresLocationAuthorizationChanges == false else {
@@ -40,6 +47,10 @@ final class ScanStore {
             if state == .authorized, self?.scanState == .permissionRequired {
                 self?.scanNow()
             }
+        }
+
+        if isAutoScanEnabled {
+            startAutoScan()
         }
     }
 
@@ -82,9 +93,13 @@ final class ScanStore {
     }
 
     func toggleAutoScan() {
-        isAutoScanEnabled.toggle()
+        setAutoScanEnabled(!isAutoScanEnabled)
+    }
 
-        if isAutoScanEnabled {
+    func setAutoScanEnabled(_ isEnabled: Bool) {
+        isAutoScanEnabled = isEnabled
+
+        if isEnabled {
             startAutoScan()
         } else {
             autoScanTask?.cancel()
@@ -102,7 +117,7 @@ final class ScanStore {
         autoScanTask = Task {
             while !Task.isCancelled {
                 scanNow()
-                try? await Task.sleep(for: .seconds(autoScanIntervalSeconds))
+                try? await Task.sleep(for: .seconds(settingsStore.autoScanIntervalSeconds))
             }
         }
     }

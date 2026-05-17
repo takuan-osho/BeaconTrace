@@ -2,15 +2,20 @@ import SwiftUI
 
 struct ContentView: View {
     @Bindable var store: ScanStore
+    @Bindable var settingsStore: SettingsStore
 
     var body: some View {
         NavigationSplitView {
             SidebarView(store: store)
         } detail: {
             VStack(alignment: .leading) {
-                ScanToolbarView(store: store)
+                ScanToolbarView(store: store, settingsStore: settingsStore)
                 SummaryMetricsView(summary: store.summary)
-                AnalyzerChartsView(networks: store.filteredNetworks)
+                AnalyzerChartsView(
+                    networks: store.filteredNetworks,
+                    selectedFilterBand: store.filterState.selectedBand,
+                    syncsChannelBandWithSidebar: settingsStore.syncChannelOccupancyBandWithSidebar
+                )
                 Divider()
                 NetworkTableView(networks: store.filteredNetworks)
                     .frame(minHeight: 260)

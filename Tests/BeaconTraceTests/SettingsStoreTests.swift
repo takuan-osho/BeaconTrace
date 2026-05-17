@@ -1,0 +1,52 @@
+@testable import BeaconTrace
+import Foundation
+import Testing
+
+@MainActor
+@Suite("Settings store")
+struct SettingsStoreTests {
+    @Test("Loads default preference values")
+    func loadsDefaultPreferenceValues() {
+        let defaults = makeDefaults()
+        let store = SettingsStore(defaults: defaults)
+
+        #expect(store.defaultAutoScanEnabled == false)
+        #expect(store.autoScanIntervalSeconds == 5.0)
+        #expect(store.syncChannelOccupancyBandWithSidebar == true)
+    }
+
+    @Test("Persists updated preference values")
+    func persistsUpdatedPreferenceValues() {
+        let defaults = makeDefaults()
+        let store = SettingsStore(defaults: defaults)
+
+        store.defaultAutoScanEnabled = true
+        store.autoScanIntervalSeconds = 8.0
+        store.syncChannelOccupancyBandWithSidebar = false
+
+        let reloadedStore = SettingsStore(defaults: defaults)
+
+        #expect(reloadedStore.defaultAutoScanEnabled == true)
+        #expect(reloadedStore.autoScanIntervalSeconds == 8.0)
+        #expect(reloadedStore.syncChannelOccupancyBandWithSidebar == false)
+    }
+
+    @Test("Clamps auto scan interval to the supported range")
+    func clampsAutoScanIntervalToSupportedRange() {
+        let defaults = makeDefaults()
+        let store = SettingsStore(defaults: defaults)
+
+        store.autoScanIntervalSeconds = 1.0
+        #expect(store.autoScanIntervalSeconds == 3.0)
+
+        store.autoScanIntervalSeconds = 99.0
+        #expect(store.autoScanIntervalSeconds == 10.0)
+    }
+
+    private func makeDefaults() -> UserDefaults {
+        let suiteName = "BeaconTraceTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defaults.removePersistentDomain(forName: suiteName)
+        return defaults
+    }
+}

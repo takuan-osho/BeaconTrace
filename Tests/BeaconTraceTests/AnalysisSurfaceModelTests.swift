@@ -65,7 +65,21 @@ struct AnalysisSurfaceModelTests {
 
         let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
 
+        #expect(row.visiblePeakRSSI == ChannelOccupancyModel.chartCeilingRSSI)
         #expect(row.estimatedSignal(at: 6.0) == ChannelOccupancyModel.chartCeilingRSSI)
+    }
+
+    @Test("Clamps weak channel occupancy peaks to the noise floor")
+    func clampsWeakChannelOccupancyPeaksToNoiseFloor() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Too Weak", rssi: -100, channel: 6, widthMHz: 20)
+        ])
+
+        let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
+
+        #expect(row.visiblePeakRSSI == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 6.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 5.0) == ChannelOccupancyModel.noiseFloorRSSI)
     }
 
     @Test("Supports empty network lists")

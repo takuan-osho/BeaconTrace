@@ -138,7 +138,7 @@ private struct ChannelOccupancyPanel: View {
 
                             PointMark(
                                 x: .value("Primary channel", row.primaryChannel),
-                                y: .value("RSSI", row.rssi)
+                                y: .value("RSSI", row.visiblePeakRSSI)
                             )
                             .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
                             .symbol(row.isConnected ? .circle : .diamond)
@@ -169,6 +169,7 @@ private struct ChannelOccupancyPanel: View {
                     .accessibilityHidden(true)
                     .frame(minHeight: 240)
 
+                    ChannelOccupancyAccessibilityList(rows: rows)
                     ChannelOccupancyLegend(rows: legendRows)
                 }
             }
@@ -270,6 +271,21 @@ private struct ChannelOccupancyLegend: View {
 
 }
 
+private struct ChannelOccupancyAccessibilityList: View {
+    let rows: [ChannelOccupancyModel]
+
+    var body: some View {
+        VStack {
+            ForEach(rows) { row in
+                Text("\(row.displayName), Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
+            }
+        }
+        .frame(width: 1, height: 1)
+        .opacity(0.01)
+        .accessibilityElement(children: .contain)
+    }
+}
+
 private extension SignalQualityCategory {
     var chartColor: Color {
         switch self {
@@ -306,9 +322,21 @@ private struct EmptyAnalysisState: View {
     let message: String
 
     var body: some View {
-        ContentUnavailableView {
-            Label(message, systemImage: "chart.xyaxis.line")
+        VStack {
+            Image(systemName: "chart.xyaxis.line")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+
+            Text(message)
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity)
         }
+        .padding()
         .frame(minHeight: 180)
     }
 }

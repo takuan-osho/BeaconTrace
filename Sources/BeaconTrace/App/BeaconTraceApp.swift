@@ -21,11 +21,13 @@ struct BeaconTraceApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup("BeaconTrace", id: "beacontrace-main") {
             ContentView(store: scanStore)
                 .frame(minWidth: 900, minHeight: 600)
         }
         .windowStyle(.titleBar)
+        .defaultSize(width: 1_200, height: 760)
+        .defaultPosition(.center)
 
         Settings {
             SettingsView()

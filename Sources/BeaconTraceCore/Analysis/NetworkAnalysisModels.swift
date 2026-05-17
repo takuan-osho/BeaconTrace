@@ -82,6 +82,10 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         lowerChannel...upperChannel
     }
 
+    public var visiblePeakRSSI: Double {
+        min(max(Double(rssi), Self.noiseFloorRSSI), Self.chartCeilingRSSI)
+    }
+
     public func estimatedSignal(at channel: Double) -> Double {
         let center = Double(primaryChannel)
         let lowerSpan = max(center - lowerChannel, 0.5)
@@ -99,8 +103,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         }
 
         let raisedCosine = 0.5 * (1 + cos(.pi * normalizedDistance))
-        let peakRSSI = min(Double(rssi), Self.chartCeilingRSSI)
-        return Self.noiseFloorRSSI + (peakRSSI - Self.noiseFloorRSSI) * raisedCosine
+        return Self.noiseFloorRSSI + (visiblePeakRSSI - Self.noiseFloorRSSI) * raisedCosine
     }
 }
 

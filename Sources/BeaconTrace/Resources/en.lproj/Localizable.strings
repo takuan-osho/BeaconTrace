@@ -39,6 +39,7 @@
 "noNetworksMatchFilters" = "No networks match the current filters.";
 "noScanYet" = "No scan yet";
 "noiseFloor" = "Noise floor";
+"notConnected" = "Not connected";
 "notAvailable" = "N/A";
 "notSelected" = "Not selected";
 "percentValueFormat" = "%1$@%%";

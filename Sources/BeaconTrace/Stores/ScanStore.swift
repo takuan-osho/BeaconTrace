@@ -135,6 +135,8 @@ final class ScanStore {
     private func stopAutoScanTask() {
         autoScanTask?.cancel()
         autoScanTask = nil
+        scanTask?.cancel()
+        scanTask = nil
     }
 
     private func runScanIfAuthorized(requestsPermission: Bool) async {
@@ -162,11 +164,23 @@ final class ScanStore {
         scanState = .scanning
 
         do {
-            latestSnapshot = try await scheduler.scan(using: scanner)
+            let snapshot = try await scheduler.scan(using: scanner)
+            guard !Task.isCancelled, locationState == .authorized else {
+                return
+            }
+            latestSnapshot = snapshot
             scanState = .idle
+        } catch is CancellationError {
+            return
         } catch let error as ScanError {
+            guard !Task.isCancelled, locationState == .authorized else {
+                return
+            }
             scanState = .failed(L10n.scanErrorDescription(error))
         } catch {
+            guard !Task.isCancelled, locationState == .authorized else {
+                return
+            }
             logger.error("Unexpected Wi-Fi scan error: \(String(describing: error), privacy: .private)")
             scanState = .failed(L10n.string(.scanErrorUnexpected))
         }

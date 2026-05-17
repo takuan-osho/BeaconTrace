@@ -39,6 +39,7 @@
 "noNetworksMatchFilters" = "現在のフィルターに一致するネットワークはありません。";
 "noScanYet" = "未スキャン";
 "noiseFloor" = "ノイズフロア";
+"notConnected" = "未接続";
 "notAvailable" = "該当なし";
 "notSelected" = "未選択";
 "percentValueFormat" = "%1$@%%";

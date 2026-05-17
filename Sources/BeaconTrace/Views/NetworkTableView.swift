@@ -18,6 +18,8 @@ struct NetworkTableView: View {
             TableColumn(L10n.string(.ssid), value: \.displayName) { row in
                 HStack {
                     Text(L10n.networkDisplayName(row.displayName))
+                        .lineLimit(1)
+                        .help(L10n.networkDisplayName(row.displayName))
                     if row.isConnected {
                         Text(.connected)
                             .font(.caption)
@@ -29,36 +31,58 @@ struct NetworkTableView: View {
                     }
                 }
             }
+            .width(min: 170, ideal: 220, max: 360)
+
             TableColumn(L10n.string(.bssid), value: \.bssid) { row in
                 Text(L10n.bssidDisplayName(row.bssid))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .help(L10n.bssidDisplayName(row.bssid))
             }
+            .width(min: 130, ideal: 150, max: 190)
+
             TableColumn(L10n.string(.signal), value: \.signalPercentage) { row in
                 SignalQualityCell(quality: row.quality, rssi: row.rssi)
             }
+            .width(min: 110, ideal: 120, max: 150)
+
             TableColumn(L10n.string(.rssi), value: \.rssi) { row in
                 Text(row.rssi, format: .number)
             }
+            .width(min: 58, ideal: 64, max: 76)
+
             TableColumn(L10n.string(.band), value: \.bandName) { row in
                 Text(L10n.bandDisplayName(row.band))
             }
+            .width(min: 76, ideal: 82, max: 100)
+
             TableColumn(L10n.string(.channel), value: \.channel) { row in
                 Text(row.channel, format: .number)
             }
+            .width(min: 82, ideal: 92, max: 110)
+
             TableColumn(L10n.string(.width), value: \.widthSortValue) { row in
                 Text(L10n.widthDescription(widthMHz: row.widthMHz))
             }
+            .width(min: 78, ideal: 88, max: 110)
+
             TableColumn(L10n.string(.security), value: \.security) { row in
-                Text(L10n.securityDisplayName(row.security))
+                let securityName = L10n.securityDisplayName(row.security)
+                Text(securityName)
                     .font(.caption)
+                    .lineLimit(1)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
+                    .help(securityName)
             }
+            .width(min: 140, ideal: 160, max: 220)
+
             TableColumn(L10n.string(.connected), value: \.connectedSortValue) { row in
                 Image(systemName: row.isConnected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(row.isConnected ? .green : .secondary)
             }
+            .width(min: 70, ideal: 78, max: 90)
         }
     }
 }

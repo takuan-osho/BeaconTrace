@@ -11,17 +11,27 @@ struct ContentView: View {
             VStack(alignment: .leading) {
                 ScanToolbarView(store: store, settingsStore: settingsStore)
                 SummaryMetricsView(summary: store.summary)
-                AnalyzerChartsView(
-                    signalNetworks: store.filteredNetworks,
-                    channelOccupancyNetworks: store.channelOccupancyNetworks,
-                    selectedFilterBand: store.filterState.selectedBand,
-                    syncsChannelBandWithSidebar: settingsStore.syncChannelOccupancyBandWithSidebar
-                )
-                Divider()
-                NetworkTableView(networks: store.filteredNetworks)
-                    .frame(minHeight: 260)
+
+                ScrollView {
+                    VStack(alignment: .leading) {
+                        AnalyzerChartsView(
+                            signalNetworks: store.filteredNetworks,
+                            channelOccupancyNetworks: store.channelOccupancyNetworks,
+                            isScanning: store.scanState == .scanning,
+                            selectedFilterBand: store.filterState.selectedBand,
+                            syncsChannelBandWithSidebar: settingsStore.syncChannelOccupancyBandWithSidebar
+                        )
+                        Divider()
+                        NetworkTableView(networks: store.filteredNetworks)
+                            .frame(minHeight: 260)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
             }
             .padding()
+            .safeAreaInset(edge: .top) {
+                Color.clear.frame(height: 28)
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }

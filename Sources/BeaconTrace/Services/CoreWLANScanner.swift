@@ -20,9 +20,10 @@ struct CoreWLANScanner: WiFiScanning {
                 self.logger.info("Wi-Fi scan started")
                 let connectedBSSID = BSSID(interface.bssid())
                 let scannedNetworks = try interface.scanForNetworks(withName: nil)
-                let networks = scannedNetworks.map { network in
+                let convertedNetworks = scannedNetworks.map { network in
                     self.convert(network, connectedBSSID: connectedBSSID)
                 }
+                let networks = Self.deduplicatedNetworks(from: convertedNetworks)
                 .sorted { lhs, rhs in
                     lhs.rssi > rhs.rssi
                 }
@@ -65,6 +66,34 @@ struct CoreWLANScanner: WiFiScanning {
             isConnected: bssid != nil && bssid == connectedBSSID,
             observedAt: Date()
         )
+    }
+
+    static func deduplicatedNetworks(from networks: [WiFiNetwork]) -> [WiFiNetwork] {
+        Array(
+            networks.reduce(into: [NetworkObservationID: WiFiNetwork]()) { deduplicated, network in
+                guard let current = deduplicated[network.id] else {
+                    deduplicated[network.id] = network
+                    return
+                }
+
+                if isPreferred(network, over: current) {
+                    deduplicated[network.id] = network
+                }
+            }
+            .values
+        )
+    }
+
+    private static func isPreferred(_ candidate: WiFiNetwork, over current: WiFiNetwork) -> Bool {
+        if candidate.isConnected != current.isConnected {
+            return candidate.isConnected
+        }
+
+        if (candidate.ssid != nil) != (current.ssid != nil) {
+            return candidate.ssid != nil
+        }
+
+        return candidate.rssi > current.rssi
     }
 
     private func channelInfo(from channel: CWChannel?) -> ChannelInfo {

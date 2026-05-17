@@ -5,6 +5,7 @@ import SwiftUI
 struct AnalyzerChartsView: View {
     let signalNetworks: [WiFiNetwork]
     let channelOccupancyNetworks: [WiFiNetwork]
+    let isScanning: Bool
     let selectedFilterBand: WiFiBand?
     let syncsChannelBandWithSidebar: Bool
     @State private var selectedChannelBand: WiFiBand = .twoPointFourGHz
@@ -35,9 +36,10 @@ struct AnalyzerChartsView: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top) {
-                StrongestSignalsPanel(rows: signalModel.strongestSignals())
+                StrongestSignalsPanel(rows: signalModel.strongestSignals(), isScanning: isScanning)
                 ChannelOccupancyPanel(
                     model: channelOccupancyModel,
+                    isScanning: isScanning,
                     selectedBand: displayedChannelBand,
                     allowsManualSelection: allowsManualChannelBandSelection
                 ) { band in
@@ -46,9 +48,10 @@ struct AnalyzerChartsView: View {
             }
 
             VStack(alignment: .leading) {
-                StrongestSignalsPanel(rows: signalModel.strongestSignals())
+                StrongestSignalsPanel(rows: signalModel.strongestSignals(), isScanning: isScanning)
                 ChannelOccupancyPanel(
                     model: channelOccupancyModel,
+                    isScanning: isScanning,
                     selectedBand: displayedChannelBand,
                     allowsManualSelection: allowsManualChannelBandSelection
                 ) { band in
@@ -61,11 +64,12 @@ struct AnalyzerChartsView: View {
 
 private struct StrongestSignalsPanel: View {
     let rows: [SignalRowModel]
+    let isScanning: Bool
 
     var body: some View {
         AnalysisPanel(title: .strongestSignals) {
             if rows.isEmpty {
-                EmptyAnalysisState(message: L10n.string(.beaconTrace(
+                EmptyAnalysisState(message: isScanning ? L10n.string(.scanningForNetworks) : L10n.string(.beaconTrace(
                     "noNetworksMatchFilters",
                     defaultValue: "No networks match the current filters."
                 )))
@@ -101,6 +105,7 @@ private struct StrongestSignalsPanel: View {
 
 private struct ChannelOccupancyPanel: View {
     let model: AnalysisSurfaceModel
+    let isScanning: Bool
     let selectedBand: WiFiBand
     let allowsManualSelection: Bool
     let selectBand: (WiFiBand) -> Void
@@ -136,7 +141,7 @@ private struct ChannelOccupancyPanel: View {
                 }
 
                 if rows.isEmpty {
-                    EmptyAnalysisState(message: L10n.noBandNetworks(selectedBand))
+                    EmptyAnalysisState(message: isScanning ? L10n.string(.scanningForNetworks) : L10n.noBandNetworks(selectedBand))
                 } else {
                     Chart {
                         ForEach(rows) { row in

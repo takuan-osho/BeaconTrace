@@ -55,6 +55,7 @@ extension LocalizedStringResource {
         defaultValue: "Scan failed. Check Wi-Fi and Location settings, then try again."
     )
     static let scanning = beaconTrace("scanning", defaultValue: "Scanning")
+    static let scanningForNetworks = beaconTrace("scanningForNetworks", defaultValue: "Scanning for networks...")
     static let scanningSettings = beaconTrace("scanningSettings", defaultValue: "Scanning")
     static let security = beaconTrace("security", defaultValue: "Security")
     static let selected = beaconTrace("selected", defaultValue: "Selected")
@@ -131,12 +132,18 @@ enum L10n {
             string(.beaconTrace("securityOpen", defaultValue: "Open"))
         case "WPA-Personal":
             string(.beaconTrace("securityWpaPersonal", defaultValue: "WPA-Personal"))
+        case "WPA/WPA2-Personal":
+            string(.beaconTrace("securityWpaWpa2Personal", defaultValue: "WPA/WPA2-Personal"))
         case "WPA2-Personal":
             string(.beaconTrace("securityWpa2Personal", defaultValue: "WPA2-Personal"))
         case "WPA3-Personal":
             string(.beaconTrace("securityWpa3Personal", defaultValue: "WPA3-Personal"))
         case "WPA2/WPA3-Personal":
             string(.beaconTrace("securityWpa2Wpa3Personal", defaultValue: "WPA2/WPA3-Personal"))
+        case "WPA2-Enterprise":
+            string(.beaconTrace("securityWpa2Enterprise", defaultValue: "WPA2-Enterprise"))
+        case "OWE":
+            string(.beaconTrace("securityOwe", defaultValue: "OWE"))
         case "Unknown":
             string(.beaconTrace("securityUnknown", defaultValue: "Unknown"))
         default:

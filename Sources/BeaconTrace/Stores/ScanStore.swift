@@ -22,7 +22,7 @@ final class ScanStore {
     @ObservationIgnored private let scanner: any WiFiScanning
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let scheduler = ScanScheduler()
-    @ObservationIgnored private let locationPermissionService: LocationPermissionService
+    @ObservationIgnored private let locationPermissionService: any LocationPermissionProviding
     @ObservationIgnored private let ignoresLocationAuthorizationChanges: Bool
     @ObservationIgnored private let logger = Logger(subsystem: "com.takuan-osho.BeaconTrace", category: "scan-store")
     @ObservationIgnored private var scanTask: Task<Void, Never>?
@@ -31,7 +31,7 @@ final class ScanStore {
     init(
         scanner: any WiFiScanning,
         settingsStore: SettingsStore,
-        locationPermissionService: LocationPermissionService,
+        locationPermissionService: any LocationPermissionProviding,
         startsAuthorized: Bool = false
     ) {
         self.scanner = scanner
@@ -83,24 +83,9 @@ final class ScanStore {
     }
 
     func scanNow() {
-        guard scanState != .scanning else {
-            return
-        }
-
-        if locationState == .notDetermined {
-            scanState = .permissionRequired
-            locationPermissionService.requestAuthorization()
-            return
-        }
-
-        guard locationState == .authorized else {
-            scanState = .permissionRequired
-            return
-        }
-
         scanTask?.cancel()
         scanTask = Task {
-            await runScan()
+            await runScanIfAuthorized(requestsPermission: true)
         }
     }
 
@@ -132,10 +117,31 @@ final class ScanStore {
         autoScanTask?.cancel()
         autoScanTask = Task {
             while !Task.isCancelled {
-                scanNow()
+                await runScanIfAuthorized(requestsPermission: true)
                 try? await Task.sleep(for: .seconds(settingsStore.autoScanIntervalSeconds))
             }
         }
+    }
+
+    private func runScanIfAuthorized(requestsPermission: Bool) async {
+        guard scanState != .scanning else {
+            return
+        }
+
+        if locationState == .notDetermined {
+            scanState = .permissionRequired
+            if requestsPermission {
+                locationPermissionService.requestAuthorization()
+            }
+            return
+        }
+
+        guard locationState == .authorized else {
+            scanState = .permissionRequired
+            return
+        }
+
+        await runScan()
     }
 
     private func runScan() async {

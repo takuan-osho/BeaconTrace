@@ -8,28 +8,34 @@ final class SettingsStore {
     static let autoScanIntervalRange = 3.0...10.0
 
     var defaultAutoScanEnabled: Bool {
-        didSet {
-            defaults.set(defaultAutoScanEnabled, forKey: Key.defaultAutoScanEnabled.rawValue)
+        get { storedDefaultAutoScanEnabled }
+        set {
+            storedDefaultAutoScanEnabled = newValue
+            defaults.set(newValue, forKey: Key.defaultAutoScanEnabled.rawValue)
         }
     }
 
     var autoScanIntervalSeconds: Double {
-        didSet {
-            let clampedValue = Self.clampedAutoScanInterval(autoScanIntervalSeconds)
-            if autoScanIntervalSeconds != clampedValue {
-                autoScanIntervalSeconds = clampedValue
-            }
+        get { storedAutoScanIntervalSeconds }
+        set {
+            let clampedValue = Self.clampedAutoScanInterval(newValue)
+            storedAutoScanIntervalSeconds = clampedValue
             defaults.set(clampedValue, forKey: Key.autoScanIntervalSeconds.rawValue)
         }
     }
 
     var syncChannelOccupancyBandWithSidebar: Bool {
-        didSet {
-            defaults.set(syncChannelOccupancyBandWithSidebar, forKey: Key.syncChannelOccupancyBandWithSidebar.rawValue)
+        get { storedSyncChannelOccupancyBandWithSidebar }
+        set {
+            storedSyncChannelOccupancyBandWithSidebar = newValue
+            defaults.set(newValue, forKey: Key.syncChannelOccupancyBandWithSidebar.rawValue)
         }
     }
 
     @ObservationIgnored private let defaults: UserDefaults
+    private var storedDefaultAutoScanEnabled: Bool
+    private var storedAutoScanIntervalSeconds: Double
+    private var storedSyncChannelOccupancyBandWithSidebar: Bool
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -39,15 +45,15 @@ final class SettingsStore {
             Key.syncChannelOccupancyBandWithSidebar.rawValue: true
         ])
 
-        defaultAutoScanEnabled = defaults.bool(forKey: Key.defaultAutoScanEnabled.rawValue)
-        autoScanIntervalSeconds = Self.clampedAutoScanInterval(
+        storedDefaultAutoScanEnabled = defaults.bool(forKey: Key.defaultAutoScanEnabled.rawValue)
+        storedAutoScanIntervalSeconds = Self.clampedAutoScanInterval(
             defaults.double(forKey: Key.autoScanIntervalSeconds.rawValue)
         )
-        syncChannelOccupancyBandWithSidebar = defaults.bool(
+        storedSyncChannelOccupancyBandWithSidebar = defaults.bool(
             forKey: Key.syncChannelOccupancyBandWithSidebar.rawValue
         )
 
-        defaults.set(autoScanIntervalSeconds, forKey: Key.autoScanIntervalSeconds.rawValue)
+        defaults.set(storedAutoScanIntervalSeconds, forKey: Key.autoScanIntervalSeconds.rawValue)
     }
 
     private static func clampedAutoScanInterval(_ value: Double) -> Double {

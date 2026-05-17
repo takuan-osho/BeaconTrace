@@ -12,6 +12,9 @@ struct SettingsView: View {
                             Text(.defaultAutoScanEnabled)
                         }
 
+                        Text(.defaultAutoScanEnabledDescription)
+                            .foregroundStyle(.secondary)
+
                         Stepper(
                             L10n.settingsInterval(seconds: formattedInterval),
                             value: $settingsStore.autoScanIntervalSeconds,
@@ -49,7 +52,7 @@ struct SettingsView: View {
             }
         }
         .scenePadding()
-        .frame(width: 480, height: 280)
+        .frame(minWidth: 520, minHeight: 340)
     }
 
     private var formattedInterval: String {

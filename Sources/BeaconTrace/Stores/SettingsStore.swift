@@ -18,9 +18,8 @@ final class SettingsStore {
             let clampedValue = Self.clampedAutoScanInterval(autoScanIntervalSeconds)
             if autoScanIntervalSeconds != clampedValue {
                 autoScanIntervalSeconds = clampedValue
-            } else {
-                defaults.set(autoScanIntervalSeconds, forKey: Key.autoScanIntervalSeconds.rawValue)
             }
+            defaults.set(clampedValue, forKey: Key.autoScanIntervalSeconds.rawValue)
         }
     }
 

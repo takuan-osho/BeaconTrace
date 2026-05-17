@@ -12,7 +12,8 @@ struct ContentView: View {
                 ScanToolbarView(store: store, settingsStore: settingsStore)
                 SummaryMetricsView(summary: store.summary)
                 AnalyzerChartsView(
-                    networks: store.filteredNetworks,
+                    signalNetworks: store.filteredNetworks,
+                    channelOccupancyNetworks: store.channelOccupancyNetworks,
                     selectedFilterBand: store.filterState.selectedBand,
                     syncsChannelBandWithSidebar: settingsStore.syncChannelOccupancyBandWithSidebar
                 )

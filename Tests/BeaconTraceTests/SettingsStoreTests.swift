@@ -38,9 +38,33 @@ struct SettingsStoreTests {
 
         store.autoScanIntervalSeconds = 1.0
         #expect(store.autoScanIntervalSeconds == 3.0)
+        #expect(defaults.double(forKey: "autoScanIntervalSeconds") == 3.0)
 
         store.autoScanIntervalSeconds = 99.0
         #expect(store.autoScanIntervalSeconds == 10.0)
+        #expect(defaults.double(forKey: "autoScanIntervalSeconds") == 10.0)
+    }
+
+    @Test("Repairs persisted auto scan intervals below the supported range")
+    func repairsPersistedAutoScanIntervalsBelowSupportedRange() {
+        let defaults = makeDefaults()
+        defaults.set(1.0, forKey: "autoScanIntervalSeconds")
+
+        let store = SettingsStore(defaults: defaults)
+
+        #expect(store.autoScanIntervalSeconds == 3.0)
+        #expect(defaults.double(forKey: "autoScanIntervalSeconds") == 3.0)
+    }
+
+    @Test("Repairs persisted auto scan intervals above the supported range")
+    func repairsPersistedAutoScanIntervalsAboveSupportedRange() {
+        let defaults = makeDefaults()
+        defaults.set(99.0, forKey: "autoScanIntervalSeconds")
+
+        let store = SettingsStore(defaults: defaults)
+
+        #expect(store.autoScanIntervalSeconds == 10.0)
+        #expect(defaults.double(forKey: "autoScanIntervalSeconds") == 10.0)
     }
 
     private func makeDefaults() -> UserDefaults {

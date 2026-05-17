@@ -47,4 +47,19 @@ struct ChannelBandSelectionPolicyTests {
             syncsWithSidebar: false
         ) == true)
     }
+
+    @Test("Sync on treats unknown sidebar band as manual selection")
+    func syncOnTreatsUnknownSidebarBandAsManualSelection() {
+        let displayedBand = ChannelBandSelectionPolicy.displayedBand(
+            manualSelection: .sixGHz,
+            sidebarSelection: .unknown,
+            syncsWithSidebar: true
+        )
+
+        #expect(displayedBand == .sixGHz)
+        #expect(ChannelBandSelectionPolicy.allowsManualSelection(
+            sidebarSelection: .unknown,
+            syncsWithSidebar: true
+        ) == true)
+    }
 }

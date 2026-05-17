@@ -70,10 +70,10 @@ open_app() {
 }
 
 run_fixture_app() {
+  rm -f /tmp/beacontrace-fixture-mode
   mkdir -p "$APP_RESOURCES"
   : > "$APP_RESOURCES/fixture-mode"
-  : > /tmp/beacontrace-fixture-mode
-  /usr/bin/plutil -insert BeaconTraceFixtureMode -bool YES "$INFO_PLIST"
+  test -f "$APP_RESOURCES/fixture-mode"
   /usr/bin/open -n "$APP_BUNDLE"
 }
 

@@ -22,26 +22,26 @@
 
 ### Phase 1: Traceable Planning and First Settings Slice
 
-Status: In Progress.
+Status: Completed.
 
 1. Completed - Create this TDL task design and plan before continuing feature work.
-2. In Progress - Add `SettingsStore`, app injection, Auto Scan default behavior,
+2. Completed - Add `SettingsStore`, app injection, Auto Scan default behavior,
    scan interval persistence, and Channel Occupancy band synchronization.
-3. In Progress - Add unit tests for settings persistence and band synchronization.
-4. Pending - Run XcodeBuildMCP SwiftPM tests.
-5. Pending - Commit the cohesive first settings slice with the `gcm` skill.
+3. Completed - Add unit tests for settings persistence and band synchronization.
+4. Completed - Run XcodeBuildMCP SwiftPM tests.
+5. Completed - Commit the cohesive first settings slice with the `gcm` skill.
 
 ### Phase 2: Localization and Bundle Resources
 
-Status: Pending.
+Status: Completed.
 
-1. Add `Localizable.xcstrings` with English source strings and Japanese translations.
-2. Move visible SwiftUI and accessibility strings to localized resources.
-3. Keep CSV headers English for export compatibility.
-4. Update `Package.swift` and `script/build_and_run.sh` so SwiftPM resources and
+1. Completed - Add `Localizable.xcstrings` with English source strings and Japanese translations.
+2. Completed - Move visible SwiftUI and accessibility strings to localized resources.
+3. Completed - Keep CSV headers English for export compatibility.
+4. Completed - Update `Package.swift` and `script/build_and_run.sh` so SwiftPM resources and
    `InfoPlist.strings` are staged in `dist/BeaconTrace.app`.
-5. Run XcodeBuildMCP build/test and fixture bundle verification.
-6. Commit the localization/resource slice with the `gcm` skill.
+5. Completed - Run XcodeBuildMCP build/test and fixture bundle verification.
+6. In Progress - Commit the localization/resource slice with the `gcm` skill.
 
 ### Phase 3: Multi-Persona Review Loop
 
@@ -88,6 +88,10 @@ Status: Pending.
 - 2026-05-17 - Confirmed XcodeBuildMCP `swift_package_test` works in this
   checkout after setting `DEVELOPER_DIR` to Xcode.app.
 - 2026-05-17 - Created TDL task T-g8yte before continuing implementation.
+- 2026-05-17 - Added and committed the first settings slice with XcodeBuildMCP
+  SwiftPM tests passing.
+- 2026-05-17 - Added localization resources and verified XcodeBuildMCP
+  SwiftPM tests plus `./script/build_and_run.sh --verify-fixture`.
 
 ## External References
 

@@ -5,38 +5,44 @@ struct SettingsView: View {
 
     var body: some View {
         TabView {
-            Tab("General", systemImage: "gearshape") {
+            Tab(L10n.string(.general), systemImage: "gearshape") {
                 Form {
-                    Section("Scanning") {
+                    Section {
                         Toggle(isOn: $settingsStore.defaultAutoScanEnabled) {
-                            Text("Enable Auto Scan at launch")
+                            Text(.defaultAutoScanEnabled)
                         }
 
                         Stepper(
-                            "Scan every \(settingsStore.autoScanIntervalSeconds.formatted(.number.precision(.fractionLength(0)))) seconds",
+                            L10n.settingsInterval(seconds: formattedInterval),
                             value: $settingsStore.autoScanIntervalSeconds,
                             in: SettingsStore.autoScanIntervalRange,
                             step: 1
                         )
+                    } header: {
+                        Text(.scanningSettings)
                     }
 
-                    Section("Language") {
-                        Text("BeaconTrace follows the language selected in macOS System Settings.")
+                    Section {
+                        Text(.languageFollowsSystem)
                             .foregroundStyle(.secondary)
+                    } header: {
+                        Text(.language)
                     }
                 }
                 .formStyle(.grouped)
             }
 
-            Tab("Analysis", systemImage: "chart.xyaxis.line") {
+            Tab(L10n.string(.analysis), systemImage: "chart.xyaxis.line") {
                 Form {
-                    Section("Channel Occupancy") {
+                    Section {
                         Toggle(isOn: $settingsStore.syncChannelOccupancyBandWithSidebar) {
-                            Text("Match chart band to sidebar Band filter")
+                            Text(.matchChartBandToSidebar)
                         }
 
-                        Text("When the sidebar is set to All, the chart keeps its manual band selection.")
+                        Text(.syncAllPreservesManualBand)
                             .foregroundStyle(.secondary)
+                    } header: {
+                        Text(.channelOccupancy)
                     }
                 }
                 .formStyle(.grouped)
@@ -44,5 +50,9 @@ struct SettingsView: View {
         }
         .scenePadding()
         .frame(width: 480, height: 280)
+    }
+
+    private var formattedInterval: String {
+        settingsStore.autoScanIntervalSeconds.formatted(.number.precision(.fractionLength(0)))
     }
 }

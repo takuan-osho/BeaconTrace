@@ -15,11 +15,11 @@ struct NetworkTableView: View {
 
     var body: some View {
         Table(sortedRows, sortOrder: $sortOrder) {
-            TableColumn("SSID", value: \.displayName) { row in
+            TableColumn(L10n.string(.ssid), value: \.displayName) { row in
                 HStack {
                     Text(row.displayName)
                     if row.isConnected {
-                        Text("Connected")
+                        Text(.connected)
                             .font(.caption)
                             .bold()
                             .padding(.horizontal, 6)
@@ -29,33 +29,33 @@ struct NetworkTableView: View {
                     }
                 }
             }
-            TableColumn("BSSID", value: \.bssid) { row in
+            TableColumn(L10n.string(.bssid), value: \.bssid) { row in
                 Text(row.bssid)
                     .foregroundStyle(.secondary)
             }
-            TableColumn("Signal", value: \.signalPercentage) { row in
+            TableColumn(L10n.string(.signal), value: \.signalPercentage) { row in
                 SignalQualityCell(quality: row.quality, rssi: row.rssi)
             }
-            TableColumn("RSSI", value: \.rssi) { row in
+            TableColumn(L10n.string(.rssi), value: \.rssi) { row in
                 Text(row.rssi, format: .number)
             }
-            TableColumn("Band", value: \.bandName) { row in
+            TableColumn(L10n.string(.band), value: \.bandName) { row in
                 Text(row.bandName)
             }
-            TableColumn("Channel", value: \.channel) { row in
+            TableColumn(L10n.string(.channel), value: \.channel) { row in
                 Text(row.channel, format: .number)
             }
-            TableColumn("Width", value: \.widthSortValue) { row in
+            TableColumn(L10n.string(.width), value: \.widthSortValue) { row in
                 Text(row.widthDescription)
             }
-            TableColumn("Security", value: \.security) { row in
+            TableColumn(L10n.string(.security), value: \.security) { row in
                 Text(row.security)
                     .font(.caption)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
             }
-            TableColumn("Connected", value: \.connectedSortValue) { row in
+            TableColumn(L10n.string(.connected), value: \.connectedSortValue) { row in
                 Image(systemName: row.isConnected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(row.isConnected ? .green : .secondary)
             }
@@ -77,8 +77,8 @@ private struct SignalQualityCell: View {
                 + Text("%")
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Signal quality")
-        .accessibilityValue("\(quality.percentage) percent, \(rssi) dBm")
+        .accessibilityLabel(L10n.string(.signalQuality))
+        .accessibilityValue(L10n.signalAccessibilityValue(rssi: rssi, percentage: quality.percentage))
     }
 
     private var color: Color {

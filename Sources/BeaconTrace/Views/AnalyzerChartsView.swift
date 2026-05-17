@@ -58,20 +58,23 @@ private struct StrongestSignalsPanel: View {
     let rows: [SignalRowModel]
 
     var body: some View {
-        AnalysisPanel(title: "Strongest Signals") {
+        AnalysisPanel(title: .strongestSignals) {
             if rows.isEmpty {
-                EmptyAnalysisState(message: "No networks match the current filters.")
+                EmptyAnalysisState(message: L10n.string(.beaconTrace(
+                    "noNetworksMatchFilters",
+                    defaultValue: "No networks match the current filters."
+                )))
             } else {
                 Chart(rows) { row in
                     BarMark(
-                        xStart: .value("Weak", -90),
-                        xEnd: .value("RSSI", row.rssi),
-                        y: .value("Network", row.displayName),
+                        xStart: .value(L10n.string(.beaconTrace("weak", defaultValue: "Weak")), -90),
+                        xEnd: .value(L10n.string(.rssi), row.rssi),
+                        y: .value(L10n.string(.beaconTrace("network", defaultValue: "Network")), row.displayName),
                         height: .fixed(12)
                     )
                     .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
                     .accessibilityLabel(row.displayName)
-                    .accessibilityValue("\(row.rssi) dBm, \(row.quality.percentage) percent")
+                    .accessibilityValue(L10n.signalAccessibilityValue(rssi: row.rssi, percentage: row.quality.percentage))
                 }
                 .chartXScale(domain: -90 ... -40)
                 .chartXAxis {
@@ -81,7 +84,7 @@ private struct StrongestSignalsPanel: View {
                         AxisValueLabel()
                     }
                 }
-                .chartXAxisLabel("RSSI (dBm)")
+                .chartXAxisLabel(L10n.string(.beaconTrace("rssiDbm", defaultValue: "RSSI (dBm)")))
                 .chartLegend(.hidden)
                 .frame(minHeight: 220)
             }
@@ -115,7 +118,7 @@ private struct ChannelOccupancyPanel: View {
     }
 
     var body: some View {
-        AnalysisPanel(title: "Channel Occupancy") {
+        AnalysisPanel(title: .channelOccupancy) {
             VStack(alignment: .leading) {
                 HStack {
                     ForEach([WiFiBand.twoPointFourGHz, .fiveGHz, .sixGHz], id: \.self) { band in
@@ -127,14 +130,14 @@ private struct ChannelOccupancyPanel: View {
                 }
 
                 if rows.isEmpty {
-                    EmptyAnalysisState(message: "No \(selectedBand.rawValue) networks are visible.")
+                    EmptyAnalysisState(message: L10n.noBandNetworks(selectedBand.rawValue))
                 } else {
                     Chart {
                         ForEach(rows) { row in
                             AreaPlot(
-                                x: "Channel",
-                                yStart: "Noise floor",
-                                yEnd: "Signal",
+                                x: L10n.string(.channel),
+                                yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
+                                yEnd: L10n.string(.signal),
                                 domain: row.channelDomain
                             ) { channel in
                                 (
@@ -144,11 +147,15 @@ private struct ChannelOccupancyPanel: View {
                             }
                             .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
                             .accessibilityLabel(row.displayName)
-                            .accessibilityValue("Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
+                            .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
+                                channel: row.primaryChannel,
+                                widthMHz: row.widthMHz,
+                                rssi: row.rssi
+                            ))
 
                             LinePlot(
-                                x: "Channel",
-                                y: "Signal",
+                                x: L10n.string(.channel),
+                                y: L10n.string(.signal),
                                 domain: row.channelDomain
                             ) { channel in
                                 row.estimatedSignal(at: channel)
@@ -157,14 +164,20 @@ private struct ChannelOccupancyPanel: View {
                             .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 3 : 2, lineCap: .round, lineJoin: .round))
                             .accessibilityHidden(true)
 
-                            RuleMark(x: .value("Primary channel", row.primaryChannel))
+                            RuleMark(x: .value(
+                                L10n.string(.beaconTrace("primaryChannel", defaultValue: "Primary channel")),
+                                row.primaryChannel
+                            ))
                                 .foregroundStyle(row.isConnected ? .green.opacity(0.8) : .secondary.opacity(0.24))
                                 .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 1.5 : 1, dash: [3, 3]))
                                 .accessibilityHidden(true)
 
                             PointMark(
-                                x: .value("Primary channel", row.primaryChannel),
-                                y: .value("RSSI", row.visiblePeakRSSI)
+                                x: .value(
+                                    L10n.string(.beaconTrace("primaryChannel", defaultValue: "Primary channel")),
+                                    row.primaryChannel
+                                ),
+                                y: .value(L10n.string(.rssi), row.visiblePeakRSSI)
                             )
                             .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
                             .symbol(row.isConnected ? .circle : .diamond)
@@ -182,7 +195,10 @@ private struct ChannelOccupancyPanel: View {
                             AxisValueLabel()
                         }
                     }
-                    .chartXAxisLabel("Estimated occupied channels")
+                    .chartXAxisLabel(L10n.string(.beaconTrace(
+                        "estimatedOccupiedChannels",
+                        defaultValue: "Estimated occupied channels"
+                    )))
                     .chartYAxis {
                         AxisMarks(values: [-90, -80, -70, -60, -50, -40]) {
                             AxisGridLine()
@@ -190,7 +206,7 @@ private struct ChannelOccupancyPanel: View {
                             AxisValueLabel()
                         }
                     }
-                    .chartYAxisLabel("RSSI (dBm)")
+                    .chartYAxisLabel(L10n.string(.beaconTrace("rssiDbm", defaultValue: "RSSI (dBm)")))
                     .chartLegend(.hidden)
                     .accessibilityHidden(true)
                     .frame(minHeight: 240)
@@ -252,8 +268,11 @@ private struct ChannelBandButton: View {
             .tint(isSelected ? .accentColor : .secondary)
             .bold(isSelected)
             .background(isSelected ? Color.accentColor.opacity(0.16) : Color.clear, in: .rect(cornerRadius: 5))
-            .accessibilityLabel("Channel band \(band.rawValue)")
-            .accessibilityValue(isSelected ? "Selected" : "Not selected")
+            .accessibilityLabel("\(L10n.string(.channelBandAccessibilityPrefix)) \(band.rawValue)")
+            .accessibilityValue(isSelected ? L10n.string(.selected) : L10n.string(.beaconTrace(
+                "notSelected",
+                defaultValue: "Not selected"
+            )))
     }
 }
 
@@ -281,7 +300,7 @@ private struct ChannelOccupancyLegend: View {
                 Text(row.displayName)
                     .lineLimit(1)
                     .bold(row.isConnected)
-                Text("Ch \(row.primaryChannel)")
+                Text(L10n.channelLabel(row.primaryChannel))
                     .foregroundStyle(.secondary)
                 Text(row.rssi, format: .number)
                     .foregroundStyle(.secondary)
@@ -303,7 +322,12 @@ private struct ChannelOccupancyAccessibilityList: View {
     var body: some View {
         VStack {
             ForEach(rows) { row in
-                Text("\(row.displayName), Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
+                Text(L10n.channelOccupancyAccessibilityRow(
+                    displayName: row.displayName,
+                    channel: row.primaryChannel,
+                    widthMHz: row.widthMHz,
+                    rssi: row.rssi
+                ))
             }
         }
         .frame(width: 1, height: 1)
@@ -328,7 +352,7 @@ private extension SignalQualityCategory {
 }
 
 private struct AnalysisPanel<Content: View>: View {
-    let title: String
+    let title: LocalizedStringResource
     @ViewBuilder let content: Content
 
     var body: some View {

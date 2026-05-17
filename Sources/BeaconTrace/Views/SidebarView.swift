@@ -6,54 +6,64 @@ struct SidebarView: View {
 
     var body: some View {
         List {
-            Section("Status") {
+            Section {
                 Label(statusText, systemImage: statusIcon)
-                Text("Location: \(locationText)")
+                Text(L10n.locationStatus(locationText))
                     .foregroundStyle(.secondary)
 
                 if store.locationState != .authorized {
-                    Button("Allow Location", systemImage: "location") {
+                    Button(L10n.string(.allowLocation), systemImage: "location") {
                         store.requestLocationPermission()
                     }
                 }
+            } header: {
+                Text(.status)
             }
 
-            Section("Bands") {
-                Picker("Band", selection: $store.filterState.selectedBand) {
-                    Text("All").tag(nil as WiFiBand?)
+            Section {
+                Picker(selection: $store.filterState.selectedBand) {
+                    Text(.all).tag(nil as WiFiBand?)
                     ForEach(WiFiBand.allCases.filter { $0 != .unknown }, id: \.self) { band in
                         Text(band.rawValue).tag(band as WiFiBand?)
                     }
+                } label: {
+                    Text(.band)
                 }
                 .pickerStyle(.inline)
+            } header: {
+                Text(.bands)
             }
 
-            Section("Security") {
-                Picker("Security", selection: $store.filterState.selectedSecurity) {
-                    Text("All").tag(nil as String?)
+            Section {
+                Picker(selection: $store.filterState.selectedSecurity) {
+                    Text(.all).tag(nil as String?)
                     ForEach(store.securityOptions, id: \.self) { security in
                         Text(security).tag(security as String?)
                     }
+                } label: {
+                    Text(.security)
                 }
                 .pickerStyle(.inline)
+            } header: {
+                Text(.security)
             }
         }
-        .navigationTitle("BeaconTrace")
+        .navigationTitle(L10n.string(.appName))
         .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         .safeAreaInset(edge: .top) {
             Color.clear.frame(height: 24)
         }
-        .searchable(text: $store.filterState.query, prompt: "SSID or BSSID")
+        .searchable(text: $store.filterState.query, prompt: Text(.ssidOrBSSID))
     }
 
     private var statusText: String {
         switch store.scanState {
         case .idle:
-            store.latestSnapshot.networks.isEmpty ? "No scan yet" : "Ready"
+            store.latestSnapshot.networks.isEmpty ? L10n.string(.noScanYet) : L10n.string(.ready)
         case .scanning:
-            "Scanning"
+            L10n.string(.scanning)
         case .permissionRequired:
-            "Permission required"
+            L10n.string(.permissionRequired)
         case .failed(let message):
             message
         }
@@ -75,15 +85,15 @@ struct SidebarView: View {
     private var locationText: String {
         switch store.locationState {
         case .notDetermined:
-            "Not Determined"
+            L10n.string(.locationNotDetermined)
         case .authorized:
-            "Authorized"
+            L10n.string(.locationAuthorized)
         case .denied:
-            "Denied"
+            L10n.string(.locationDenied)
         case .restricted:
-            "Restricted"
+            L10n.string(.locationRestricted)
         case .unknown:
-            "Unknown"
+            L10n.string(.locationUnknown)
         }
     }
 }

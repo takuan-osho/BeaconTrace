@@ -5,7 +5,7 @@
 - **ID**: T-k7p9x
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
-- **Reviewers**: N/A - Not yet assigned
+- **Reviewers**: CodeRabbit and Copilot automated review; maintainer review via PR #2
 - **Status**: Completed
 - **Date**: 2026-05-17
 
@@ -16,7 +16,7 @@
 - **Related ADRs**: [ADR-esxfh](../../adr/ADR-esxfh-native-analysis-surface-rendering.md)
 - **Tasks**: [T-k7p9x plan](plan.md), [T-smuj7](../T-smuj7-improve-analysis-surface/design.md)
 - **Issue**: N/A - No issue linked
-- **PR**: N/A - Not yet submitted
+- **PR**: [#2](https://github.com/takuan-osho/BeaconTrace/pull/2)
 
 ## Objective
 
@@ -77,5 +77,7 @@ Implementation commits for this task should reference:
 
 ## External References
 
-- Apple Developer Documentation: Swift Charts `AreaPlot`
-- Apple Developer Documentation: Swift Charts `LinePlot`
+- Apple Developer Documentation: Swift Charts `AreaPlot` -
+  https://developer.apple.com/documentation/Charts/AreaPlot
+- Apple Developer Documentation: Swift Charts `LinePlot` -
+  https://developer.apple.com/documentation/Charts/LinePlot

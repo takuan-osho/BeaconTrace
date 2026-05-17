@@ -71,7 +71,7 @@ final class ScanStore {
     }
 
     var channelOccupancyNetworks: [WiFiNetwork] {
-        latestSnapshot.networks.filter { filterState.matches($0, ignoresBand: true) }
+        latestSnapshot.networks.filter { filterState.matchesIgnoringBand($0) }
     }
 
     var securityOptions: [String] {

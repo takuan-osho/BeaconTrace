@@ -28,9 +28,9 @@ struct FilterStateTests {
         )
 
         #expect(!filter.matches(matchingSecurityNetwork))
-        #expect(filter.matches(matchingSecurityNetwork, ignoresBand: true))
-        #expect(!filter.matches(differentSecurityNetwork, ignoresBand: true))
-        #expect(!filter.matches(differentQueryNetwork, ignoresBand: true))
+        #expect(filter.matchesIgnoringBand(matchingSecurityNetwork))
+        #expect(!filter.matchesIgnoringBand(differentSecurityNetwork))
+        #expect(!filter.matchesIgnoringBand(differentQueryNetwork))
     }
 
     private func network(

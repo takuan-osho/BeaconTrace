@@ -34,7 +34,7 @@ cp "$BUILD_BINARY" "$APP_BINARY"
 chmod +x "$APP_BINARY"
 
 if [[ -d "$RESOURCE_BUNDLE" ]]; then
-  cp -R "$RESOURCE_BUNDLE" "$APP_BUNDLE/"
+  cp -R "$RESOURCE_BUNDLE" "$APP_RESOURCES/"
   find "$RESOURCE_BUNDLE" -maxdepth 1 -name "*.lproj" -type d -exec cp -R {} "$APP_RESOURCES/" \;
 fi
 

@@ -46,7 +46,7 @@ private struct StrongestSignalsPanel: View {
                         y: .value("Network", row.displayName),
                         height: .fixed(12)
                     )
-                    .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                    .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
                     .accessibilityLabel(row.displayName)
                     .accessibilityValue("\(row.rssi) dBm, \(row.quality.percentage) percent")
                 }
@@ -65,18 +65,6 @@ private struct StrongestSignalsPanel: View {
         }
     }
 
-    private func color(for category: SignalQualityCategory) -> Color {
-        switch category {
-        case .excellent:
-            .green
-        case .good:
-            .blue
-        case .fair:
-            .orange
-        case .poor:
-            .red
-        }
-    }
 }
 
 private struct ChannelOccupancyPanel: View {
@@ -128,7 +116,7 @@ private struct ChannelOccupancyPanel: View {
                                     yEnd: row.estimatedSignal(at: channel)
                                 )
                             }
-                            .foregroundStyle(row.isConnected ? .green.opacity(0.28) : color(for: row.quality.category).opacity(0.18))
+                            .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
                             .accessibilityLabel(row.displayName)
                             .accessibilityValue("Channel \(row.primaryChannel), \(row.widthMHz) MHz, \(row.rssi) dBm")
 
@@ -139,7 +127,7 @@ private struct ChannelOccupancyPanel: View {
                             ) { channel in
                                 row.estimatedSignal(at: channel)
                             }
-                            .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                            .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
                             .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 3 : 2, lineCap: .round, lineJoin: .round))
                             .accessibilityHidden(true)
 
@@ -152,7 +140,7 @@ private struct ChannelOccupancyPanel: View {
                                 x: .value("Primary channel", row.primaryChannel),
                                 y: .value("RSSI", row.rssi)
                             )
-                            .foregroundStyle(row.isConnected ? .green : color(for: row.quality.category))
+                            .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
                             .symbol(row.isConnected ? .circle : .diamond)
                             .symbolSize(row.isConnected ? 80 : 36)
                             .accessibilityHidden(true)
@@ -223,18 +211,6 @@ private struct ChannelOccupancyPanel: View {
         }
     }
 
-    private func color(for category: SignalQualityCategory) -> Color {
-        switch category {
-        case .excellent:
-            .green
-        case .good:
-            .blue
-        case .fair:
-            .orange
-        case .poor:
-            .red
-        }
-    }
 }
 
 private struct ChannelBandButton: View {
@@ -273,7 +249,7 @@ private struct ChannelOccupancyLegend: View {
         ForEach(rows) { row in
             HStack {
                 Circle()
-                    .fill(row.isConnected ? .green : color(for: row.quality.category))
+                    .fill(row.isConnected ? .green : row.quality.category.chartColor)
                     .frame(width: 8, height: 8)
                 Text(row.displayName)
                     .lineLimit(1)
@@ -292,8 +268,11 @@ private struct ChannelOccupancyLegend: View {
         }
     }
 
-    private func color(for category: SignalQualityCategory) -> Color {
-        switch category {
+}
+
+private extension SignalQualityCategory {
+    var chartColor: Color {
+        switch self {
         case .excellent:
             .green
         case .good:

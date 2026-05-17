@@ -11,11 +11,15 @@ public struct FilterState: Equatable, Sendable {
         self.selectedSecurity = selectedSecurity
     }
 
-    public func matches(_ network: WiFiNetwork, ignoresBand: Bool = false) -> Bool {
-        if !ignoresBand, let selectedBand, network.channel.band != selectedBand {
+    public func matches(_ network: WiFiNetwork) -> Bool {
+        if let selectedBand, network.channel.band != selectedBand {
             return false
         }
 
+        return matchesIgnoringBand(network)
+    }
+
+    public func matchesIgnoringBand(_ network: WiFiNetwork) -> Bool {
         if let selectedSecurity, network.security.displayName != selectedSecurity {
             return false
         }

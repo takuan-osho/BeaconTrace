@@ -39,6 +39,10 @@ struct SidebarView: View {
             }
         }
         .navigationTitle("BeaconTrace")
+        .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
+        .safeAreaInset(edge: .top) {
+            Color.clear.frame(height: 24)
+        }
         .searchable(text: $store.filterState.query, prompt: "SSID or BSSID")
     }
 

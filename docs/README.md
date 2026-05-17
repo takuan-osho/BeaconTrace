@@ -21,4 +21,4 @@ layout.
 - Visual confidence requirement: [NFR-ubj4m](requirements/NFR-ubj4m-visual-verification-confidence.md)
 - Analysis surface ADR: [ADR-esxfh](adr/ADR-esxfh-native-analysis-surface-rendering.md)
 - Completed task: [T-smuj7](tasks/T-smuj7-improve-analysis-surface/design.md)
-- Active task: [T-k7p9x](tasks/T-k7p9x-channel-occupancy-curves/design.md)
+- Completed task: [T-k7p9x](tasks/T-k7p9x-channel-occupancy-curves/design.md)

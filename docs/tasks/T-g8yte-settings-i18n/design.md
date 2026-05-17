@@ -6,7 +6,7 @@
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS SwiftUI reviewer, localization reviewer, QA reviewer, privacy reviewer
-- **Status**: In Progress
+- **Status**: Completed
 - **Date**: 2026-05-17
 
 ## Links
@@ -16,7 +16,7 @@
 - **Related ADRs**: [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - **Tasks**: [T-g8yte plan](plan.md)
 - **Issue**: N/A - No issue linked
-- **PR**: N/A - Not yet submitted
+- **PR**: [#3](https://github.com/takuan-osho/BeaconTrace/pull/3)
 
 ## Objective
 

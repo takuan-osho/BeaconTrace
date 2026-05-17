@@ -147,7 +147,7 @@ final class ScanStore {
         } catch let error as ScanError {
             scanState = .failed(L10n.scanErrorDescription(error))
         } catch {
-            logger.error("Unexpected Wi-Fi scan error: \(String(describing: error), privacy: .public)")
+            logger.error("Unexpected Wi-Fi scan error: \(String(describing: error), privacy: .private)")
             scanState = .failed(L10n.string(.scanErrorUnexpected))
         }
     }

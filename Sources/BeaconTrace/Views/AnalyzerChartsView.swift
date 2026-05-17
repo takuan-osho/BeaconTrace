@@ -75,7 +75,10 @@ private struct StrongestSignalsPanel: View {
                 )))
             } else {
                 Chart(rows) { row in
-                    let displayName = L10n.networkDisplayName(row.displayName)
+                    let displayName = L10n.networkDisplayName(
+                        row.displayName,
+                        isPlaceholder: row.displayNameIsPlaceholder
+                    )
                     BarMark(
                         xStart: .value(L10n.string(.beaconTrace("weak", defaultValue: "Weak")), -90),
                         xEnd: .value(L10n.string(.rssi), row.rssi),
@@ -145,7 +148,10 @@ private struct ChannelOccupancyPanel: View {
                 } else {
                     Chart {
                         ForEach(rows) { row in
-                            let displayName = L10n.networkDisplayName(row.displayName)
+                            let displayName = L10n.networkDisplayName(
+                                row.displayName,
+                                isPlaceholder: row.displayNameIsPlaceholder
+                            )
                             AreaPlot(
                                 x: L10n.string(.channel),
                                 yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
@@ -309,7 +315,7 @@ private struct ChannelOccupancyLegend: View {
                 Circle()
                     .fill(row.isConnected ? .green : row.quality.category.chartColor)
                     .frame(width: 8, height: 8)
-                Text(L10n.networkDisplayName(row.displayName))
+                Text(L10n.networkDisplayName(row.displayName, isPlaceholder: row.displayNameIsPlaceholder))
                     .lineLimit(1)
                     .bold(row.isConnected)
                 Text(L10n.channelLabel(row.primaryChannel))
@@ -334,6 +340,7 @@ private struct ChannelOccupancyAccessibilityList: View {
             ForEach(rows) { row in
                 Text(L10n.channelOccupancyAccessibilityRow(
                     displayName: row.displayName,
+                    displayNameIsPlaceholder: row.displayNameIsPlaceholder,
                     channel: row.primaryChannel,
                     widthMHz: row.widthMHz,
                     rssi: row.rssi

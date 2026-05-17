@@ -3,6 +3,7 @@ import Foundation
 public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let id: NetworkObservationID
     public let displayName: String
+    public let displayNameIsPlaceholder: Bool
     public let bssid: String
     public let rssi: Int
     public let quality: SignalQuality
@@ -35,6 +36,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public init(network: WiFiNetwork) {
         id = network.id
         displayName = network.ssid ?? network.bssid?.value ?? "(hidden)"
+        displayNameIsPlaceholder = network.ssid == nil && network.bssid == nil
         bssid = network.bssid?.value ?? "(unavailable)"
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
@@ -52,6 +54,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
 
     public let id: NetworkObservationID
     public let displayName: String
+    public let displayNameIsPlaceholder: Bool
     public let band: WiFiBand
     public let primaryChannel: Int
     public let widthMHz: Int
@@ -68,6 +71,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
 
         id = network.id
         displayName = network.ssid ?? network.bssid?.value ?? "(hidden)"
+        displayNameIsPlaceholder = network.ssid == nil && network.bssid == nil
         band = network.channel.band
         primaryChannel = network.channel.primary
         widthMHz = network.channel.widthMHz ?? 20

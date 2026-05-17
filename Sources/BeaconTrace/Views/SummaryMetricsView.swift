@@ -13,7 +13,7 @@ struct SummaryMetricsView: View {
     }
 
     private var strongestRSSI: String {
-        summary.strongestRSSI.map { "\($0) dBm" } ?? L10n.string(.notAvailable)
+        summary.strongestRSSI.map { L10n.dbmValue($0) } ?? L10n.string(.notAvailable)
     }
 
     private var lastScan: String {

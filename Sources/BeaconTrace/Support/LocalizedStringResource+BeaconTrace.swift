@@ -112,8 +112,8 @@ enum L10n {
         }
     }
 
-    static func networkDisplayName(_ displayName: String) -> String {
-        displayName == "(hidden)" ? string(.networkHidden) : displayName
+    static func networkDisplayName(_ displayName: String, isPlaceholder: Bool = false) -> String {
+        isPlaceholder ? string(.networkHidden) : displayName
     }
 
     static func bssidDisplayName(_ displayName: String) -> String {
@@ -160,7 +160,7 @@ enum L10n {
             ))
         case .interfaceUnavailable:
             string(.beaconTrace("scanErrorInterfaceUnavailable", defaultValue: "Wi-Fi interface is unavailable."))
-        case .scanFailed:
+        case .unsupportedEnvironment, .scanFailed:
             string(.scanErrorUnexpected)
         }
     }
@@ -168,7 +168,10 @@ enum L10n {
     static func signalAccessibilityValue(rssi: Int, percentage: Int) -> String {
         let rssiText = rssi.formatted(.number)
         let percentageText = percentage.formatted(.number)
-        return string(.beaconTrace("signalAccessibilityValueFormat", defaultValue: "\(rssiText) dBm, \(percentageText) percent"))
+        return string(.beaconTrace(
+            "signalAccessibilityValueFormat",
+            defaultValue: "\(rssiText) dBm, \(percentageText) percent"
+        ))
     }
 
     static func channelOccupancyAccessibilityValue(channel: Int, widthMHz: Int, rssi: Int) -> String {
@@ -183,11 +186,12 @@ enum L10n {
 
     static func channelOccupancyAccessibilityRow(
         displayName: String,
+        displayNameIsPlaceholder: Bool = false,
         channel: Int,
         widthMHz: Int,
         rssi: Int
     ) -> String {
-        let localizedDisplayName = networkDisplayName(displayName)
+        let localizedDisplayName = networkDisplayName(displayName, isPlaceholder: displayNameIsPlaceholder)
         let channelText = channel.formatted(.number)
         let widthText = widthMHz.formatted(.number)
         let rssiText = rssi.formatted(.number)

@@ -16,7 +16,7 @@
 - **Related ADRs**: [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - **Tasks**: [T-g8yte design](design.md)
 - **Issue**: N/A - No issue linked
-- **PR**: N/A - Not yet submitted
+- **PR**: [#3](https://github.com/takuan-osho/BeaconTrace/pull/3)
 
 ## Phases
 
@@ -126,6 +126,7 @@ Status: Completed.
   XcodeBuildMCP SwiftPM build/test passed, fixture verification passed, and
   Computer Use confirmed Band and Security render as section headers only in the
   narrow sidebar while radio options remain readable.
+- 2026-05-17 - Updated task links after opening PR #3.
 
 ## External References
 

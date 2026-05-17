@@ -37,8 +37,9 @@ struct CoreWLANScanner: WiFiScanning {
             } catch let scanError as ScanError {
                 throw scanError
             } catch {
-                self.logger.error("Wi-Fi scan failed: \(String(describing: error), privacy: .public)")
-                throw ScanError.scanFailed
+                let errorDescription = String(describing: error)
+                self.logger.error("Wi-Fi scan failed: \(errorDescription, privacy: .private)")
+                throw ScanError.scanFailed(errorDescription)
             }
         }
         .value

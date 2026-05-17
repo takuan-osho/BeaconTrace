@@ -17,7 +17,7 @@ struct NetworkTableView: View {
         Table(sortedRows, sortOrder: $sortOrder) {
             TableColumn(L10n.string(.ssid), value: \.displayName) { row in
                 HStack {
-                    Text(row.displayName)
+                    Text(L10n.networkDisplayName(row.displayName))
                     if row.isConnected {
                         Text(.connected)
                             .font(.caption)
@@ -30,7 +30,7 @@ struct NetworkTableView: View {
                 }
             }
             TableColumn(L10n.string(.bssid), value: \.bssid) { row in
-                Text(row.bssid)
+                Text(L10n.bssidDisplayName(row.bssid))
                     .foregroundStyle(.secondary)
             }
             TableColumn(L10n.string(.signal), value: \.signalPercentage) { row in
@@ -40,16 +40,16 @@ struct NetworkTableView: View {
                 Text(row.rssi, format: .number)
             }
             TableColumn(L10n.string(.band), value: \.bandName) { row in
-                Text(row.bandName)
+                Text(L10n.bandDisplayName(row.band))
             }
             TableColumn(L10n.string(.channel), value: \.channel) { row in
                 Text(row.channel, format: .number)
             }
             TableColumn(L10n.string(.width), value: \.widthSortValue) { row in
-                Text(row.widthDescription)
+                Text(L10n.widthDescription(widthMHz: row.widthMHz))
             }
             TableColumn(L10n.string(.security), value: \.security) { row in
-                Text(row.security)
+                Text(L10n.securityDisplayName(row.security))
                     .font(.caption)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -73,8 +73,7 @@ private struct SignalQualityCell: View {
                 .tint(color)
                 .frame(width: 72)
                 .accessibilityHidden(true)
-            Text(quality.percentage, format: .number)
-                + Text("%")
+            Text(L10n.percentValue(quality.percentage))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.string(.signalQuality))

@@ -1,3 +1,4 @@
+import BeaconTraceCore
 import Foundation
 
 extension LocalizedStringResource {
@@ -20,6 +21,10 @@ extension LocalizedStringResource {
         "defaultAutoScanEnabled",
         defaultValue: "Enable Auto Scan at launch"
     )
+    static let defaultAutoScanEnabledDescription = beaconTrace(
+        "defaultAutoScanEnabledDescription",
+        defaultValue: "When this is on, BeaconTrace starts scanning automatically after Location permission has already been granted."
+    )
     static let exportCSV = beaconTrace("exportCSV", defaultValue: "Export CSV")
     static let general = beaconTrace("general", defaultValue: "General")
     static let language = beaconTrace("language", defaultValue: "Language")
@@ -33,6 +38,7 @@ extension LocalizedStringResource {
     static let locationNotDetermined = beaconTrace("locationNotDetermined", defaultValue: "Not Determined")
     static let locationRestricted = beaconTrace("locationRestricted", defaultValue: "Restricted")
     static let locationUnknown = beaconTrace("locationUnknown", defaultValue: "Unknown")
+    static let networkHidden = beaconTrace("networkHidden", defaultValue: "(hidden)")
     static let matchChartBandToSidebar = beaconTrace(
         "matchChartBandToSidebar",
         defaultValue: "Match chart band to sidebar Band filter"
@@ -44,6 +50,10 @@ extension LocalizedStringResource {
     static let ready = beaconTrace("ready", defaultValue: "Ready")
     static let rssi = beaconTrace("rssi", defaultValue: "RSSI")
     static let scan = beaconTrace("scan", defaultValue: "Scan")
+    static let scanErrorUnexpected = beaconTrace(
+        "scanErrorUnexpected",
+        defaultValue: "Scan failed. Check Wi-Fi and Location settings, then try again."
+    )
     static let scanning = beaconTrace("scanning", defaultValue: "Scanning")
     static let scanningSettings = beaconTrace("scanningSettings", defaultValue: "Scanning")
     static let security = beaconTrace("security", defaultValue: "Security")
@@ -60,6 +70,7 @@ extension LocalizedStringResource {
         defaultValue: "When the sidebar is set to All, the chart keeps its manual band selection."
     )
     static let width = beaconTrace("width", defaultValue: "Width")
+    static let widthUnknown = beaconTrace("widthUnknown", defaultValue: "Unknown")
 
     static func beaconTrace(
         _ key: StaticString,
@@ -86,8 +97,65 @@ enum L10n {
         string(.beaconTrace("settingsIntervalFormat", defaultValue: "Scan every \(seconds) seconds"))
     }
 
-    static func noBandNetworks(_ band: String) -> String {
-        string(.beaconTrace("noBandNetworksFormat", defaultValue: "No \(band) networks are visible."))
+    static func noBandNetworks(_ band: WiFiBand) -> String {
+        let bandText = bandDisplayName(band)
+        return string(.beaconTrace("noBandNetworksFormat", defaultValue: "No \(bandText) networks are visible."))
+    }
+
+    static func bandDisplayName(_ band: WiFiBand) -> String {
+        switch band {
+        case .twoPointFourGHz, .fiveGHz, .sixGHz:
+            band.rawValue
+        case .unknown:
+            string(.beaconTrace("bandUnknown", defaultValue: "Unknown"))
+        }
+    }
+
+    static func networkDisplayName(_ displayName: String) -> String {
+        displayName == "(hidden)" ? string(.networkHidden) : displayName
+    }
+
+    static func bssidDisplayName(_ displayName: String) -> String {
+        displayName == "(unavailable)"
+            ? string(.beaconTrace("bssidUnavailable", defaultValue: "(unavailable)"))
+            : displayName
+    }
+
+    static func widthDescription(widthMHz: Int?) -> String {
+        widthMHz.map { "\($0) MHz" } ?? string(.widthUnknown)
+    }
+
+    static func securityDisplayName(_ displayName: String) -> String {
+        switch displayName {
+        case "Open":
+            string(.beaconTrace("securityOpen", defaultValue: "Open"))
+        case "WPA-Personal":
+            string(.beaconTrace("securityWpaPersonal", defaultValue: "WPA-Personal"))
+        case "WPA2-Personal":
+            string(.beaconTrace("securityWpa2Personal", defaultValue: "WPA2-Personal"))
+        case "WPA3-Personal":
+            string(.beaconTrace("securityWpa3Personal", defaultValue: "WPA3-Personal"))
+        case "WPA2/WPA3-Personal":
+            string(.beaconTrace("securityWpa2Wpa3Personal", defaultValue: "WPA2/WPA3-Personal"))
+        case "Unknown":
+            string(.beaconTrace("securityUnknown", defaultValue: "Unknown"))
+        default:
+            displayName
+        }
+    }
+
+    static func scanErrorDescription(_ error: ScanError) -> String {
+        switch error {
+        case .permissionRequired:
+            string(.beaconTrace(
+                "scanErrorPermissionRequired",
+                defaultValue: "Location permission is required before Wi-Fi scanning."
+            ))
+        case .interfaceUnavailable:
+            string(.beaconTrace("scanErrorInterfaceUnavailable", defaultValue: "Wi-Fi interface is unavailable."))
+        case .scanFailed:
+            string(.scanErrorUnexpected)
+        }
     }
 
     static func signalAccessibilityValue(rssi: Int, percentage: Int) -> String {
@@ -112,12 +180,13 @@ enum L10n {
         widthMHz: Int,
         rssi: Int
     ) -> String {
+        let localizedDisplayName = networkDisplayName(displayName)
         let channelText = channel.formatted(.number)
         let widthText = widthMHz.formatted(.number)
         let rssiText = rssi.formatted(.number)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityRowFormat",
-            defaultValue: "\(displayName), Channel \(channelText), \(widthText) MHz, \(rssiText) dBm"
+            defaultValue: "\(localizedDisplayName), Channel \(channelText), \(widthText) MHz, \(rssiText) dBm"
         ))
     }
 
@@ -129,5 +198,10 @@ enum L10n {
     static func percentValue(_ percentage: Int) -> String {
         let percentageText = percentage.formatted(.number)
         return string(.beaconTrace("percentValueFormat", defaultValue: "\(percentageText)%"))
+    }
+
+    static func dbmValue(_ rssi: Int) -> String {
+        let rssiText = rssi.formatted(.number)
+        return string(.beaconTrace("dbmValueFormat", defaultValue: "\(rssiText) dBm"))
     }
 }

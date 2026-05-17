@@ -24,7 +24,7 @@ struct SidebarView: View {
                 Picker(selection: $store.filterState.selectedBand) {
                     Text(.all).tag(nil as WiFiBand?)
                     ForEach(WiFiBand.allCases.filter { $0 != .unknown }, id: \.self) { band in
-                        Text(band.rawValue).tag(band as WiFiBand?)
+                        Text(L10n.bandDisplayName(band)).tag(band as WiFiBand?)
                     }
                 } label: {
                     Text(.band)
@@ -38,7 +38,7 @@ struct SidebarView: View {
                 Picker(selection: $store.filterState.selectedSecurity) {
                     Text(.all).tag(nil as String?)
                     ForEach(store.securityOptions, id: \.self) { security in
-                        Text(security).tag(security as String?)
+                        Text(L10n.securityDisplayName(security)).tag(security as String?)
                     }
                 } label: {
                     Text(.security)

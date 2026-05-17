@@ -1,6 +1,7 @@
 import BeaconTraceCore
 import Foundation
 import Observation
+import OSLog
 
 enum ScanState: Equatable {
     case idle
@@ -23,6 +24,7 @@ final class ScanStore {
     @ObservationIgnored private let scheduler = ScanScheduler()
     @ObservationIgnored private let locationPermissionService: LocationPermissionService
     @ObservationIgnored private let ignoresLocationAuthorizationChanges: Bool
+    @ObservationIgnored private let logger = Logger(subsystem: "com.takuan-osho.BeaconTrace", category: "scan-store")
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var autoScanTask: Task<Void, Never>?
 
@@ -44,18 +46,32 @@ final class ScanStore {
                 return
             }
             self?.locationState = state
-            if state == .authorized, self?.scanState == .permissionRequired {
+            if state == .authorized, self?.isAutoScanEnabled == true, self?.autoScanTask == nil {
+                self?.startAutoScan()
+            } else if state == .authorized, self?.scanState == .permissionRequired {
                 self?.scanNow()
             }
         }
 
-        if isAutoScanEnabled {
+        switch AutoScanStartupPolicy.action(
+            defaultAutoScanEnabled: isAutoScanEnabled,
+            locationState: locationState
+        ) {
+        case .leaveIdle:
+            break
+        case .startAutoScan:
             startAutoScan()
+        case .requirePermission:
+            scanState = .permissionRequired
         }
     }
 
     var filteredNetworks: [WiFiNetwork] {
         latestSnapshot.networks.filter { filterState.matches($0) }
+    }
+
+    var channelOccupancyNetworks: [WiFiNetwork] {
+        latestSnapshot.networks.filter { filterState.matches($0, ignoresBand: true) }
     }
 
     var securityOptions: [String] {
@@ -129,9 +145,10 @@ final class ScanStore {
             latestSnapshot = try await scheduler.scan(using: scanner)
             scanState = .idle
         } catch let error as ScanError {
-            scanState = .failed(error.description)
+            scanState = .failed(L10n.scanErrorDescription(error))
         } catch {
-            scanState = .failed(String(describing: error))
+            logger.error("Unexpected Wi-Fi scan error: \(String(describing: error), privacy: .public)")
+            scanState = .failed(L10n.string(.scanErrorUnexpected))
         }
     }
 }

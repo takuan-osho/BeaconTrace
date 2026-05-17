@@ -3,13 +3,18 @@ import Charts
 import SwiftUI
 
 struct AnalyzerChartsView: View {
-    let networks: [WiFiNetwork]
+    let signalNetworks: [WiFiNetwork]
+    let channelOccupancyNetworks: [WiFiNetwork]
     let selectedFilterBand: WiFiBand?
     let syncsChannelBandWithSidebar: Bool
     @State private var selectedChannelBand: WiFiBand = .twoPointFourGHz
 
-    private var model: AnalysisSurfaceModel {
-        AnalysisSurfaceModel(networks: networks)
+    private var signalModel: AnalysisSurfaceModel {
+        AnalysisSurfaceModel(networks: signalNetworks)
+    }
+
+    private var channelOccupancyModel: AnalysisSurfaceModel {
+        AnalysisSurfaceModel(networks: channelOccupancyNetworks)
     }
 
     private var displayedChannelBand: WiFiBand {
@@ -30,9 +35,9 @@ struct AnalyzerChartsView: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top) {
-                StrongestSignalsPanel(rows: model.strongestSignals())
+                StrongestSignalsPanel(rows: signalModel.strongestSignals())
                 ChannelOccupancyPanel(
-                    model: model,
+                    model: channelOccupancyModel,
                     selectedBand: displayedChannelBand,
                     allowsManualSelection: allowsManualChannelBandSelection
                 ) { band in
@@ -41,9 +46,9 @@ struct AnalyzerChartsView: View {
             }
 
             VStack(alignment: .leading) {
-                StrongestSignalsPanel(rows: model.strongestSignals())
+                StrongestSignalsPanel(rows: signalModel.strongestSignals())
                 ChannelOccupancyPanel(
-                    model: model,
+                    model: channelOccupancyModel,
                     selectedBand: displayedChannelBand,
                     allowsManualSelection: allowsManualChannelBandSelection
                 ) { band in
@@ -66,14 +71,15 @@ private struct StrongestSignalsPanel: View {
                 )))
             } else {
                 Chart(rows) { row in
+                    let displayName = L10n.networkDisplayName(row.displayName)
                     BarMark(
                         xStart: .value(L10n.string(.beaconTrace("weak", defaultValue: "Weak")), -90),
                         xEnd: .value(L10n.string(.rssi), row.rssi),
-                        y: .value(L10n.string(.beaconTrace("network", defaultValue: "Network")), row.displayName),
+                        y: .value(L10n.string(.beaconTrace("network", defaultValue: "Network")), displayName),
                         height: .fixed(12)
                     )
                     .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
-                    .accessibilityLabel(row.displayName)
+                    .accessibilityLabel(displayName)
                     .accessibilityValue(L10n.signalAccessibilityValue(rssi: row.rssi, percentage: row.quality.percentage))
                 }
                 .chartXScale(domain: -90 ... -40)
@@ -130,10 +136,11 @@ private struct ChannelOccupancyPanel: View {
                 }
 
                 if rows.isEmpty {
-                    EmptyAnalysisState(message: L10n.noBandNetworks(selectedBand.rawValue))
+                    EmptyAnalysisState(message: L10n.noBandNetworks(selectedBand))
                 } else {
                     Chart {
                         ForEach(rows) { row in
+                            let displayName = L10n.networkDisplayName(row.displayName)
                             AreaPlot(
                                 x: L10n.string(.channel),
                                 yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
@@ -146,7 +153,7 @@ private struct ChannelOccupancyPanel: View {
                                 )
                             }
                             .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
-                            .accessibilityLabel(row.displayName)
+                            .accessibilityLabel(displayName)
                             .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
                                 channel: row.primaryChannel,
                                 widthMHz: row.widthMHz,
@@ -262,13 +269,13 @@ private struct ChannelBandButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(band.rawValue, action: action)
+        Button(L10n.bandDisplayName(band), action: action)
             .buttonStyle(.bordered)
             .controlSize(.small)
             .tint(isSelected ? .accentColor : .secondary)
             .bold(isSelected)
             .background(isSelected ? Color.accentColor.opacity(0.16) : Color.clear, in: .rect(cornerRadius: 5))
-            .accessibilityLabel("\(L10n.string(.channelBandAccessibilityPrefix)) \(band.rawValue)")
+            .accessibilityLabel("\(L10n.string(.channelBandAccessibilityPrefix)) \(L10n.bandDisplayName(band))")
             .accessibilityValue(isSelected ? L10n.string(.selected) : L10n.string(.beaconTrace(
                 "notSelected",
                 defaultValue: "Not selected"
@@ -297,14 +304,12 @@ private struct ChannelOccupancyLegend: View {
                 Circle()
                     .fill(row.isConnected ? .green : row.quality.category.chartColor)
                     .frame(width: 8, height: 8)
-                Text(row.displayName)
+                Text(L10n.networkDisplayName(row.displayName))
                     .lineLimit(1)
                     .bold(row.isConnected)
                 Text(L10n.channelLabel(row.primaryChannel))
                     .foregroundStyle(.secondary)
-                Text(row.rssi, format: .number)
-                    .foregroundStyle(.secondary)
-                    + Text(" dBm")
+                Text(L10n.dbmValue(row.rssi))
                     .foregroundStyle(.secondary)
             }
             .font(.caption)

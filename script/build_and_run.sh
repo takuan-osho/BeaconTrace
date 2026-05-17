@@ -11,6 +11,7 @@ DIST_DIR="$ROOT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 APP_CONTENTS="$APP_BUNDLE/Contents"
 APP_MACOS="$APP_CONTENTS/MacOS"
+APP_RESOURCES="$APP_CONTENTS/Resources"
 APP_BINARY="$APP_MACOS/$APP_NAME"
 INFO_PLIST="$APP_CONTENTS/Info.plist"
 
@@ -23,12 +24,19 @@ fi
 pkill -x "$APP_NAME" >/dev/null 2>&1 || true
 
 swift build
-BUILD_BINARY="$(swift build --show-bin-path)/$APP_NAME"
+BUILD_DIR="$(swift build --show-bin-path)"
+BUILD_BINARY="$BUILD_DIR/$APP_NAME"
+RESOURCE_BUNDLE="$BUILD_DIR/${APP_NAME}_${APP_NAME}.bundle"
 
 rm -rf "$APP_BUNDLE"
-mkdir -p "$APP_MACOS"
+mkdir -p "$APP_MACOS" "$APP_RESOURCES"
 cp "$BUILD_BINARY" "$APP_BINARY"
 chmod +x "$APP_BINARY"
+
+if [[ -d "$RESOURCE_BUNDLE" ]]; then
+  cp -R "$RESOURCE_BUNDLE" "$APP_BUNDLE/"
+  find "$RESOURCE_BUNDLE" -maxdepth 1 -name "*.lproj" -type d -exec cp -R {} "$APP_RESOURCES/" \;
+fi
 
 cat >"$INFO_PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -56,14 +64,14 @@ cat >"$INFO_PLIST" <<PLIST
 PLIST
 
 open_app() {
-  rm -f "$APP_CONTENTS/Resources/fixture-mode"
+  rm -f "$APP_RESOURCES/fixture-mode"
   rm -f /tmp/beacontrace-fixture-mode
   /usr/bin/open -n "$APP_BUNDLE"
 }
 
 run_fixture_app() {
-  mkdir -p "$APP_CONTENTS/Resources"
-  : > "$APP_CONTENTS/Resources/fixture-mode"
+  mkdir -p "$APP_RESOURCES"
+  : > "$APP_RESOURCES/fixture-mode"
   : > /tmp/beacontrace-fixture-mode
   /usr/bin/plutil -insert BeaconTraceFixtureMode -bool YES "$INFO_PLIST"
   /usr/bin/open -n "$APP_BUNDLE"

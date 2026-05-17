@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "BeaconTrace",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v15)
     ],
@@ -23,6 +24,9 @@ let package = Package(
             name: "BeaconTrace",
             dependencies: ["BeaconTraceCore"],
             path: "Sources/BeaconTrace",
+            resources: [
+                .process("Resources")
+            ],
             swiftSettings: [
                 .enableUpcomingFeature("ExistentialAny")
             ]

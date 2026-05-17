@@ -6,20 +6,20 @@ struct ScanToolbarView: View {
 
     var body: some View {
         HStack {
-            Button("Scan", systemImage: "arrow.clockwise") {
+            Button(L10n.string(.scan), systemImage: "arrow.clockwise") {
                 store.scanNow()
             }
             .buttonStyle(.borderedProminent)
             .disabled(store.scanState == .scanning)
 
-            Toggle("Auto Scan", isOn: Binding(
+            Toggle(L10n.string(.autoScan), isOn: Binding(
                 get: { store.isAutoScanEnabled },
                 set: { store.setAutoScanEnabled($0) }
             ))
             .toggleStyle(.switch)
 
             Stepper(
-                "Every \(settingsStore.autoScanIntervalSeconds.formatted(.number.precision(.fractionLength(0))))s",
+                L10n.toolbarInterval(seconds: formattedInterval),
                 value: $settingsStore.autoScanIntervalSeconds,
                 in: SettingsStore.autoScanIntervalRange,
                 step: 1
@@ -28,10 +28,14 @@ struct ScanToolbarView: View {
 
             Spacer()
 
-            Button("Export CSV", systemImage: "square.and.arrow.down") {
+            Button(L10n.string(.exportCSV), systemImage: "square.and.arrow.down") {
                 store.exportCSV()
             }
             .disabled(store.filteredNetworks.isEmpty)
         }
+    }
+
+    private var formattedInterval: String {
+        settingsStore.autoScanIntervalSeconds.formatted(.number.precision(.fractionLength(0)))
     }
 }

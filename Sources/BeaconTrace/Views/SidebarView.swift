@@ -30,6 +30,7 @@ struct SidebarView: View {
                     Text(.band)
                 }
                 .pickerStyle(.inline)
+                .labelsHidden()
             } header: {
                 Text(.bands)
             }
@@ -44,6 +45,7 @@ struct SidebarView: View {
                     Text(.security)
                 }
                 .pickerStyle(.inline)
+                .labelsHidden()
             } header: {
                 Text(.security)
             }

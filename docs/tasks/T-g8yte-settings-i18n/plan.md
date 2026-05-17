@@ -69,6 +69,20 @@ Status: Completed.
 4. Completed - Update this plan's validation log and status.
 5. Completed - Stop only after tests, app verification, and review loop closure are complete.
 
+### Phase 5: Sidebar Filter Label Polish
+
+Status: Completed.
+
+1. Completed - Document the sidebar filter label issue and visual design before
+   continuing code changes.
+2. Completed - Hide visible inline Picker labels for Band and Security while
+   preserving the Picker labels for SwiftUI semantics and accessibility.
+3. Completed - Run XcodeBuildMCP SwiftPM build/test.
+4. Completed - Run `./script/build_and_run.sh --verify-fixture`.
+5. Completed - Use Computer Use to verify the narrow sidebar shows each filter
+   group label only once and keeps radio option text readable.
+6. Completed - Commit the sidebar polish slice with the `gcm` skill.
+
 ## Acceptance Criteria
 
 - `SettingsStore` persists nonsensitive settings and does not persist SSID,
@@ -78,6 +92,8 @@ Status: Completed.
 - Channel Occupancy sync is on by default and follows the sidebar filter only
   when the filter is a specific band.
 - Settings UI uses a native macOS Settings scene with room for future sections.
+- Sidebar filter sections show Band and Security as section headers only; radio
+  rows do not duplicate those labels or truncate option text because of them.
 - User-facing SwiftUI strings are localizable, with Japanese translations added.
 - XcodeBuildMCP SwiftPM build/test succeeds.
 - Fixture bundle verification succeeds.
@@ -106,6 +122,10 @@ Status: Completed.
   `-AppleLanguages '(ja)'`.
 - 2026-05-17 - Committed review fixes with `gcm` as
   `84939ef fix: Address settings review findings`.
+- 2026-05-17 - Added Phase 5 sidebar label polish plan before committing code.
+  XcodeBuildMCP SwiftPM build/test passed, fixture verification passed, and
+  Computer Use confirmed Band and Security render as section headers only in the
+  narrow sidebar while radio options remain readable.
 
 ## External References
 

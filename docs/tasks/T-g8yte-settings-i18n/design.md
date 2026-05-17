@@ -54,6 +54,22 @@ The SwiftPM app-bundle script must copy resource bundles and localized
 `InfoPlist.strings` into `dist/BeaconTrace.app` so fixture verification tests
 the same resource path users will run locally.
 
+## Sidebar Filter Label Polish
+
+The sidebar filter sections use visible section headers for their group names.
+Inline Picker labels for Band and Security should not also render visibly inside
+the row because that duplicates the section header and consumes narrow sidebar
+width. The Picker labels remain in the SwiftUI hierarchy for semantics and
+accessibility, but the visible row content starts at the radio button choices.
+
+This keeps the visual hierarchy:
+
+- Section header: the group name, such as Band or Security.
+- Radio options: the selectable values, such as All, 2.4 GHz, or WPA2-Personal.
+
+No filtering behavior, localization keys, or persisted settings change as part
+of this polish.
+
 ## Test Design
 
 Unit tests cover settings persistence with isolated `UserDefaults` suites and
@@ -64,6 +80,11 @@ Implementation validation uses XcodeBuildMCP for SwiftPM build/test, then the
 existing bundle script for app resource staging. Final visual validation uses
 fixture mode and Computer Use to inspect Settings, band synchronization, and
 Japanese localization behavior in the running app.
+
+Sidebar polish validation uses the fixture app and Computer Use at a narrow
+sidebar width. The expected result is that Band and Security appear once as
+section headers and the radio option text does not overflow because of a
+duplicated row label.
 
 ## Review Design
 

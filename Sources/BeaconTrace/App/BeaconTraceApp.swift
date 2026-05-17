@@ -3,13 +3,17 @@ import SwiftUI
 
 @main
 struct BeaconTraceApp: App {
+    @State private var settingsStore: SettingsStore
     @State private var scanStore: ScanStore
 
     init() {
         let usesFixtures = Self.usesFixtures()
+        let settingsStore = SettingsStore()
+        _settingsStore = State(initialValue: settingsStore)
         _scanStore = State(
             initialValue: ScanStore(
                 scanner: usesFixtures ? FixtureWiFiScanner() : CoreWLANScanner(),
+                settingsStore: settingsStore,
                 locationPermissionService: LocationPermissionService(),
                 startsAuthorized: usesFixtures
             )
@@ -22,7 +26,7 @@ struct BeaconTraceApp: App {
 
     var body: some Scene {
         WindowGroup("BeaconTrace", id: "beacontrace-main") {
-            ContentView(store: scanStore)
+            ContentView(store: scanStore, settingsStore: settingsStore)
                 .frame(minWidth: 900, minHeight: 600)
         }
         .windowStyle(.titleBar)
@@ -30,7 +34,7 @@ struct BeaconTraceApp: App {
         .defaultPosition(.center)
 
         Settings {
-            SettingsView()
+            SettingsView(settingsStore: settingsStore)
         }
     }
 

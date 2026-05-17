@@ -4,10 +4,27 @@ import SwiftUI
 
 struct AnalyzerChartsView: View {
     let networks: [WiFiNetwork]
+    let selectedFilterBand: WiFiBand?
+    let syncsChannelBandWithSidebar: Bool
     @State private var selectedChannelBand: WiFiBand = .twoPointFourGHz
 
     private var model: AnalysisSurfaceModel {
         AnalysisSurfaceModel(networks: networks)
+    }
+
+    private var displayedChannelBand: WiFiBand {
+        ChannelBandSelectionPolicy.displayedBand(
+            manualSelection: selectedChannelBand,
+            sidebarSelection: selectedFilterBand,
+            syncsWithSidebar: syncsChannelBandWithSidebar
+        )
+    }
+
+    private var allowsManualChannelBandSelection: Bool {
+        ChannelBandSelectionPolicy.allowsManualSelection(
+            sidebarSelection: selectedFilterBand,
+            syncsWithSidebar: syncsChannelBandWithSidebar
+        )
     }
 
     var body: some View {
@@ -16,16 +33,22 @@ struct AnalyzerChartsView: View {
                 StrongestSignalsPanel(rows: model.strongestSignals())
                 ChannelOccupancyPanel(
                     model: model,
-                    selectedBand: $selectedChannelBand
-                )
+                    selectedBand: displayedChannelBand,
+                    allowsManualSelection: allowsManualChannelBandSelection
+                ) { band in
+                    selectedChannelBand = band
+                }
             }
 
             VStack(alignment: .leading) {
                 StrongestSignalsPanel(rows: model.strongestSignals())
                 ChannelOccupancyPanel(
                     model: model,
-                    selectedBand: $selectedChannelBand
-                )
+                    selectedBand: displayedChannelBand,
+                    allowsManualSelection: allowsManualChannelBandSelection
+                ) { band in
+                    selectedChannelBand = band
+                }
             }
         }
     }
@@ -69,7 +92,9 @@ private struct StrongestSignalsPanel: View {
 
 private struct ChannelOccupancyPanel: View {
     let model: AnalysisSurfaceModel
-    @Binding var selectedBand: WiFiBand
+    let selectedBand: WiFiBand
+    let allowsManualSelection: Bool
+    let selectBand: (WiFiBand) -> Void
 
     private var rows: [ChannelOccupancyModel] {
         model.channelOccupancy(for: selectedBand)
@@ -95,8 +120,9 @@ private struct ChannelOccupancyPanel: View {
                 HStack {
                     ForEach([WiFiBand.twoPointFourGHz, .fiveGHz, .sixGHz], id: \.self) { band in
                         ChannelBandButton(band: band, isSelected: selectedBand == band) {
-                            selectedBand = band
+                            selectBand(band)
                         }
+                        .disabled(!allowsManualSelection)
                     }
                 }
 

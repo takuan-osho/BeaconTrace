@@ -64,28 +64,28 @@ Status: Completed.
 
 ### Phase 4: Leakage Audit and Review Loop
 
-Status: In Progress.
+Status: Completed.
 
 1. Completed - Expand fixture coverage for the Privacy fixture matrix.
 2. Completed - Audit visible text, tooltips, accessibility strings, chart labels, table copy,
    future image/share/export paths, CSV export, logs, and fixture artifacts.
 3. Completed - Run privacy, SwiftUI, QA, and accessibility subagent reviews.
-4. In Progress - Fix accepted findings and repeat review until no blocking gap remains.
-5. In Progress - Commit review fixes with the `gcm` skill.
+4. Completed - Fix accepted findings and repeat review until no blocking gap remains.
+5. Completed - Commit review fixes with the `gcm` skill.
 
 ### Phase 5: Verification and Closure
 
-Status: Not Started.
+Status: In Progress.
 
 1. Completed - Run XcodeBuildMCP `swift_package_test`.
 2. Completed - Run `./script/build_and_run.sh --verify-fixture` as a launch smoke check.
 3. Blocked - Inspect the running fixture app with Privacy Mode enabled after
    clearing or bypassing a local no-window restoration state.
-4. In Progress - Inspect tooltip/help surfaces, VoiceOver or Accessibility Inspector output,
+4. Blocked - Inspect tooltip/help surfaces, VoiceOver or Accessibility Inspector output,
    table/charts/legend/hidden accessibility list, disabled search semantics,
    and sentinel-string absence.
 5. Completed - Static-review all `Logger` and `OSLog` call sites.
-6. In Progress - Record validation results in this plan.
+6. Completed - Record validation results in this plan.
 7. Update status and links after PR creation.
 
 ## Acceptance Criteria

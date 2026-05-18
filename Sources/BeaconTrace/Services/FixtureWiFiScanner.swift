@@ -6,14 +6,24 @@ struct FixtureWiFiScanner: WiFiScanning {
         let calculator = ChannelBlockCalculator()
         let observedAt = Date()
         let networks = [
-            network("Studio-2G", "00:11:22:33:44:01", -43, 1, .twoPointFourGHz, 20, false, calculator, observedAt),
-            network("Kitchen", "00:11:22:33:44:02", -58, 3, .twoPointFourGHz, 20, false, calculator, observedAt),
+            network("Short-Sentinel", "00:11:22:33:44:01", -43, 1, .twoPointFourGHz, 20, false, calculator, observedAt),
+            network(
+                "Very-Long-Sentinel-Network-Name",
+                "00:11:22:33:44:02",
+                -58,
+                3,
+                .twoPointFourGHz,
+                20,
+                false,
+                calculator,
+                observedAt
+            ),
             network("BeaconTrace-Lab", "00:11:22:33:44:03", -61, 6, .twoPointFourGHz, 40, true, calculator, observedAt),
             network(nil, "00:11:22:33:44:04", -72, 6, .twoPointFourGHz, 20, false, calculator, observedAt),
-            network("Neighbor-A", "00:11:22:33:44:05", -78, 10, .twoPointFourGHz, 20, false, calculator, observedAt),
-            network("Neighbor-B", "00:11:22:33:44:06", -84, 11, .twoPointFourGHz, 20, false, calculator, observedAt),
-            network("Backhaul-5G", "00:11:22:33:44:07", -55, 36, .fiveGHz, 80, false, calculator, observedAt),
-            network("BeaconTrace-Lab-5G", "00:11:22:33:44:08", -67, 56, .fiveGHz, 80, false, calculator, observedAt),
+            network("DuplicateLab", "00:11:22:33:44:05", -78, 10, .twoPointFourGHz, 20, false, calculator, observedAt),
+            network("DuplicateLab", "00:11:22:33:44:06", -78, 11, .twoPointFourGHz, 20, false, calculator, observedAt),
+            network("Missing-BSSID", nil, -55, 36, .fiveGHz, 80, false, calculator, observedAt),
+            network(nil, nil, -67, 56, .fiveGHz, nil, false, calculator, observedAt),
             network("Media", "00:11:22:33:44:09", -74, 100, .fiveGHz, 160, false, calculator, observedAt),
             network("Workshop", "00:11:22:33:44:0a", -82, 149, .fiveGHz, 80, false, calculator, observedAt),
             network("Lab-6G", "00:11:22:33:44:0b", -69, 37, .sixGHz, 160, false, calculator, observedAt),
@@ -25,11 +35,11 @@ struct FixtureWiFiScanner: WiFiScanning {
 
     private func network(
         _ ssid: String?,
-        _ bssidValue: String,
+        _ bssidValue: String?,
         _ rssi: Int,
         _ primary: Int,
         _ band: WiFiBand,
-        _ widthMHz: Int,
+        _ widthMHz: Int?,
         _ isConnected: Bool,
         _ calculator: ChannelBlockCalculator,
         _ observedAt: Date

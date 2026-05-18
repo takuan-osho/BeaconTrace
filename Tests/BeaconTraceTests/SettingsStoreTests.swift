@@ -13,6 +13,7 @@ struct SettingsStoreTests {
         #expect(store.defaultAutoScanEnabled == false)
         #expect(store.autoScanIntervalSeconds == 5.0)
         #expect(store.syncChannelOccupancyBandWithSidebar == true)
+        #expect(store.privacyModeEnabled == false)
     }
 
     @Test("Persists updated preference values")
@@ -23,12 +24,14 @@ struct SettingsStoreTests {
         store.defaultAutoScanEnabled = true
         store.autoScanIntervalSeconds = 8.0
         store.syncChannelOccupancyBandWithSidebar = false
+        store.privacyModeEnabled = true
 
         let reloadedStore = SettingsStore(defaults: defaults)
 
         #expect(reloadedStore.defaultAutoScanEnabled == true)
         #expect(reloadedStore.autoScanIntervalSeconds == 8.0)
         #expect(reloadedStore.syncChannelOccupancyBandWithSidebar == false)
+        #expect(reloadedStore.privacyModeEnabled == true)
     }
 
     @Test("Clamps auto scan interval to the supported range")

@@ -12,7 +12,8 @@ public struct PrivacyDisplayContext: Equatable, Sendable {
     public init(
         mode: PrivacyDisplayMode = .standard,
         networks: [WiFiNetwork] = [],
-        protectedBSSIDLabel: String = "Protected"
+        protectedBSSIDLabel: String = "Protected",
+        aliasLabel: @Sendable (Int) -> String = PrivacyDisplayContext.defaultAliasLabel(for:)
     ) {
         self.mode = mode
         self.protectedBSSIDLabel = protectedBSSIDLabel
@@ -30,7 +31,7 @@ public struct PrivacyDisplayContext: Equatable, Sendable {
                 continue
             }
 
-            aliases[network.id] = Self.aliasLabel(for: nextAliasIndex)
+            aliases[network.id] = aliasLabel(nextAliasIndex)
             nextAliasIndex += 1
         }
 
@@ -66,10 +67,10 @@ public struct PrivacyDisplayContext: Equatable, Sendable {
     }
 
     private func alias(for network: WiFiNetwork) -> String {
-        aliasesByID[network.id] ?? Self.aliasLabel(for: 1)
+        aliasesByID[network.id] ?? Self.defaultAliasLabel(for: 1)
     }
 
-    private static func aliasLabel(for index: Int) -> String {
+    public static func defaultAliasLabel(for index: Int) -> String {
         index < 10 ? "Network 0\(index)" : "Network \(index)"
     }
 }

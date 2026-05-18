@@ -3,6 +3,32 @@ import SwiftUI
 
 struct SidebarView: View {
     @Bindable var store: ScanStore
+    let privacyModeEnabled: Bool
+
+    var body: some View {
+        SidebarListContent(store: store, privacyModeEnabled: privacyModeEnabled)
+    }
+}
+
+private struct SidebarListContent: View {
+    @Bindable var store: ScanStore
+    let privacyModeEnabled: Bool
+
+    var body: some View {
+        if privacyModeEnabled {
+            SidebarList(store: store, privacyModeEnabled: privacyModeEnabled)
+                .help(L10n.string(.privacySearchDisabledDescription))
+                .accessibilityHint(L10n.string(.privacySearchDisabledDescription))
+        } else {
+            SidebarList(store: store, privacyModeEnabled: privacyModeEnabled)
+                .searchable(text: $store.filterState.query, prompt: Text(.ssidOrBSSID))
+        }
+    }
+}
+
+private struct SidebarList: View {
+    @Bindable var store: ScanStore
+    let privacyModeEnabled: Bool
 
     var body: some View {
         List {
@@ -18,6 +44,15 @@ struct SidebarView: View {
                 }
             } header: {
                 Text(.status)
+            }
+
+            if privacyModeEnabled {
+                Section {
+                    Text(.privacySearchDisabledDescription)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(.privacyMode)
+                }
             }
 
             Section {
@@ -55,7 +90,6 @@ struct SidebarView: View {
         .safeAreaInset(edge: .top) {
             Color.clear.frame(height: 24)
         }
-        .searchable(text: $store.filterState.query, prompt: Text(.ssidOrBSSID))
     }
 
     private var statusText: String {

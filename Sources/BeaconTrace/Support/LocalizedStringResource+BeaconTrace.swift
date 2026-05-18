@@ -45,9 +45,22 @@ extension LocalizedStringResource {
     )
     static let networks = beaconTrace("networks", defaultValue: "Networks")
     static let noScanYet = beaconTrace("noScanYet", defaultValue: "No scan yet")
+    static let notSelected = beaconTrace("notSelected", defaultValue: "Not selected")
     static let notConnected = beaconTrace("notConnected", defaultValue: "Not connected")
     static let notAvailable = beaconTrace("notAvailable", defaultValue: "N/A")
     static let permissionRequired = beaconTrace("permissionRequired", defaultValue: "Permission required")
+    static let privacy = beaconTrace("privacy", defaultValue: "Privacy")
+    static let privacyMode = beaconTrace("privacyMode", defaultValue: "Privacy Mode")
+    static let privacyModeDescription = beaconTrace(
+        "privacyModeDescription",
+        defaultValue: "Hide network identifiers while sharing screenshots or recordings."
+    )
+    static let privacyModeOn = beaconTrace("privacyModeOn", defaultValue: "Privacy Mode On")
+    static let privacySearchDisabledDescription = beaconTrace(
+        "privacySearchDisabledDescription",
+        defaultValue: "Search is unavailable while Privacy Mode hides network identifiers."
+    )
+    static let protectedIdentifier = beaconTrace("protectedIdentifier", defaultValue: "Protected")
     static let ready = beaconTrace("ready", defaultValue: "Ready")
     static let rssi = beaconTrace("rssi", defaultValue: "RSSI")
     static let scan = beaconTrace("scan", defaultValue: "Scan")
@@ -115,6 +128,11 @@ enum L10n {
 
     static func networkDisplayName(_ displayName: String, isPlaceholder: Bool = false) -> String {
         isPlaceholder ? string(.networkHidden) : displayName
+    }
+
+    static func networkAlias(_ index: Int) -> String {
+        let indexText = index < 10 ? "0\(index)" : index.formatted(.number)
+        return string(.beaconTrace("networkAliasFormat", defaultValue: "Network \(indexText)"))
     }
 
     static func bssidDisplayName(_ displayName: String) -> String {

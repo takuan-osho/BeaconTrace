@@ -31,6 +31,17 @@ struct SettingsView: View {
                     } header: {
                         Text(.language)
                     }
+
+                    Section {
+                        Toggle(isOn: $settingsStore.privacyModeEnabled) {
+                            Text(.privacyMode)
+                        }
+
+                        Text(.privacyModeDescription)
+                            .foregroundStyle(.secondary)
+                    } header: {
+                        Text(.privacy)
+                    }
                 }
                 .formStyle(.grouped)
             }

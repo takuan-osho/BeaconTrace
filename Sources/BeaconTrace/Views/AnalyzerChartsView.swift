@@ -8,14 +8,15 @@ struct AnalyzerChartsView: View {
     let isScanning: Bool
     let selectedFilterBand: WiFiBand?
     let syncsChannelBandWithSidebar: Bool
+    let privacyContext: PrivacyDisplayContext
     @State private var selectedChannelBand: WiFiBand = .twoPointFourGHz
 
     private var signalModel: AnalysisSurfaceModel {
-        AnalysisSurfaceModel(networks: signalNetworks)
+        AnalysisSurfaceModel(networks: signalNetworks, privacyContext: privacyContext)
     }
 
     private var channelOccupancyModel: AnalysisSurfaceModel {
-        AnalysisSurfaceModel(networks: channelOccupancyNetworks)
+        AnalysisSurfaceModel(networks: channelOccupancyNetworks, privacyContext: privacyContext)
     }
 
     private var displayedChannelBand: WiFiBand {

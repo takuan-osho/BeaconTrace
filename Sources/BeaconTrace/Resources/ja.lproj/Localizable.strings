@@ -33,6 +33,7 @@
 "locationUnknown" = "不明";
 "matchChartBandToSidebar" = "チャートの帯域をサイドバーの帯域フィルターに合わせる";
 "network" = "ネットワーク";
+"networkAliasFormat" = "ネットワーク %1$@";
 "networkHidden" = "(非公開)";
 "networks" = "ネットワーク";
 "noBandNetworksFormat" = "表示可能な %1$@ ネットワークはありません。";
@@ -44,7 +45,13 @@
 "notSelected" = "未選択";
 "percentValueFormat" = "%1$@%%";
 "permissionRequired" = "権限が必要";
+"privacy" = "プライバシー";
+"privacyMode" = "プライバシーモード";
+"privacyModeDescription" = "スクリーンショットや録画を共有するときにネットワーク識別子を隠します。";
+"privacyModeOn" = "プライバシーモード オン";
+"privacySearchDisabledDescription" = "プライバシーモードでネットワーク識別子を隠している間、検索は利用できません。";
 "primaryChannel" = "プライマリチャンネル";
+"protectedIdentifier" = "保護済み";
 "ready" = "準備完了";
 "rssi" = "RSSI";
 "rssiDbm" = "RSSI (dBm)";

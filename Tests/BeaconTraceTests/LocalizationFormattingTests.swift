@@ -1,8 +1,15 @@
 @testable import BeaconTrace
+import Foundation
 import Testing
 
 @Suite("Localization formatting")
 struct LocalizationFormattingTests {
+    @Test("Resolves Japanese strings from generated resources")
+    func resolvesJapaneseStringsFromGeneratedResources() {
+        #expect(localizedTemplate("general", locale: "ja") == "一般")
+        #expect(localizedTemplate("settingsIntervalFormat", locale: "ja") == "%1$@ 秒ごとにスキャン")
+    }
+
     @Test("Formats interval values without leaking placeholders")
     func formatsIntervalValuesWithoutLeakingPlaceholders() {
         assertFormatted(L10n.toolbarInterval(seconds: "5"), contains: ["5"])
@@ -48,4 +55,193 @@ struct LocalizationFormattingTests {
             #expect(value.contains(fragment))
         }
     }
+
+    private func localizedTemplate(_ key: String, locale: String) -> String {
+        guard
+            let localizationURL = Bundle.module.url(forResource: locale, withExtension: "lproj"),
+            let localizationBundle = Bundle(url: localizationURL)
+        else {
+            return key
+        }
+
+        return localizationBundle.localizedString(forKey: key, value: nil, table: nil)
+    }
+}
+
+@Suite("Localization catalog")
+struct LocalizationCatalogTests {
+    @Test("Swift localization keys are present in the catalog")
+    func swiftLocalizationKeysArePresentInCatalog() throws {
+        let catalog = try loadCatalog()
+        let callSites = try beaconTraceCallSites()
+
+        #expect(!callSites.isEmpty)
+
+        for callSite in callSites {
+            #expect(catalog.strings.keys.contains(callSite.key), "Missing catalog key: \(callSite.key)")
+        }
+    }
+
+    @Test("Literal English defaults match the catalog")
+    func englishDefaultsMatchCatalog() throws {
+        let catalog = try loadCatalog()
+        let callSites = try beaconTraceCallSites()
+
+        #expect(!callSites.isEmpty)
+
+        for callSite in callSites {
+            let catalogValue = catalog.strings[callSite.key]?.localizations["en"]?.stringUnit.value
+            #expect(catalogValue == callSite.catalogDefaultValue, "Default drift for key: \(callSite.key)")
+        }
+    }
+
+    @Test("Generated strings files match the catalog")
+    func generatedStringsFilesMatchCatalog() throws {
+        let catalog = try loadCatalog()
+
+        try assertStringsFileMatchesCatalog(locale: "en", catalog: catalog)
+        try assertStringsFileMatchesCatalog(locale: "ja", catalog: catalog)
+    }
+
+    private func beaconTraceCallSites() throws -> [BeaconTraceCallSite] {
+        let sourceRoot = repositoryRoot.appending(path: "Sources/BeaconTrace")
+        let swiftFiles = FileManager.default.enumerator(at: sourceRoot, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" } ?? []
+        let pattern = #"beaconTrace\(\s*"([^"\\]+)"\s*,\s*defaultValue:\s*"((?:\\"|[^"])*)""#
+        let regex = try NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators])
+
+        return try swiftFiles.flatMap { fileURL in
+            let source = try String(contentsOf: fileURL, encoding: .utf8)
+            let range = NSRange(source.startIndex..<source.endIndex, in: source)
+            return regex.matches(in: source, range: range).compactMap { match -> BeaconTraceCallSite? in
+                guard
+                    let keyRange = Range(match.range(at: 1), in: source),
+                    let defaultRange = Range(match.range(at: 2), in: source)
+                else {
+                    return nil
+                }
+
+                return BeaconTraceCallSite(
+                    key: String(source[keyRange]),
+                    defaultValue: String(source[defaultRange]).replacing(#"\""#, with: #"""#)
+                )
+            }
+        }
+    }
+
+    private func loadCatalog() throws -> StringCatalog {
+        let catalogURL = repositoryRoot
+            .appending(path: "Sources/BeaconTrace/Resources/Localizable.xcstrings")
+        let data = try Data(contentsOf: catalogURL)
+        return try JSONDecoder().decode(StringCatalog.self, from: data)
+    }
+
+    private func assertStringsFileMatchesCatalog(locale: String, catalog: StringCatalog) throws {
+        let strings = try loadStringsFile(locale: locale)
+        let missingKeys = catalog.strings.keys.sorted().filter { catalog.strings[$0]?.localizations[locale] == nil }
+        #expect(missingKeys.isEmpty, "Missing \(locale) localizations: \(missingKeys.joined(separator: ", "))")
+
+        let expected = Dictionary(
+            uniqueKeysWithValues: catalog.strings.compactMap { key, entry in
+                entry.localizations[locale].map { (key, $0.stringUnit.value) }
+            }
+        )
+
+        #expect(strings == expected)
+    }
+
+    private func loadStringsFile(locale: String) throws -> [String: String] {
+        let stringsURL = repositoryRoot
+            .appending(path: "Sources/BeaconTrace/Resources/\(locale).lproj/Localizable.strings")
+        let source = try String(contentsOf: stringsURL, encoding: .utf8)
+        let pattern = #"^\s*"([^"]+)"\s*=\s*"((?:\\"|[^"])*)";"#
+        let regex = try NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
+        let range = NSRange(source.startIndex..<source.endIndex, in: source)
+        let pairs: [(String, String)] = regex.matches(in: source, range: range).compactMap { match in
+            guard
+                let keyRange = Range(match.range(at: 1), in: source),
+                let valueRange = Range(match.range(at: 2), in: source)
+            else {
+                return nil
+            }
+
+            return (String(source[keyRange]), String(source[valueRange]).replacing(#"\""#, with: #"""#))
+        }
+
+        return Dictionary(uniqueKeysWithValues: pairs)
+    }
+
+    private var repositoryRoot: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+    }
+}
+
+private struct BeaconTraceCallSite {
+    let key: String
+    let defaultValue: String
+
+    var catalogDefaultValue: String {
+        var interpolationIndex = 0
+        var result = ""
+        var currentIndex = defaultValue.startIndex
+
+        while currentIndex < defaultValue.endIndex {
+            if defaultValue[currentIndex...].hasPrefix(#"\("#) {
+                interpolationIndex += 1
+                result += "%\(interpolationIndex)$@"
+                currentIndex = indexAfterInterpolation(startingAt: currentIndex)
+            } else if defaultValue[currentIndex] == "%" {
+                result += "%%"
+                currentIndex = defaultValue.index(after: currentIndex)
+            } else {
+                result.append(defaultValue[currentIndex])
+                currentIndex = defaultValue.index(after: currentIndex)
+            }
+        }
+
+        return result
+    }
+
+    private func indexAfterInterpolation(startingAt startIndex: String.Index) -> String.Index {
+        var index = defaultValue.index(startIndex, offsetBy: 2)
+        var depth = 1
+
+        while index < defaultValue.endIndex {
+            switch defaultValue[index] {
+            case "(":
+                depth += 1
+            case ")":
+                depth -= 1
+                if depth == 0 {
+                    return defaultValue.index(after: index)
+                }
+            default:
+                break
+            }
+
+            index = defaultValue.index(after: index)
+        }
+
+        return defaultValue.endIndex
+    }
+}
+
+private struct StringCatalog: Decodable {
+    let strings: [String: StringCatalogEntry]
+}
+
+private struct StringCatalogEntry: Decodable {
+    let localizations: [String: StringCatalogLocalization]
+}
+
+private struct StringCatalogLocalization: Decodable {
+    let stringUnit: StringCatalogUnit
+}
+
+private struct StringCatalogUnit: Decodable {
+    let value: String
 }

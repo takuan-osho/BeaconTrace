@@ -32,7 +32,11 @@ struct ScanToolbarView: View {
                 get: { settingsStore.privacyModeEnabled },
                 set: { store.setPrivacyModeEnabled($0) }
             )) {
-                Label(L10n.string(.privacyMode), systemImage: "shield")
+                Label {
+                    Text(.privacyMode)
+                } icon: {
+                    Image(systemName: "shield")
+                }
             }
             .toggleStyle(.switch)
             .help(L10n.string(.privacyModeDescription))

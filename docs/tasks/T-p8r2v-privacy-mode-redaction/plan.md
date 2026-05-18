@@ -6,7 +6,7 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: Privacy reviewer, macOS SwiftUI reviewer, QA reviewer, accessibility reviewer
-- **Status**: In Progress
+- **Status**: Completed
 - **Date**: 2026-05-18
 
 ## Links
@@ -75,18 +75,18 @@ Status: Completed.
 
 ### Phase 5: Verification and Closure
 
-Status: In Progress.
+Status: Completed.
 
 1. Completed - Run XcodeBuildMCP `swift_package_test`.
 2. Completed - Run `./script/build_and_run.sh --verify-fixture` as a launch smoke check.
-3. Blocked - Inspect the running fixture app with Privacy Mode enabled after
-   clearing or bypassing a local no-window restoration state.
-4. Blocked - Inspect tooltip/help surfaces, VoiceOver or Accessibility Inspector output,
+3. Completed - Inspect the running fixture app with Privacy Mode enabled after
+   clearing the local no-window restoration state.
+4. Completed - Inspect tooltip/help surfaces, VoiceOver or Accessibility Inspector output,
    table/charts/legend/hidden accessibility list, disabled search semantics,
    and sentinel-string absence.
 5. Completed - Static-review all `Logger` and `OSLog` call sites.
 6. Completed - Record validation results in this plan.
-7. Update status and links after PR creation.
+7. N/A - No PR was requested for this implementation pass.
 
 ## Acceptance Criteria
 
@@ -148,6 +148,12 @@ Status: In Progress.
   when launched with fixture mode, foreground launch flags, and state
   restoration ignored. App-specific saved-state deletion was not performed
   because it requires explicit user approval outside the repository.
+- 2026-05-18 - After explicit user approval, removed BeaconTrace's app-specific
+  saved window state and relaunched the fixture app. Computer Use verified
+  Privacy Mode enabled with a labeled disabled search affordance, no connected
+  summary metric, no connected table column, alias-only visible SSID labels,
+  protected BSSID values, explicit AX/help redaction descriptions, and no raw
+  fixture SSID/BSSID identifiers in the main accessibility tree.
 
 ## External References
 

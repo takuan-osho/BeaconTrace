@@ -169,27 +169,27 @@ enum L10n {
         widthMHz.map { "\($0) MHz" } ?? string(.widthUnknown)
     }
 
-    static func securityDisplayName(_ displayName: String) -> String {
-        switch displayName {
-        case "Open":
+    static func securityDisplayName(_ kind: SecurityKind) -> String {
+        switch kind {
+        case .open:
             string(.beaconTrace("securityOpen", defaultValue: "Open"))
-        case "WPA-Personal":
+        case .wpaPersonal:
             string(.beaconTrace("securityWpaPersonal", defaultValue: "WPA-Personal"))
-        case "WPA/WPA2-Personal":
+        case .wpaWpa2Personal:
             string(.beaconTrace("securityWpaWpa2Personal", defaultValue: "WPA/WPA2-Personal"))
-        case "WPA2-Personal":
+        case .wpa2Personal:
             string(.beaconTrace("securityWpa2Personal", defaultValue: "WPA2-Personal"))
-        case "WPA3-Personal":
+        case .wpa3Personal:
             string(.beaconTrace("securityWpa3Personal", defaultValue: "WPA3-Personal"))
-        case "WPA2/WPA3-Personal":
+        case .wpa2Wpa3Personal:
             string(.beaconTrace("securityWpa2Wpa3Personal", defaultValue: "WPA2/WPA3-Personal"))
-        case "WPA2-Enterprise":
+        case .wpa2Enterprise:
             string(.beaconTrace("securityWpa2Enterprise", defaultValue: "WPA2-Enterprise"))
-        case "OWE":
+        case .owe:
             string(.beaconTrace("securityOwe", defaultValue: "OWE"))
-        case "Unknown":
+        case .unknown:
             string(.beaconTrace("securityUnknown", defaultValue: "Unknown"))
-        default:
+        case let .legacy(displayName):
             displayName
         }
     }

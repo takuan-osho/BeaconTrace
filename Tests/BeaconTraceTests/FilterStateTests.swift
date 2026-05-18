@@ -9,22 +9,22 @@ struct FilterStateTests {
         let matchingSecurityNetwork = network(
             ssid: "Studio",
             band: .twoPointFourGHz,
-            security: "WPA2-Personal"
+            security: .wpa2Personal
         )
         let differentSecurityNetwork = network(
             ssid: "Studio",
             band: .twoPointFourGHz,
-            security: "Open"
+            security: .open
         )
         let differentQueryNetwork = network(
             ssid: "Kitchen",
             band: .twoPointFourGHz,
-            security: "WPA2-Personal"
+            security: .wpa2Personal
         )
         let filter = FilterState(
             query: "studio",
             selectedBand: .fiveGHz,
-            selectedSecurity: "WPA2-Personal"
+            selectedSecurity: .wpa2Personal
         )
 
         #expect(!filter.matches(matchingSecurityNetwork))
@@ -36,7 +36,7 @@ struct FilterStateTests {
     private func network(
         ssid: String,
         band: WiFiBand,
-        security: String
+        security: SecurityKind
     ) -> WiFiNetwork {
         WiFiNetwork(
             id: NetworkObservationID(ssid: ssid, bssid: nil),
@@ -45,9 +45,9 @@ struct FilterStateTests {
             rssi: -60,
             channel: ChannelInfo(primary: 1, band: band),
             security: SecurityInfo(
-                displayName: security,
+                kind: security,
                 hasWPAInformationElement: false,
-                hasRSNInformationElement: security != "Open"
+                hasRSNInformationElement: security != .open
             ),
             isConnected: false,
             observedAt: Date()

@@ -90,6 +90,23 @@ struct AnalysisSurfaceModelTests {
         #expect(model.channelOccupancy.isEmpty)
     }
 
+    @Test("Keeps typed security and comparable security sort value")
+    func keepsTypedSecurityAndComparableSecuritySortValue() throws {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Legacy 10", rssi: -40, channel: 1, security: .legacy("Legacy 10")),
+            network(ssid: "Legacy 2", rssi: -45, channel: 36, band: .fiveGHz, security: .legacy("Legacy 2")),
+            network(ssid: "Open", rssi: -50, channel: 6, security: .open),
+            network(ssid: "WPA2", rssi: -60, channel: 11, security: .wpa2Personal)
+        ])
+
+        let rows = model.signalRows.sorted { first, second in
+            first.securitySortValue < second.securitySortValue
+        }
+
+        #expect(try #require(model.signalRows.first { $0.displayName == "Open" }).security == .open)
+        #expect(rows.map(\.security) == [.open, .wpa2Personal, .legacy("Legacy 2"), .legacy("Legacy 10")])
+    }
+
     @Test("Distinguishes literal hidden SSIDs from placeholders")
     func distinguishesLiteralHiddenSSIDFromPlaceholders() {
         let literalHiddenSSID = network(ssid: "(hidden)", rssi: -60, channel: 1)
@@ -201,7 +218,8 @@ struct AnalysisSurfaceModelTests {
         widthMHz: Int? = 20,
         isConnected: Bool = false,
         includesBSSID: Bool = true,
-        bssidValue: String? = nil
+        bssidValue: String? = nil,
+        security: SecurityKind = .wpa2Personal
     ) -> WiFiNetwork {
         let calculator = ChannelBlockCalculator()
         let suffixes = [
@@ -219,7 +237,7 @@ struct AnalysisSurfaceModelTests {
             rssi: rssi,
             channel: calculator.channelInfo(primary: channel, band: band, widthMHz: widthMHz),
             security: SecurityInfo(
-                displayName: "WPA2-Personal",
+                kind: security,
                 hasWPAInformationElement: false,
                 hasRSNInformationElement: true
             ),

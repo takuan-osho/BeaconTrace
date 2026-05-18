@@ -1,4 +1,5 @@
 @testable import BeaconTrace
+import BeaconTraceCore
 import Foundation
 import Testing
 
@@ -44,6 +45,18 @@ struct LocalizationFormattingTests {
         )
     }
 
+    @Test("Localizes every typed security kind")
+    func localizesEveryTypedSecurityKind() {
+        for kind in typedSecurityKinds {
+            let localizedName = L10n.securityDisplayName(kind)
+
+            #expect(!localizedName.isEmpty)
+            #expect(localizedName != "security\(kind.displayName)")
+        }
+
+        #expect(L10n.securityDisplayName(.legacy("Custom-Security")) == "Custom-Security")
+    }
+
     private func assertFormatted(_ value: String, contains fragments: [String]) {
         #expect(!value.contains("%@"))
         #expect(!value.contains("%1$@"))
@@ -65,6 +78,20 @@ struct LocalizationFormattingTests {
         }
 
         return localizationBundle.localizedString(forKey: key, value: nil, table: nil)
+    }
+
+    private var typedSecurityKinds: [SecurityKind] {
+        [
+            .open,
+            .owe,
+            .wpaPersonal,
+            .wpaWpa2Personal,
+            .wpa2Personal,
+            .wpa2Wpa3Personal,
+            .wpa3Personal,
+            .wpa2Enterprise,
+            .unknown
+        ]
     }
 }
 

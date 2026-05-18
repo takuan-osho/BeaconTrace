@@ -3,9 +3,9 @@ import Foundation
 public struct FilterState: Equatable, Sendable {
     public var query: String
     public var selectedBand: WiFiBand?
-    public var selectedSecurity: String?
+    public var selectedSecurity: SecurityKind?
 
-    public init(query: String = "", selectedBand: WiFiBand? = nil, selectedSecurity: String? = nil) {
+    public init(query: String = "", selectedBand: WiFiBand? = nil, selectedSecurity: SecurityKind? = nil) {
         self.query = query
         self.selectedBand = selectedBand
         self.selectedSecurity = selectedSecurity
@@ -20,7 +20,7 @@ public struct FilterState: Equatable, Sendable {
     }
 
     public func matchesIgnoringBand(_ network: WiFiNetwork) -> Bool {
-        if let selectedSecurity, network.security.displayName != selectedSecurity {
+        if let selectedSecurity, network.security.kind != selectedSecurity {
             return false
         }
 
@@ -41,7 +41,7 @@ public struct FilterState: Equatable, Sendable {
     }
 
     public func matchesIgnoringBandAndIdentifierQuery(_ network: WiFiNetwork) -> Bool {
-        if let selectedSecurity, network.security.displayName != selectedSecurity {
+        if let selectedSecurity, network.security.kind != selectedSecurity {
             return false
         }
 

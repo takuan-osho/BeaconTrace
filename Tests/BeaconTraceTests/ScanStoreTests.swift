@@ -132,7 +132,7 @@ struct ScanStoreTests {
         store.filterState = FilterState(
             query: "Studio",
             selectedBand: .fiveGHz,
-            selectedSecurity: "WPA2-Personal"
+            selectedSecurity: .wpa2Personal
         )
 
         #expect(store.filteredNetworks.compactMap(\.ssid) == ["Studio-5G"])
@@ -177,7 +177,7 @@ struct ScanStoreTests {
         store.filterState = FilterState(
             query: "Studio",
             selectedBand: .twoPointFourGHz,
-            selectedSecurity: "WPA2-Personal"
+            selectedSecurity: .wpa2Personal
         )
 
         #expect(store.filteredNetworks.compactMap(\.ssid) == ["Studio-2G"])
@@ -187,6 +187,37 @@ struct ScanStoreTests {
 
         #expect(store.filteredNetworks.compactMap(\.ssid) == ["Studio-2G"])
         #expect(store.channelOccupancyNetworks.compactMap(\.ssid) == ["Studio-2G", "Kitchen-5G"])
+    }
+
+    @Test("Security options use stable SecurityKind ordering")
+    func securityOptionsUseStableSecurityKindOrdering() {
+        let store = ScanStore(
+            scanner: EmptyScanner(),
+            settingsStore: SettingsStore(defaults: makeDefaults()),
+            locationPermissionService: LocationPermissionService(),
+            startsAuthorized: true
+        )
+        store.latestSnapshot = ScanSnapshot(
+            networks: [
+                network(ssid: "Legacy-B", band: .fiveGHz, security: "Legacy 2"),
+                network(ssid: "Legacy-C", band: .fiveGHz, security: "Legacy 10"),
+                network(ssid: "WPA3", band: .fiveGHz, security: "WPA3-Personal"),
+                network(ssid: "Open", band: .twoPointFourGHz, security: "Open"),
+                network(ssid: "WPA2", band: .fiveGHz, security: "WPA2-Personal"),
+                network(ssid: "Legacy-A", band: .fiveGHz, security: "Legacy 1")
+            ],
+            scannedAt: Date(),
+            duration: .milliseconds(10)
+        )
+
+        #expect(store.securityOptions == [
+            .open,
+            .wpa2Personal,
+            .wpa3Personal,
+            .legacy("Legacy 1"),
+            .legacy("Legacy 2"),
+            .legacy("Legacy 10")
+        ])
     }
 
     private func makeDefaults(defaultAutoScanEnabled: Bool = false) -> UserDefaults {

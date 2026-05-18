@@ -10,6 +10,19 @@ struct InformationElementParserTests {
     func classifiesOpenNetwork() {
         let security = parser.parse(nil)
 
+        #expect(security.kind == .open)
+        #expect(security.displayName == "Open")
+        #expect(!security.hasWPAInformationElement)
+        #expect(!security.hasRSNInformationElement)
+    }
+
+    @Test("Classifies non-security information elements as open")
+    func classifiesNonSecurityInformationElementsAsOpen() {
+        let data = Data([0, 3, 0x01, 0x02, 0x03])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .open)
         #expect(security.displayName == "Open")
         #expect(!security.hasWPAInformationElement)
         #expect(!security.hasRSNInformationElement)
@@ -21,8 +34,21 @@ struct InformationElementParserTests {
 
         let security = parser.parse(data)
 
+        #expect(security.kind == .wpaPersonal)
         #expect(security.displayName == "WPA-Personal")
         #expect(security.hasWPAInformationElement)
+    }
+
+    @Test("Classifies mixed WPA and WPA2 personal")
+    func classifiesMixedWPAAndWPA2Personal() {
+        let data = Data([221, 4, 0x00, 0x50, 0xf2, 0x01]) + rsnElement(akmTypes: [2])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpaWpa2Personal)
+        #expect(security.displayName == "WPA/WPA2-Personal")
+        #expect(security.hasWPAInformationElement)
+        #expect(security.hasRSNInformationElement)
     }
 
     @Test("Classifies WPA2 personal RSN")
@@ -31,6 +57,7 @@ struct InformationElementParserTests {
 
         let security = parser.parse(data)
 
+        #expect(security.kind == .wpa2Personal)
         #expect(security.displayName == "WPA2-Personal")
         #expect(security.hasRSNInformationElement)
         #expect(security.akmSuites == [.psk])
@@ -43,8 +70,39 @@ struct InformationElementParserTests {
 
         let security = parser.parse(data)
 
+        #expect(security.kind == .wpa2Wpa3Personal)
         #expect(security.displayName == "WPA2/WPA3-Personal")
         #expect(security.akmSuites == [.psk, .sae])
+    }
+
+    @Test("Classifies WPA3 personal RSN")
+    func classifiesWPA3Personal() {
+        let data = rsnElement(akmTypes: [8])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpa3Personal)
+        #expect(security.displayName == "WPA3-Personal")
+    }
+
+    @Test("Classifies WPA2 enterprise RSN")
+    func classifiesWPA2Enterprise() {
+        let data = rsnElement(akmTypes: [1])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpa2Enterprise)
+        #expect(security.displayName == "WPA2-Enterprise")
+    }
+
+    @Test("Classifies OWE RSN")
+    func classifiesOWE() {
+        let data = rsnElement(akmTypes: [18])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .owe)
+        #expect(security.displayName == "OWE")
     }
 
     @Test("Marks malformed RSN as unknown")
@@ -53,6 +111,7 @@ struct InformationElementParserTests {
 
         let security = parser.parse(data)
 
+        #expect(security.kind == .unknown)
         #expect(security.displayName == "Unknown")
     }
 

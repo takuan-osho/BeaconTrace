@@ -43,7 +43,30 @@ struct CSVExportServiceTests {
         #expect(csv.localizedStandardContains("Yes"))
     }
 
+    @Test("CSV exports typed security display names unchanged")
+    func csvExportsTypedSecurityDisplayNamesUnchanged() {
+        for kind in typedSecurityKinds {
+            let csv = CSVExportService().csv(
+                for: [
+                    network(
+                        ssid: "CSV-SENTINEL",
+                        bssid: "aa:bb:cc:dd:ee:ff",
+                        security: kind,
+                        isConnected: false
+                    )
+                ],
+                redactsSensitiveIdentifiers: false
+            )
+
+            #expect(csv.localizedStandardContains(kind.displayName))
+        }
+    }
+
     private func network(ssid: String, bssid: String, isConnected: Bool) -> WiFiNetwork {
+        network(ssid: ssid, bssid: bssid, security: .wpa2Personal, isConnected: isConnected)
+    }
+
+    private func network(ssid: String, bssid: String, security: SecurityKind, isConnected: Bool) -> WiFiNetwork {
         WiFiNetwork(
             id: NetworkObservationID(ssid: ssid, bssid: BSSID(bssid)),
             ssid: ssid,
@@ -51,12 +74,26 @@ struct CSVExportServiceTests {
             rssi: -55,
             channel: ChannelInfo(primary: 6, band: .twoPointFourGHz, widthMHz: 20),
             security: SecurityInfo(
-                displayName: "WPA2-Personal",
+                kind: security,
                 hasWPAInformationElement: false,
                 hasRSNInformationElement: true
             ),
             isConnected: isConnected,
             observedAt: Date(timeIntervalSince1970: 0)
         )
+    }
+
+    private var typedSecurityKinds: [SecurityKind] {
+        [
+            .open,
+            .owe,
+            .wpaPersonal,
+            .wpaWpa2Personal,
+            .wpa2Personal,
+            .wpa2Wpa3Personal,
+            .wpa3Personal,
+            .wpa2Enterprise,
+            .unknown
+        ]
     }
 }

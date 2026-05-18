@@ -10,7 +10,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let band: WiFiBand
     public let channel: Int
     public let widthMHz: Int?
-    public let security: String
+    public let security: SecurityKind
     public let isConnected: Bool
 
     public var signalPercentage: Int {
@@ -29,6 +29,10 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         widthMHz ?? 0
     }
 
+    public var securitySortValue: SecurityKind {
+        security
+    }
+
     public var connectedSortValue: Int {
         isConnected ? 1 : 0
     }
@@ -45,7 +49,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         band = network.channel.band
         channel = network.channel.primary
         widthMHz = network.channel.widthMHz
-        security = network.security.displayName
+        security = network.security.kind
         isConnected = privacyContext.showsConnectedState(for: network)
     }
 }

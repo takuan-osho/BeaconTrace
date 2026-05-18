@@ -6,7 +6,7 @@ public struct InformationElementParser: Sendable {
     public func parse(_ data: Data?) -> SecurityInfo {
         guard let data, !data.isEmpty else {
             return SecurityInfo(
-                displayName: "Open",
+                kind: .open,
                 hasWPAInformationElement: false,
                 hasRSNInformationElement: false
             )
@@ -51,7 +51,7 @@ public struct InformationElementParser: Sendable {
         }
 
         return SecurityInfo(
-            displayName: displayName(hasWPA: hasWPA, hasRSN: hasRSN, malformed: malformed, akmSuites: akmSuites),
+            kind: securityKind(hasWPA: hasWPA, hasRSN: hasRSN, malformed: malformed, akmSuites: akmSuites),
             hasWPAInformationElement: hasWPA,
             hasRSNInformationElement: hasRSN,
             akmSuites: unique(akmSuites),
@@ -149,45 +149,45 @@ public struct InformationElementParser: Sendable {
         }
     }
 
-    private func displayName(hasWPA: Bool, hasRSN: Bool, malformed: Bool, akmSuites: [AKMSuite]) -> String {
+    private func securityKind(hasWPA: Bool, hasRSN: Bool, malformed: Bool, akmSuites: [AKMSuite]) -> SecurityKind {
         if malformed {
-            return "Unknown"
+            return .unknown
         }
 
         if hasWPA && hasRSN {
-            return "WPA/WPA2-Personal"
+            return .wpaWpa2Personal
         }
 
         if hasWPA {
-            return "WPA-Personal"
+            return .wpaPersonal
         }
 
         guard hasRSN else {
-            return "Open"
+            return .open
         }
 
         let suiteSet = Set(akmSuites)
         if suiteSet.contains(.sae), suiteSet.contains(.psk) {
-            return "WPA2/WPA3-Personal"
+            return .wpa2Wpa3Personal
         }
 
         if suiteSet.contains(.sae) {
-            return "WPA3-Personal"
+            return .wpa3Personal
         }
 
         if suiteSet.contains(.psk) {
-            return "WPA2-Personal"
+            return .wpa2Personal
         }
 
         if suiteSet.contains(.enterprise) {
-            return "WPA2-Enterprise"
+            return .wpa2Enterprise
         }
 
         if suiteSet.contains(.owe) {
-            return "OWE"
+            return .owe
         }
 
-        return "Unknown"
+        return .unknown
     }
 
     private func unique<T: Hashable>(_ values: [T]) -> [T] {

@@ -88,8 +88,9 @@ final class ScanStore {
         return latestSnapshot.networks.filter { filterState.matchesIgnoringBand($0) }
     }
 
-    var securityOptions: [String] {
-        Array(Set(latestSnapshot.networks.map(\.security.displayName))).sorted()
+    var securityOptions: [SecurityKind] {
+        Array(Set(latestSnapshot.networks.map(\.security.kind)))
+            .sorted(by: SecurityKind.areInSortOrder)
     }
 
     var summary: ScanSummary {

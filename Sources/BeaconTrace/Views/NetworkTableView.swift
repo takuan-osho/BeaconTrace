@@ -83,7 +83,7 @@ struct NetworkTableView: View {
             }
             .width(min: 78, ideal: 88, max: 110)
 
-            TableColumn(L10n.string(.security), value: \.security) { row in
+            TableColumn(L10n.string(.security), value: \.securitySortValue) { row in
                 let securityName = L10n.securityDisplayName(row.security)
                 Text(securityName)
                     .font(.caption)

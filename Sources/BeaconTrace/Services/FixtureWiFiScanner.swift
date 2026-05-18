@@ -52,7 +52,7 @@ struct FixtureWiFiScanner: WiFiScanning {
             rssi: rssi,
             channel: calculator.channelInfo(primary: primary, band: band, widthMHz: widthMHz),
             security: SecurityInfo(
-                displayName: "WPA2-Personal",
+                kind: .wpa2Personal,
                 hasWPAInformationElement: false,
                 hasRSNInformationElement: true
             ),

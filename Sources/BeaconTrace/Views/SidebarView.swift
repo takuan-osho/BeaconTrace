@@ -97,9 +97,9 @@ private struct SidebarList: View {
 
             Section {
                 Picker(selection: $store.filterState.selectedSecurity) {
-                    Text(.all).tag(nil as String?)
+                    Text(.all).tag(nil as SecurityKind?)
                     ForEach(store.securityOptions, id: \.self) { security in
-                        Text(L10n.securityDisplayName(security)).tag(security as String?)
+                        Text(L10n.securityDisplayName(security)).tag(security as SecurityKind?)
                     }
                 } label: {
                     Text(.security)

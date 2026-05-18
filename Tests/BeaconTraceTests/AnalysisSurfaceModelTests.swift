@@ -105,6 +105,94 @@ struct AnalysisSurfaceModelTests {
         #expect(placeholderRow?.displayNameIsPlaceholder == true)
     }
 
+    @Test("Redacts sensitive identifiers in privacy mode")
+    func redactsSensitiveIdentifiersInPrivacyMode() {
+        let networks = [
+            network(ssid: "SHORT-SENTINEL", rssi: -40, channel: 1, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(
+                ssid: "VERY-LONG-SENTINEL-NETWORK-NAME",
+                rssi: -55,
+                channel: 6,
+                bssidValue: "aa:bb:cc:dd:ee:02"
+            ),
+            network(ssid: nil, rssi: -70, channel: 11, bssidValue: "aa:bb:cc:dd:ee:03")
+        ]
+        let privacyContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let model = AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext)
+
+        let renderedText = model.signalRows
+            .flatMap { [$0.displayName, $0.bssid] }
+            .joined(separator: " ")
+
+        #expect(!renderedText.localizedStandardContains("SENTINEL"))
+        #expect(!renderedText.localizedStandardContains("aa:bb:cc"))
+        #expect(model.signalRows.map(\.displayName) == ["Network 01", "Network 02", "Network 03"])
+        #expect(model.signalRows.allSatisfy { $0.bssid == "Protected" })
+        #expect(model.signalRows.allSatisfy { !$0.displayNameIsPlaceholder })
+    }
+
+    @Test("Uses stable privacy aliases across analysis surfaces")
+    func usesStablePrivacyAliasesAcrossAnalysisSurfaces() throws {
+        let networks = [
+            network(ssid: "Studio-SENTINEL", rssi: -42, channel: 1, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Lab-SENTINEL", rssi: -55, channel: 6, bssidValue: "aa:bb:cc:dd:ee:02")
+        ]
+        let privacyContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let model = AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext)
+
+        let signalRow = try #require(model.signalRows.first { $0.id == networks[0].id })
+        let occupancyRow = try #require(model.channelOccupancy.first { $0.id == networks[0].id })
+
+        #expect(signalRow.displayName == "Network 01")
+        #expect(occupancyRow.displayName == "Network 01")
+    }
+
+    @Test("Removes connected network indicators in privacy mode")
+    func removesConnectedNetworkIndicatorsInPrivacyMode() {
+        let networks = [
+            network(
+                ssid: "Connected-SENTINEL",
+                rssi: -42,
+                channel: 1,
+                isConnected: true,
+                bssidValue: "aa:bb:cc:dd:ee:01"
+            )
+        ]
+        let privacyContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let model = AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext)
+
+        #expect(model.signalRows[0].isConnected == false)
+        #expect(model.signalRows[0].connectedSortValue == 0)
+        #expect(model.channelOccupancy[0].isConnected == false)
+    }
+
+    @Test("Privacy aliases do not preserve source length")
+    func privacyAliasesDoNotPreserveSourceLength() {
+        let networks = [
+            network(ssid: "A", rssi: -45, channel: 1, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Extremely-Long-Private-Network-Sentinel", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:02")
+        ]
+        let privacyContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let model = AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext)
+
+        #expect(model.signalRows[0].displayName.count == "Network 01".count)
+        #expect(model.signalRows[1].displayName.count == "Network 02".count)
+        #expect(model.signalRows[0].displayName.count != networks[0].ssid?.count)
+        #expect(model.signalRows[1].displayName.count != networks[1].ssid?.count)
+    }
+
+    @Test("Privacy equal RSSI ordering does not follow raw SSID lexical order")
+    func privacyEqualRSSIOrderingDoesNotFollowRawSSIDLexicalOrder() {
+        let networks = [
+            network(ssid: "Zebra-SENTINEL", rssi: -50, channel: 1, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Alpha-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:02")
+        ]
+        let privacyContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let model = AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext)
+
+        #expect(model.signalRows.map(\.displayName) == ["Network 01", "Network 02"])
+    }
+
     private func network(
         ssid: String?,
         rssi: Int,
@@ -112,7 +200,8 @@ struct AnalysisSurfaceModelTests {
         band: WiFiBand = .twoPointFourGHz,
         widthMHz: Int? = 20,
         isConnected: Bool = false,
-        includesBSSID: Bool = true
+        includesBSSID: Bool = true,
+        bssidValue: String? = nil
     ) -> WiFiNetwork {
         let calculator = ChannelBlockCalculator()
         let suffixes = [
@@ -121,7 +210,8 @@ struct AnalysisSurfaceModelTests {
             11: "0b",
             36: "24"
         ]
-        let resolvedBSSID = includesBSSID ? BSSID("00:11:22:33:44:\(suffixes[channel] ?? "ff")") : nil
+        let rawBSSID = bssidValue ?? "00:11:22:33:44:\(suffixes[channel] ?? "ff")"
+        let resolvedBSSID = includesBSSID ? BSSID(rawBSSID) : nil
         return WiFiNetwork(
             id: NetworkObservationID(ssid: ssid, bssid: resolvedBSSID),
             ssid: ssid,

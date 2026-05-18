@@ -73,11 +73,19 @@ final class ScanStore {
     }
 
     var filteredNetworks: [WiFiNetwork] {
-        latestSnapshot.networks.filter { filterState.matches($0) }
+        if settingsStore.privacyModeEnabled {
+            return latestSnapshot.networks.filter { filterState.matchesIgnoringIdentifierQuery($0) }
+        }
+
+        return latestSnapshot.networks.filter { filterState.matches($0) }
     }
 
     var channelOccupancyNetworks: [WiFiNetwork] {
-        latestSnapshot.networks.filter { filterState.matchesIgnoringBand($0) }
+        if settingsStore.privacyModeEnabled {
+            return latestSnapshot.networks.filter { filterState.matchesIgnoringBandAndIdentifierQuery($0) }
+        }
+
+        return latestSnapshot.networks.filter { filterState.matchesIgnoringBand($0) }
     }
 
     var securityOptions: [String] {
@@ -120,6 +128,14 @@ final class ScanStore {
     func exportCSV() {
         let exporter = CSVExportService()
         exporter.export(networks: filteredNetworks, redactsSensitiveIdentifiers: true)
+    }
+
+    func setPrivacyModeEnabled(_ isEnabled: Bool) {
+        if isEnabled {
+            clearIdentifierSearchForPrivacyMode()
+        }
+
+        settingsStore.privacyModeEnabled = isEnabled
     }
 
     func clearIdentifierSearchForPrivacyMode() {

@@ -37,24 +37,34 @@ struct AnalyzerChartsView: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top) {
-                StrongestSignalsPanel(rows: signalModel.strongestSignals(), isScanning: isScanning)
+                StrongestSignalsPanel(
+                    rows: signalModel.strongestSignals(),
+                    isScanning: isScanning,
+                    privacyModeEnabled: privacyContext.mode == .privacy
+                )
                 ChannelOccupancyPanel(
                     model: channelOccupancyModel,
                     isScanning: isScanning,
                     selectedBand: displayedChannelBand,
-                    allowsManualSelection: allowsManualChannelBandSelection
+                    allowsManualSelection: allowsManualChannelBandSelection,
+                    privacyModeEnabled: privacyContext.mode == .privacy
                 ) { band in
                     selectedChannelBand = band
                 }
             }
 
             VStack(alignment: .leading) {
-                StrongestSignalsPanel(rows: signalModel.strongestSignals(), isScanning: isScanning)
+                StrongestSignalsPanel(
+                    rows: signalModel.strongestSignals(),
+                    isScanning: isScanning,
+                    privacyModeEnabled: privacyContext.mode == .privacy
+                )
                 ChannelOccupancyPanel(
                     model: channelOccupancyModel,
                     isScanning: isScanning,
                     selectedBand: displayedChannelBand,
-                    allowsManualSelection: allowsManualChannelBandSelection
+                    allowsManualSelection: allowsManualChannelBandSelection,
+                    privacyModeEnabled: privacyContext.mode == .privacy
                 ) { band in
                     selectedChannelBand = band
                 }
@@ -66,6 +76,7 @@ struct AnalyzerChartsView: View {
 private struct StrongestSignalsPanel: View {
     let rows: [SignalRowModel]
     let isScanning: Bool
+    let privacyModeEnabled: Bool
 
     var body: some View {
         AnalysisPanel(title: .strongestSignals) {
@@ -80,6 +91,12 @@ private struct StrongestSignalsPanel: View {
                         row.displayName,
                         isPlaceholder: row.displayNameIsPlaceholder
                     )
+                    let accessibilityLabel = privacyModeEnabled
+                        ? L10n.privacyNetworkAccessibilityLabel(
+                            row.displayName,
+                            isPlaceholder: row.displayNameIsPlaceholder
+                        )
+                        : displayName
                     BarMark(
                         xStart: .value(L10n.string(.beaconTrace("weak", defaultValue: "Weak")), -90),
                         xEnd: .value(L10n.string(.rssi), row.rssi),
@@ -87,7 +104,7 @@ private struct StrongestSignalsPanel: View {
                         height: .fixed(12)
                     )
                     .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
-                    .accessibilityLabel(displayName)
+                    .accessibilityLabel(accessibilityLabel)
                     .accessibilityValue(L10n.signalAccessibilityValue(rssi: row.rssi, percentage: row.quality.percentage))
                 }
                 .chartXScale(domain: -90 ... -40)
@@ -112,6 +129,7 @@ private struct ChannelOccupancyPanel: View {
     let isScanning: Bool
     let selectedBand: WiFiBand
     let allowsManualSelection: Bool
+    let privacyModeEnabled: Bool
     let selectBand: (WiFiBand) -> Void
 
     private var rows: [ChannelOccupancyModel] {
@@ -153,6 +171,12 @@ private struct ChannelOccupancyPanel: View {
                                 row.displayName,
                                 isPlaceholder: row.displayNameIsPlaceholder
                             )
+                            let accessibilityLabel = privacyModeEnabled
+                                ? L10n.privacyNetworkAccessibilityLabel(
+                                    row.displayName,
+                                    isPlaceholder: row.displayNameIsPlaceholder
+                                )
+                                : displayName
                             AreaPlot(
                                 x: L10n.string(.channel),
                                 yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
@@ -165,7 +189,7 @@ private struct ChannelOccupancyPanel: View {
                                 )
                             }
                             .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
-                            .accessibilityLabel(displayName)
+                            .accessibilityLabel(accessibilityLabel)
                             .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
                                 channel: row.primaryChannel,
                                 widthMHz: row.widthMHz,
@@ -230,7 +254,7 @@ private struct ChannelOccupancyPanel: View {
                     .accessibilityHidden(true)
                     .frame(minHeight: 240)
 
-                    ChannelOccupancyAccessibilityList(rows: rows)
+                    ChannelOccupancyAccessibilityList(rows: rows, privacyModeEnabled: privacyModeEnabled)
                     ChannelOccupancyLegend(rows: legendRows)
                 }
             }
@@ -335,6 +359,7 @@ private struct ChannelOccupancyLegend: View {
 
 private struct ChannelOccupancyAccessibilityList: View {
     let rows: [ChannelOccupancyModel]
+    let privacyModeEnabled: Bool
 
     var body: some View {
         VStack {
@@ -342,6 +367,7 @@ private struct ChannelOccupancyAccessibilityList: View {
                 Text(L10n.channelOccupancyAccessibilityRow(
                     displayName: row.displayName,
                     displayNameIsPlaceholder: row.displayNameIsPlaceholder,
+                    privacyModeEnabled: privacyModeEnabled,
                     channel: row.primaryChannel,
                     widthMHz: row.widthMHz,
                     rssi: row.rssi

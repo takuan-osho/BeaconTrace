@@ -17,12 +17,37 @@ private struct SidebarListContent: View {
     var body: some View {
         if privacyModeEnabled {
             SidebarList(store: store, privacyModeEnabled: privacyModeEnabled)
+                .safeAreaInset(edge: .top) {
+                    PrivacySearchDisabledField()
+                }
                 .help(L10n.string(.privacySearchDisabledDescription))
                 .accessibilityHint(L10n.string(.privacySearchDisabledDescription))
         } else {
             SidebarList(store: store, privacyModeEnabled: privacyModeEnabled)
                 .searchable(text: $store.filterState.query, prompt: Text(.ssidOrBSSID))
         }
+    }
+}
+
+private struct PrivacySearchDisabledField: View {
+    var body: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            Text(.ssidOrBSSID)
+                .foregroundStyle(.secondary)
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(.quaternary, in: .rect(cornerRadius: 6))
+        .padding(.horizontal, 8)
+        .padding(.top, 24)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(L10n.string(.ssidOrBSSID))
+        .accessibilityValue(L10n.string(.privacySearchDisabledDescription))
+        .accessibilityAddTraits(.isStaticText)
+        .help(L10n.string(.privacySearchDisabledDescription))
     }
 }
 

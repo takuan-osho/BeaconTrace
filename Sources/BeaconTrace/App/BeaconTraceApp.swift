@@ -34,7 +34,7 @@ struct BeaconTraceApp: App {
         .defaultPosition(.center)
 
         Settings {
-            SettingsView(settingsStore: settingsStore)
+            SettingsView(store: scanStore, settingsStore: settingsStore)
         }
     }
 

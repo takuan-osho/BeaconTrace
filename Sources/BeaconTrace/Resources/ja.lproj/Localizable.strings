@@ -49,7 +49,11 @@
 "privacyMode" = "プライバシーモード";
 "privacyModeDescription" = "スクリーンショットや録画を共有するときにネットワーク識別子を隠します。";
 "privacyModeOn" = "プライバシーモード オン";
+"privacyBSSIDAccessibilityValueFormat" = "%1$@。BSSID はプライバシーモードで隠されています。";
+"privacyBSSIDRedactedDescription" = "BSSID はプライバシーモードで隠されています。";
+"privacyNetworkAccessibilityLabelFormat" = "SSID は非表示、%1$@";
 "privacySearchDisabledDescription" = "プライバシーモードでネットワーク識別子を隠している間、検索は利用できません。";
+"privacySSIDRedactedDescription" = "SSID はプライバシーモードで隠されています。";
 "primaryChannel" = "プライマリチャンネル";
 "protectedIdentifier" = "保護済み";
 "ready" = "準備完了";

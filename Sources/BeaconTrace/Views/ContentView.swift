@@ -23,7 +23,7 @@ struct ContentView: View {
                 if settingsStore.privacyModeEnabled {
                     PrivacyModeBanner()
                 }
-                SummaryMetricsView(summary: store.summary)
+                SummaryMetricsView(summary: store.summary, privacyModeEnabled: settingsStore.privacyModeEnabled)
 
                 ScrollView {
                     VStack(alignment: .leading) {
@@ -47,11 +47,6 @@ struct ContentView: View {
                 Color.clear.frame(height: 28)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-        .onChange(of: settingsStore.privacyModeEnabled) { _, isEnabled in
-            if isEnabled {
-                store.clearIdentifierSearchForPrivacyMode()
-            }
         }
     }
 }

@@ -30,18 +30,12 @@ struct ScanToolbarView: View {
 
             Toggle(isOn: Binding(
                 get: { settingsStore.privacyModeEnabled },
-                set: { isEnabled in
-                    if isEnabled {
-                        store.clearIdentifierSearchForPrivacyMode()
-                    }
-                    settingsStore.privacyModeEnabled = isEnabled
-                }
+                set: { store.setPrivacyModeEnabled($0) }
             )) {
                 Label(L10n.string(.privacyMode), systemImage: "shield")
             }
             .toggleStyle(.switch)
             .help(L10n.string(.privacyModeDescription))
-            .accessibilityValue(settingsStore.privacyModeEnabled ? L10n.string(.selected) : L10n.string(.notSelected))
 
             Button(L10n.string(.exportCSV), systemImage: "square.and.arrow.down") {
                 store.exportCSV()

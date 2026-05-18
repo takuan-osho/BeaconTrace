@@ -49,7 +49,11 @@
 "privacyMode" = "Privacy Mode";
 "privacyModeDescription" = "Hide network identifiers while sharing screenshots or recordings.";
 "privacyModeOn" = "Privacy Mode On";
+"privacyBSSIDAccessibilityValueFormat" = "%1$@. BSSID hidden by Privacy Mode.";
+"privacyBSSIDRedactedDescription" = "BSSID hidden by Privacy Mode.";
+"privacyNetworkAccessibilityLabelFormat" = "SSID redacted, %1$@";
 "privacySearchDisabledDescription" = "Search is unavailable while Privacy Mode hides network identifiers.";
+"privacySSIDRedactedDescription" = "SSID redacted by Privacy Mode.";
 "primaryChannel" = "Primary channel";
 "protectedIdentifier" = "Protected";
 "ready" = "Ready";

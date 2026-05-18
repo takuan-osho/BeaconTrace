@@ -31,4 +31,20 @@ public struct FilterState: Equatable, Sendable {
         return network.ssid?.localizedStandardContains(query) == true
             || network.bssid?.value.localizedStandardContains(query) == true
     }
+
+    public func matchesIgnoringIdentifierQuery(_ network: WiFiNetwork) -> Bool {
+        if let selectedBand, network.channel.band != selectedBand {
+            return false
+        }
+
+        return matchesIgnoringBandAndIdentifierQuery(network)
+    }
+
+    public func matchesIgnoringBandAndIdentifierQuery(_ network: WiFiNetwork) -> Bool {
+        if let selectedSecurity, network.security.displayName != selectedSecurity {
+            return false
+        }
+
+        return true
+    }
 }

@@ -60,6 +60,14 @@ extension LocalizedStringResource {
         "privacySearchDisabledDescription",
         defaultValue: "Search is unavailable while Privacy Mode hides network identifiers."
     )
+    static let privacySSIDRedactedDescription = beaconTrace(
+        "privacySSIDRedactedDescription",
+        defaultValue: "SSID redacted by Privacy Mode."
+    )
+    static let privacyBSSIDRedactedDescription = beaconTrace(
+        "privacyBSSIDRedactedDescription",
+        defaultValue: "BSSID hidden by Privacy Mode."
+    )
     static let protectedIdentifier = beaconTrace("protectedIdentifier", defaultValue: "Protected")
     static let ready = beaconTrace("ready", defaultValue: "Ready")
     static let rssi = beaconTrace("rssi", defaultValue: "RSSI")
@@ -130,6 +138,14 @@ enum L10n {
         isPlaceholder ? string(.networkHidden) : displayName
     }
 
+    static func privacyNetworkAccessibilityLabel(_ displayName: String, isPlaceholder: Bool = false) -> String {
+        let localizedDisplayName = networkDisplayName(displayName, isPlaceholder: isPlaceholder)
+        return string(.beaconTrace(
+            "privacyNetworkAccessibilityLabelFormat",
+            defaultValue: "SSID redacted, \(localizedDisplayName)"
+        ))
+    }
+
     static func networkAlias(_ index: Int) -> String {
         let indexText = index < 10 ? "0\(index)" : index.formatted(.number)
         return string(.beaconTrace("networkAliasFormat", defaultValue: "Network \(indexText)"))
@@ -139,6 +155,14 @@ enum L10n {
         displayName == "(unavailable)"
             ? string(.beaconTrace("bssidUnavailable", defaultValue: "(unavailable)"))
             : displayName
+    }
+
+    static func privacyBSSIDAccessibilityValue(_ displayName: String) -> String {
+        let localizedDisplayName = bssidDisplayName(displayName)
+        return string(.beaconTrace(
+            "privacyBSSIDAccessibilityValueFormat",
+            defaultValue: "\(localizedDisplayName). BSSID hidden by Privacy Mode."
+        ))
     }
 
     static func widthDescription(widthMHz: Int?) -> String {
@@ -206,11 +230,14 @@ enum L10n {
     static func channelOccupancyAccessibilityRow(
         displayName: String,
         displayNameIsPlaceholder: Bool = false,
+        privacyModeEnabled: Bool = false,
         channel: Int,
         widthMHz: Int,
         rssi: Int
     ) -> String {
-        let localizedDisplayName = networkDisplayName(displayName, isPlaceholder: displayNameIsPlaceholder)
+        let localizedDisplayName = privacyModeEnabled
+            ? privacyNetworkAccessibilityLabel(displayName, isPlaceholder: displayNameIsPlaceholder)
+            : networkDisplayName(displayName, isPlaceholder: displayNameIsPlaceholder)
         let channelText = channel.formatted(.number)
         let widthText = widthMHz.formatted(.number)
         let rssiText = rssi.formatted(.number)

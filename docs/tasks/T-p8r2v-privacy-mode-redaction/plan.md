@@ -6,7 +6,7 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: Privacy reviewer, macOS SwiftUI reviewer, QA reviewer, accessibility reviewer
-- **Status**: Not Started
+- **Status**: In Progress
 - **Date**: 2026-05-18
 
 ## Links
@@ -22,14 +22,14 @@
 
 ### Phase 1: Traceable Documentation
 
-Status: In Progress.
+Status: Completed.
 
 1. Completed - Create analysis, functional requirement, non-functional
    requirement, ADR, task design, and task plan.
 2. Completed - Run multi-persona adversarial review of the documentation.
 3. Completed - Fix accepted findings and repeat review until no blocking
    documentation-quality gaps remain.
-4. In Progress - Commit and push the documentation slice with the `gcm` skill.
+4. Completed - Commit and push the documentation slice with the `gcm` skill.
 
 ### Phase 2: Presentation Privacy Model
 
@@ -43,7 +43,7 @@ Status: Completed.
 4. Completed - Add deterministic unit tests for normal and Privacy Mode presentation output,
    alias consistency, raw ID non-rendering, equal-RSSI tie ordering, and alias
    reset.
-5. In Progress - Commit the model slice with the `gcm` skill.
+5. Completed - Commit the model slice with the `gcm` skill.
 
 ### Phase 3: UI and Settings Integration
 
@@ -60,31 +60,32 @@ Status: Completed.
    visible and accessible disabled reason.
 6. Completed - Remove row-level and series-level connected indicators while Privacy Mode is
    active.
-7. In Progress - Commit the UI integration slice with the `gcm` skill.
+7. Completed - Commit the UI integration slice with the `gcm` skill.
 
 ### Phase 4: Leakage Audit and Review Loop
 
 Status: In Progress.
 
 1. Completed - Expand fixture coverage for the Privacy fixture matrix.
-2. In Progress - Audit visible text, tooltips, accessibility strings, chart labels, table copy,
+2. Completed - Audit visible text, tooltips, accessibility strings, chart labels, table copy,
    future image/share/export paths, CSV export, logs, and fixture artifacts.
-3. Run privacy, SwiftUI, QA, and accessibility subagent reviews.
-4. Fix accepted findings and repeat review until no blocking gap remains.
-5. Commit review fixes with the `gcm` skill.
+3. Completed - Run privacy, SwiftUI, QA, and accessibility subagent reviews.
+4. In Progress - Fix accepted findings and repeat review until no blocking gap remains.
+5. In Progress - Commit review fixes with the `gcm` skill.
 
 ### Phase 5: Verification and Closure
 
 Status: Not Started.
 
-1. Run `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`.
-2. Run `./script/build_and_run.sh --verify-fixture` as a launch smoke check.
-3. Inspect the running fixture app with Privacy Mode enabled.
-4. Inspect tooltip/help surfaces, VoiceOver or Accessibility Inspector output,
+1. Completed - Run XcodeBuildMCP `swift_package_test`.
+2. Completed - Run `./script/build_and_run.sh --verify-fixture` as a launch smoke check.
+3. Blocked - Inspect the running fixture app with Privacy Mode enabled after
+   clearing or bypassing a local no-window restoration state.
+4. In Progress - Inspect tooltip/help surfaces, VoiceOver or Accessibility Inspector output,
    table/charts/legend/hidden accessibility list, disabled search semantics,
    and sentinel-string absence.
-5. Static-review all `Logger` and `OSLog` call sites.
-6. Record validation results in this plan.
+5. Completed - Static-review all `Logger` and `OSLog` call sites.
+6. In Progress - Record validation results in this plan.
 7. Update status and links after PR creation.
 
 ## Acceptance Criteria
@@ -130,6 +131,23 @@ Status: Not Started.
   accessibility output used aliases and protected BSSID text, sidebar search was
   removed with a visible disabled explanation, and the table no longer rendered
   a connected column.
+- 2026-05-18 - First implementation review loop found blockers in disabled
+  search affordance semantics, Settings toggle search clearing, filtered
+  connected summary inference, and Privacy Mode accessibility/help
+  discoverability. Fixed the shared Privacy Mode transition, made privacy-mode
+  display and CSV filtering ignore raw identifier query text, kept a disabled
+  labeled search affordance, hid the connected summary metric in Privacy Mode,
+  and added explicit redaction help/accessibility copy.
+- 2026-05-18 - Added fixture matrix tests for duplicate SSIDs, missing BSSID,
+  fully hidden identifiers, connected-state neutralization, fixed BSSID
+  redaction, fallback width handling, and per-context alias reset. XcodeBuildMCP
+  `swift_package_build` and full `swift_package_test` passed with no warnings.
+  `./script/build_and_run.sh --verify-fixture` passed as a launch smoke check.
+- 2026-05-18 - Runtime Computer Use re-check is blocked locally because the
+  relaunched BeaconTrace process has no CG window or accessibility window even
+  when launched with fixture mode, foreground launch flags, and state
+  restoration ignored. App-specific saved-state deletion was not performed
+  because it requires explicit user approval outside the repository.
 
 ## External References
 

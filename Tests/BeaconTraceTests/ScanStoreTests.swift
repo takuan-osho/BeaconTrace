@@ -141,17 +141,52 @@ struct ScanStoreTests {
 
     @Test("Clears identifier search for privacy mode")
     func clearsIdentifierSearchForPrivacyMode() {
+        let settingsStore = SettingsStore(defaults: makeDefaults())
         let store = ScanStore(
             scanner: EmptyScanner(),
-            settingsStore: SettingsStore(defaults: makeDefaults()),
+            settingsStore: settingsStore,
             locationPermissionService: LocationPermissionService(),
             startsAuthorized: true
         )
         store.filterState.query = "Studio"
 
-        store.clearIdentifierSearchForPrivacyMode()
+        store.setPrivacyModeEnabled(true)
 
         #expect(store.filterState.query.isEmpty)
+        #expect(settingsStore.privacyModeEnabled)
+    }
+
+    @Test("Privacy mode display networks ignore identifier query")
+    func privacyModeDisplayNetworksIgnoreIdentifierQuery() {
+        let settingsStore = SettingsStore(defaults: makeDefaults())
+        let store = ScanStore(
+            scanner: EmptyScanner(),
+            settingsStore: settingsStore,
+            locationPermissionService: LocationPermissionService(),
+            startsAuthorized: true
+        )
+        store.latestSnapshot = ScanSnapshot(
+            networks: [
+                network(ssid: "Studio-2G", band: .twoPointFourGHz, security: "WPA2-Personal"),
+                network(ssid: "Kitchen-5G", band: .fiveGHz, security: "WPA2-Personal"),
+                network(ssid: "Studio-Open", band: .twoPointFourGHz, security: "Open")
+            ],
+            scannedAt: Date(),
+            duration: .milliseconds(10)
+        )
+        store.filterState = FilterState(
+            query: "Studio",
+            selectedBand: .twoPointFourGHz,
+            selectedSecurity: "WPA2-Personal"
+        )
+
+        #expect(store.filteredNetworks.compactMap(\.ssid) == ["Studio-2G"])
+
+        store.setPrivacyModeEnabled(true)
+        store.filterState.query = "Studio"
+
+        #expect(store.filteredNetworks.compactMap(\.ssid) == ["Studio-2G"])
+        #expect(store.channelOccupancyNetworks.compactMap(\.ssid) == ["Studio-2G", "Kitchen-5G"])
     }
 
     private func makeDefaults(defaultAutoScanEnabled: Bool = false) -> UserDefaults {

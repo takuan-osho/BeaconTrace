@@ -2,11 +2,14 @@ import SwiftUI
 
 struct SummaryMetricsView: View {
     let summary: ScanSummary
+    let privacyModeEnabled: Bool
 
     var body: some View {
         HStack {
             MetricView(title: .networks, value: summary.totalNetworks.formatted(.number))
-            MetricView(title: .connected, value: summary.connectedNetworks.formatted(.number))
+            if !privacyModeEnabled {
+                MetricView(title: .connected, value: summary.connectedNetworks.formatted(.number))
+            }
             MetricView(title: .strongestRSSI, value: strongestRSSI)
             MetricView(title: .lastScan, value: lastScan)
         }

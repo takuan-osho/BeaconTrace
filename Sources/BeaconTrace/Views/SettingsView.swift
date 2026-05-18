@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Bindable var store: ScanStore
     @Bindable var settingsStore: SettingsStore
 
     var body: some View {
@@ -33,7 +34,10 @@ struct SettingsView: View {
                     }
 
                     Section {
-                        Toggle(isOn: $settingsStore.privacyModeEnabled) {
+                        Toggle(isOn: Binding(
+                            get: { settingsStore.privacyModeEnabled },
+                            set: { store.setPrivacyModeEnabled($0) }
+                        )) {
                             Text(.privacyMode)
                         }
 

@@ -22,9 +22,16 @@ struct NetworkTableView: View {
                         row.displayName,
                         isPlaceholder: row.displayNameIsPlaceholder
                     )
+                    let helpText = privacyContext.mode == .privacy
+                        ? L10n.privacyNetworkAccessibilityLabel(
+                            row.displayName,
+                            isPlaceholder: row.displayNameIsPlaceholder
+                        )
+                        : displayName
                     Text(displayName)
                         .lineLimit(1)
-                        .help(displayName)
+                        .help(helpText)
+                        .accessibilityLabel(helpText)
                     if row.isConnected {
                         Text(.connected)
                             .font(.caption)
@@ -39,10 +46,15 @@ struct NetworkTableView: View {
             .width(min: 170, ideal: 220, max: 360)
 
             TableColumn(L10n.string(.bssid), value: \.bssid) { row in
-                Text(L10n.bssidDisplayName(row.bssid))
+                let bssidDisplayName = L10n.bssidDisplayName(row.bssid)
+                let accessibilityValue = privacyContext.mode == .privacy
+                    ? L10n.privacyBSSIDAccessibilityValue(row.bssid)
+                    : bssidDisplayName
+                Text(bssidDisplayName)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .help(L10n.bssidDisplayName(row.bssid))
+                    .help(accessibilityValue)
+                    .accessibilityValue(accessibilityValue)
             }
             .width(min: 130, ideal: 150, max: 190)
 

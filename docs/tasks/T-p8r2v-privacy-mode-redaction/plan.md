@@ -33,17 +33,17 @@ Status: In Progress.
 
 ### Phase 2: Presentation Privacy Model
 
-Status: Not Started.
+Status: Completed.
 
-1. Add display privacy types and alias generation.
-2. Build one `PrivacyDisplayContext` per scan snapshot before filtering and
+1. Completed - Add display privacy types and alias generation.
+2. Completed - Build one `PrivacyDisplayContext` per scan snapshot before filtering and
    model splitting.
-3. Update `AnalysisSurfaceModel`, `SignalRowModel`, and
+3. Completed - Update `AnalysisSurfaceModel`, `SignalRowModel`, and
    `ChannelOccupancyModel` to accept privacy display configuration.
-4. Add deterministic unit tests for normal and Privacy Mode presentation output,
+4. Completed - Add deterministic unit tests for normal and Privacy Mode presentation output,
    alias consistency, raw ID non-rendering, equal-RSSI tie ordering, and alias
    reset.
-5. Commit the model slice with the `gcm` skill.
+5. In Progress - Commit the model slice with the `gcm` skill.
 
 ### Phase 3: UI and Settings Integration
 
@@ -118,6 +118,9 @@ Status: Not Started.
 - 2026-05-18 - Second adversarial documentation review found no remaining
   blockers after tightening future raw export behavior to be blocked while
   Privacy Mode is active.
+- 2026-05-18 - Added `PrivacyDisplayContext`, privacy-aware analysis surface
+  models, and deterministic presentation tests. XcodeBuildMCP
+  `swift_package_test` for `AnalysisSurfaceModelTests` passed.
 
 ## External References
 

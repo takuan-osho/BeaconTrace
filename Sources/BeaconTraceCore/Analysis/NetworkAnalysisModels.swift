@@ -33,18 +33,20 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         isConnected ? 1 : 0
     }
 
-    public init(network: WiFiNetwork) {
+    public init(network: WiFiNetwork, privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
+        let display = privacyContext.displayName(for: network)
+
         id = network.id
-        displayName = network.ssid ?? network.bssid?.value ?? "(hidden)"
-        displayNameIsPlaceholder = network.ssid == nil && network.bssid == nil
-        bssid = network.bssid?.value ?? "(unavailable)"
+        displayName = display.value
+        displayNameIsPlaceholder = display.isPlaceholder
+        bssid = privacyContext.bssidDisplayName(for: network)
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
         band = network.channel.band
         channel = network.channel.primary
         widthMHz = network.channel.widthMHz
         security = network.security.displayName
-        isConnected = network.isConnected
+        isConnected = privacyContext.showsConnectedState(for: network)
     }
 }
 
@@ -64,14 +66,16 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     public let quality: SignalQuality
     public let isConnected: Bool
 
-    public init?(network: WiFiNetwork) {
+    public init?(network: WiFiNetwork, privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
         guard let block = network.channel.block else {
             return nil
         }
 
+        let display = privacyContext.displayName(for: network)
+
         id = network.id
-        displayName = network.ssid ?? network.bssid?.value ?? "(hidden)"
-        displayNameIsPlaceholder = network.ssid == nil && network.bssid == nil
+        displayName = display.value
+        displayNameIsPlaceholder = display.isPlaceholder
         band = network.channel.band
         primaryChannel = network.channel.primary
         widthMHz = network.channel.widthMHz ?? 20
@@ -79,7 +83,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         upperChannel = block.upperBound
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
-        isConnected = network.isConnected
+        isConnected = privacyContext.showsConnectedState(for: network)
     }
 
     public var channelDomain: ClosedRange<Double> {
@@ -115,9 +119,9 @@ public struct AnalysisSurfaceModel: Equatable, Sendable {
     public let signalRows: [SignalRowModel]
     public let channelOccupancy: [ChannelOccupancyModel]
 
-    public init(networks: [WiFiNetwork]) {
+    public init(networks: [WiFiNetwork], privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
         signalRows = networks
-            .map(SignalRowModel.init(network:))
+            .map { SignalRowModel(network: $0, privacyContext: privacyContext) }
             .sorted { first, second in
                 if first.rssi == second.rssi {
                     first.displayName.localizedStandardCompare(second.displayName) == .orderedAscending
@@ -126,7 +130,7 @@ public struct AnalysisSurfaceModel: Equatable, Sendable {
                 }
             }
 
-        channelOccupancy = networks.compactMap(ChannelOccupancyModel.init(network:))
+        channelOccupancy = networks.compactMap { ChannelOccupancyModel(network: $0, privacyContext: privacyContext) }
     }
 
     public func strongestSignals(limit: Int = 8) -> [SignalRowModel] {

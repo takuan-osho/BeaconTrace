@@ -53,7 +53,11 @@ struct ContentView: View {
 
 private struct PrivacyModeBanner: View {
     var body: some View {
-        Label(L10n.string(.privacyModeOn), systemImage: "shield.lefthalf.filled")
+        Label {
+            Text(.privacyModeOn)
+        } icon: {
+            Image(systemName: "shield.lefthalf.filled")
+        }
             .font(.caption)
             .bold()
             .foregroundStyle(.secondary)

@@ -32,17 +32,27 @@ final class SettingsStore {
         }
     }
 
+    var privacyModeEnabled: Bool {
+        get { storedPrivacyModeEnabled }
+        set {
+            storedPrivacyModeEnabled = newValue
+            defaults.set(newValue, forKey: Key.privacyModeEnabled.rawValue)
+        }
+    }
+
     @ObservationIgnored private let defaults: UserDefaults
     private var storedDefaultAutoScanEnabled: Bool
     private var storedAutoScanIntervalSeconds: Double
     private var storedSyncChannelOccupancyBandWithSidebar: Bool
+    private var storedPrivacyModeEnabled: Bool
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
             Key.defaultAutoScanEnabled.rawValue: false,
             Key.autoScanIntervalSeconds.rawValue: Self.defaultAutoScanIntervalSeconds,
-            Key.syncChannelOccupancyBandWithSidebar.rawValue: true
+            Key.syncChannelOccupancyBandWithSidebar.rawValue: true,
+            Key.privacyModeEnabled.rawValue: false
         ])
 
         storedDefaultAutoScanEnabled = defaults.bool(forKey: Key.defaultAutoScanEnabled.rawValue)
@@ -52,6 +62,7 @@ final class SettingsStore {
         storedSyncChannelOccupancyBandWithSidebar = defaults.bool(
             forKey: Key.syncChannelOccupancyBandWithSidebar.rawValue
         )
+        storedPrivacyModeEnabled = defaults.bool(forKey: Key.privacyModeEnabled.rawValue)
 
         defaults.set(storedAutoScanIntervalSeconds, forKey: Key.autoScanIntervalSeconds.rawValue)
     }
@@ -64,5 +75,6 @@ final class SettingsStore {
         case defaultAutoScanEnabled = "defaultAutoScanEnabled"
         case autoScanIntervalSeconds = "autoScanIntervalSeconds"
         case syncChannelOccupancyBandWithSidebar = "syncChannelOccupancyBandWithSidebar"
+        case privacyModeEnabled = "privacyModeEnabled"
     }
 }

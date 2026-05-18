@@ -33,6 +33,7 @@
 "locationUnknown" = "Unknown";
 "matchChartBandToSidebar" = "Match chart band to sidebar Band filter";
 "network" = "Network";
+"networkAliasFormat" = "Network %1$@";
 "networkHidden" = "(hidden)";
 "networks" = "Networks";
 "noBandNetworksFormat" = "No %1$@ networks are visible.";
@@ -44,7 +45,13 @@
 "notSelected" = "Not selected";
 "percentValueFormat" = "%1$@%%";
 "permissionRequired" = "Permission required";
+"privacy" = "Privacy";
+"privacyMode" = "Privacy Mode";
+"privacyModeDescription" = "Hide network identifiers while sharing screenshots or recordings.";
+"privacyModeOn" = "Privacy Mode On";
+"privacySearchDisabledDescription" = "Search is unavailable while Privacy Mode hides network identifiers.";
 "primaryChannel" = "Primary channel";
+"protectedIdentifier" = "Protected";
 "ready" = "Ready";
 "rssi" = "RSSI";
 "rssiDbm" = "RSSI (dBm)";

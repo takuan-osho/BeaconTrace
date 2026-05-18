@@ -139,6 +139,21 @@ struct ScanStoreTests {
         #expect(store.channelOccupancyNetworks.compactMap(\.ssid) == ["Studio-2G", "Studio-5G"])
     }
 
+    @Test("Clears identifier search for privacy mode")
+    func clearsIdentifierSearchForPrivacyMode() {
+        let store = ScanStore(
+            scanner: EmptyScanner(),
+            settingsStore: SettingsStore(defaults: makeDefaults()),
+            locationPermissionService: LocationPermissionService(),
+            startsAuthorized: true
+        )
+        store.filterState.query = "Studio"
+
+        store.clearIdentifierSearchForPrivacyMode()
+
+        #expect(store.filterState.query.isEmpty)
+    }
+
     private func makeDefaults(defaultAutoScanEnabled: Bool = false) -> UserDefaults {
         let suiteName = "BeaconTraceScanStoreTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!

@@ -122,6 +122,10 @@ final class ScanStore {
         exporter.export(networks: filteredNetworks, redactsSensitiveIdentifiers: true)
     }
 
+    func clearIdentifierSearchForPrivacyMode() {
+        filterState.query = ""
+    }
+
     private func startAutoScan() {
         stopAutoScanTask()
         autoScanTask = Task {

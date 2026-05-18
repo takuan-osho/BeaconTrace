@@ -22,7 +22,7 @@ struct CSVExportService {
         }
     }
 
-    private func csv(for networks: [WiFiNetwork], redactsSensitiveIdentifiers: Bool) -> String {
+    func csv(for networks: [WiFiNetwork], redactsSensitiveIdentifiers: Bool) -> String {
         let header = "SSID,BSSID,RSSI,Band,Channel,Width,Security,Connected,Observed At"
         let rows = networks.map { network in
             [
@@ -33,7 +33,7 @@ struct CSVExportService {
                 String(network.channel.primary),
                 network.channel.widthMHz.map(String.init) ?? "Unknown",
                 network.security.displayName,
-                network.isConnected ? "Yes" : "No",
+                redactsSensitiveIdentifiers ? "[redacted]" : network.isConnected ? "Yes" : "No",
                 network.observedAt.formatted(date: .numeric, time: .standard)
             ]
             .map(escape)

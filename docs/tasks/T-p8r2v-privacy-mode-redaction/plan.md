@@ -47,27 +47,27 @@ Status: Completed.
 
 ### Phase 3: UI and Settings Integration
 
-Status: Not Started.
+Status: Completed.
 
-1. Add Privacy Mode state to `SettingsStore`.
-2. Add a MainActor transition shared by toolbar and Settings toggles so
+1. Completed - Add Privacy Mode state to `SettingsStore`.
+2. Completed - Add a MainActor transition shared by toolbar and Settings toggles so
    enabling Privacy Mode clears visible search text.
-3. Add toolbar and Settings controls with localized strings and Japanese
+3. Completed - Add toolbar and Settings controls with localized strings and Japanese
    translations.
-4. Pass Privacy Mode into `ContentView`, `NetworkTableView`, and
+4. Completed - Pass Privacy Mode into `ContentView`, `NetworkTableView`, and
    `AnalyzerChartsView`.
-5. Clear and disable raw identifier search while Privacy Mode is active, with a
+5. Completed - Clear and disable raw identifier search while Privacy Mode is active, with a
    visible and accessible disabled reason.
-6. Remove row-level and series-level connected indicators while Privacy Mode is
+6. Completed - Remove row-level and series-level connected indicators while Privacy Mode is
    active.
-7. Commit the UI integration slice with the `gcm` skill.
+7. In Progress - Commit the UI integration slice with the `gcm` skill.
 
 ### Phase 4: Leakage Audit and Review Loop
 
-Status: Not Started.
+Status: In Progress.
 
-1. Expand fixture coverage for the Privacy fixture matrix.
-2. Audit visible text, tooltips, accessibility strings, chart labels, table copy,
+1. Completed - Expand fixture coverage for the Privacy fixture matrix.
+2. In Progress - Audit visible text, tooltips, accessibility strings, chart labels, table copy,
    future image/share/export paths, CSV export, logs, and fixture artifacts.
 3. Run privacy, SwiftUI, QA, and accessibility subagent reviews.
 4. Fix accepted findings and repeat review until no blocking gap remains.
@@ -121,6 +121,15 @@ Status: Not Started.
 - 2026-05-18 - Added `PrivacyDisplayContext`, privacy-aware analysis surface
   models, and deterministic presentation tests. XcodeBuildMCP
   `swift_package_test` for `AnalysisSurfaceModelTests` passed.
+- 2026-05-18 - Added Privacy Mode toolbar and Settings controls, localized
+  labels, fixture matrix coverage, redacted CSV connected-state handling, and
+  privacy-aware table/chart rendering. XcodeBuildMCP `swift_package_build` and
+  full `swift_package_test` passed. `./script/build_and_run.sh --verify-fixture`
+  passed as a launch smoke check.
+- 2026-05-18 - Computer Use verified fixture Privacy Mode enabled: visible and
+  accessibility output used aliases and protected BSSID text, sidebar search was
+  removed with a visible disabled explanation, and the table no longer rendered
+  a connected column.
 
 ## External References
 

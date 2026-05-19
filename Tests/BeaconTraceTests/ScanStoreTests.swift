@@ -248,6 +248,28 @@ struct ScanStoreTests {
         sleeper.resumeAll()
     }
 
+    @Test("Manual auto scan sleeper throws when sleep is canceled")
+    func manualAutoScanSleeperThrowsWhenSleepIsCanceled() async {
+        let sleeper = ManualAutoScanSleeper()
+        let sleepTask = Task {
+            try await sleeper.sleep(for: 10.0)
+        }
+
+        #expect(await sleeper.waitForSleepRequestCount(1) == [10.0])
+
+        sleepTask.cancel()
+        let result = await waitForSleepTaskResult(sleepTask, sleeper: sleeper)
+
+        switch result {
+        case .success:
+            Issue.record("Expected the manual sleeper to throw CancellationError.")
+        case .failure(is CancellationError):
+            #expect(sleeper.pendingSleepRequestCount == 0)
+        case let .failure(error):
+            Issue.record("Unexpected manual sleeper error: \(error)")
+        }
+    }
+
     @Test("Channel occupancy networks ignore only the sidebar band filter")
     func channelOccupancyNetworksIgnoreOnlySidebarBandFilter() {
         let store = ScanStore(
@@ -518,26 +540,39 @@ private actor ScanGate {
 
 @MainActor
 private final class ManualAutoScanSleeper: AutoScanSleeping {
-    private var requests: [Double] = []
-    private var continuations: [CheckedContinuation<Void, Error>?] = []
+    private struct SleepRequest {
+        let seconds: Double
+        let continuationBox: SleepContinuationBox
+    }
+
+    private var requests: [SleepRequest] = []
     private var waiters: [(count: Int, continuation: CheckedContinuation<[Double], Never>)] = []
 
     var sleepRequestCount: Int {
         requests.count
     }
 
-    func sleep(for seconds: Double) async throws {
-        requests.append(seconds)
-        resumeReadyWaiters()
+    var pendingSleepRequestCount: Int {
+        requests.filter(\.continuationBox.isPending).count
+    }
 
-        try await withCheckedThrowingContinuation { continuation in
-            continuations.append(continuation)
+    func sleep(for seconds: Double) async throws {
+        let continuationBox = SleepContinuationBox()
+
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                requests.append(SleepRequest(seconds: seconds, continuationBox: continuationBox))
+                resumeReadyWaiters()
+                continuationBox.setContinuation(continuation)
+            }
+        } onCancel: {
+            continuationBox.cancel()
         }
     }
 
     func waitForSleepRequestCount(_ count: Int) async -> [Double] {
         if requests.count >= count {
-            return requests
+            return requests.map(\.seconds)
         }
 
         return await withCheckedContinuation { continuation in
@@ -546,16 +581,15 @@ private final class ManualAutoScanSleeper: AutoScanSleeping {
     }
 
     func resumeSleepRequest(at index: Int) {
-        guard continuations.indices.contains(index), let continuation = continuations[index] else {
+        guard requests.indices.contains(index) else {
             return
         }
 
-        continuations[index] = nil
-        continuation.resume()
+        requests[index].continuationBox.resume()
     }
 
     func resumeAll() {
-        for index in continuations.indices {
+        for index in requests.indices {
             resumeSleepRequest(at: index)
         }
     }
@@ -563,7 +597,55 @@ private final class ManualAutoScanSleeper: AutoScanSleeping {
     private func resumeReadyWaiters() {
         let readyWaiters = waiters.filter { requests.count >= $0.count }
         waiters.removeAll { requests.count >= $0.count }
-        readyWaiters.forEach { $0.continuation.resume(returning: requests) }
+        let seconds = requests.map(\.seconds)
+        readyWaiters.forEach { $0.continuation.resume(returning: seconds) }
+    }
+}
+
+private final class SleepContinuationBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Void, Error>?
+    private var isCanceled = false
+
+    var isPending: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return continuation != nil
+    }
+
+    func setContinuation(_ newContinuation: CheckedContinuation<Void, Error>) {
+        lock.lock()
+        if isCanceled {
+            lock.unlock()
+            newContinuation.resume(throwing: CancellationError())
+            return
+        }
+
+        continuation = newContinuation
+        lock.unlock()
+    }
+
+    func resume() {
+        let continuation = takeContinuation()
+        continuation?.resume()
+    }
+
+    func cancel() {
+        lock.lock()
+        isCanceled = true
+        let continuation = continuation
+        self.continuation = nil
+        lock.unlock()
+
+        continuation?.resume(throwing: CancellationError())
+    }
+
+    private func takeContinuation() -> CheckedContinuation<Void, Error>? {
+        lock.lock()
+        defer { lock.unlock() }
+        let continuation = continuation
+        self.continuation = nil
+        return continuation
     }
 }
 
@@ -623,4 +705,44 @@ private func waitForAutoScanPhase(_ store: ScanStore, _ phase: AutoScanLoopPhase
     }
 
     return false
+}
+
+@MainActor
+private func waitForSleepTaskResult(
+    _ task: Task<Void, Error>,
+    sleeper: ManualAutoScanSleeper
+) async -> Result<Void, any Error> {
+    await withTaskGroup(of: Result<Void, any Error>?.self) { group in
+        group.addTask {
+            do {
+                try await task.value
+                return .success(())
+            } catch {
+                return .failure(error)
+            }
+        }
+        group.addTask {
+            try? await Task.sleep(for: .milliseconds(200))
+            return nil
+        }
+
+        guard let firstResult = await group.next() else {
+            group.cancelAll()
+            return .failure(CancellationError())
+        }
+
+        if let firstResult {
+            group.cancelAll()
+            return firstResult
+        }
+
+        sleeper.resumeAll()
+        let secondResult = await group.next()
+        group.cancelAll()
+        if let secondResult, let secondResult {
+            return secondResult
+        }
+
+        return .failure(CancellationError())
+    }
 }

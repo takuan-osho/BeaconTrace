@@ -10,6 +10,23 @@ enum ScanState: Equatable {
     case failed(String)
 }
 
+enum AutoScanLoopPhase: Equatable {
+    case idle
+    case scanning
+    case sleeping
+}
+
+@MainActor
+protocol AutoScanSleeping {
+    func sleep(for seconds: Double) async throws
+}
+
+struct TaskAutoScanSleeper: AutoScanSleeping {
+    func sleep(for seconds: Double) async throws {
+        try await Task.sleep(for: .seconds(seconds))
+    }
+}
+
 @Observable
 @MainActor
 final class ScanStore {
@@ -23,20 +40,25 @@ final class ScanStore {
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let scheduler = ScanScheduler()
     @ObservationIgnored private let locationPermissionService: any LocationPermissionProviding
+    @ObservationIgnored private let autoScanSleeper: any AutoScanSleeping
     @ObservationIgnored private let ignoresLocationAuthorizationChanges: Bool
     @ObservationIgnored private let logger = Logger(subsystem: "com.takuan-osho.BeaconTrace", category: "scan-store")
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var autoScanTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var autoScanLoopPhase: AutoScanLoopPhase = .idle
+    @ObservationIgnored private(set) var autoScanLoopGeneration = 0
 
     init(
         scanner: any WiFiScanning,
         settingsStore: SettingsStore,
         locationPermissionService: any LocationPermissionProviding,
+        autoScanSleeper: any AutoScanSleeping = TaskAutoScanSleeper(),
         startsAuthorized: Bool = false
     ) {
         self.scanner = scanner
         self.settingsStore = settingsStore
         self.locationPermissionService = locationPermissionService
+        self.autoScanSleeper = autoScanSleeper
         self.ignoresLocationAuthorizationChanges = startsAuthorized
         self.locationState = startsAuthorized ? .authorized : locationPermissionService.authorizationState
         self.isAutoScanEnabled = settingsStore.defaultAutoScanEnabled
@@ -126,6 +148,25 @@ final class ScanStore {
         }
     }
 
+    func setAutoScanIntervalSeconds(_ interval: Double) {
+        let previousInterval = settingsStore.autoScanIntervalSeconds
+        settingsStore.autoScanIntervalSeconds = interval
+
+        guard settingsStore.autoScanIntervalSeconds != previousInterval else {
+            return
+        }
+
+        guard isAutoScanEnabled,
+              locationState == .authorized,
+              autoScanTask != nil,
+              autoScanLoopPhase == .sleeping
+        else {
+            return
+        }
+
+        rescheduleSleepingAutoScanLoop()
+    }
+
     func exportCSV() {
         let exporter = CSVExportService()
         exporter.export(networks: filteredNetworks, redactsSensitiveIdentifiers: true)
@@ -145,17 +186,45 @@ final class ScanStore {
 
     private func startAutoScan() {
         stopAutoScanTask()
+        startAutoScanLoop(scansImmediately: true)
+    }
+
+    private func startAutoScanLoop(scansImmediately: Bool) {
+        autoScanLoopGeneration += 1
+        let generation = autoScanLoopGeneration
+
+        var scansBeforeSleeping = scansImmediately
         autoScanTask = Task {
             while !Task.isCancelled {
-                await runScanIfAuthorized(requestsPermission: false)
-                try? await Task.sleep(for: .seconds(settingsStore.autoScanIntervalSeconds))
+                if scansBeforeSleeping {
+                    autoScanLoopPhase = .scanning
+                    await runScanIfAuthorized(requestsPermission: false)
+                    guard !Task.isCancelled else {
+                        break
+                    }
+                }
+
+                scansBeforeSleeping = true
+                autoScanLoopPhase = .sleeping
+                try? await autoScanSleeper.sleep(for: settingsStore.autoScanIntervalSeconds)
+            }
+
+            if generation == autoScanLoopGeneration {
+                autoScanLoopPhase = .idle
             }
         }
     }
 
+    private func rescheduleSleepingAutoScanLoop() {
+        autoScanTask?.cancel()
+        startAutoScanLoop(scansImmediately: false)
+    }
+
     private func stopAutoScanTask() {
+        autoScanLoopGeneration += 1
         autoScanTask?.cancel()
         autoScanTask = nil
+        autoScanLoopPhase = .idle
         scanTask?.cancel()
         scanTask = nil
     }

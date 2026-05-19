@@ -20,7 +20,10 @@ struct ScanToolbarView: View {
 
             Stepper(
                 L10n.toolbarInterval(seconds: formattedInterval),
-                value: $settingsStore.autoScanIntervalSeconds,
+                value: Binding(
+                    get: { settingsStore.autoScanIntervalSeconds },
+                    set: { store.setAutoScanIntervalSeconds($0) }
+                ),
                 in: SettingsStore.autoScanIntervalRange,
                 step: 1
             )

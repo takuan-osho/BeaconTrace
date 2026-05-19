@@ -23,10 +23,7 @@ struct CoreWLANScanner: WiFiScanning {
                 let convertedNetworks = scannedNetworks.map { network in
                     self.convert(network, connectedBSSID: connectedBSSID)
                 }
-                let networks = Self.deduplicatedNetworks(from: convertedNetworks)
-                .sorted { lhs, rhs in
-                    lhs.rssi > rhs.rssi
-                }
+                let networks = Self.deduplicatedAndDisplaySortedNetworks(from: convertedNetworks)
 
                 self.logger.info("Wi-Fi scan finished with \(networks.count, privacy: .public) results")
                 return ScanSnapshot(
@@ -85,6 +82,11 @@ struct CoreWLANScanner: WiFiScanning {
         )
     }
 
+    static func deduplicatedAndDisplaySortedNetworks(from networks: [WiFiNetwork]) -> [WiFiNetwork] {
+        deduplicatedNetworks(from: networks)
+            .sorted(by: NetworkOrdering.displayPrecedes)
+    }
+
     private static func isPreferred(_ candidate: WiFiNetwork, over current: WiFiNetwork) -> Bool {
         if candidate.isConnected != current.isConnected {
             return candidate.isConnected
@@ -94,7 +96,11 @@ struct CoreWLANScanner: WiFiScanning {
             return candidate.ssid != nil
         }
 
-        return candidate.rssi > current.rssi
+        if candidate.rssi != current.rssi {
+            return candidate.rssi > current.rssi
+        }
+
+        return NetworkOrdering.duplicateTieBreakPrecedes(candidate, current)
     }
 
     private func channelInfo(from channel: CWChannel?) -> ChannelInfo {

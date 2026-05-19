@@ -12,6 +12,8 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let widthMHz: Int?
     public let security: SecurityKind
     public let isConnected: Bool
+    let sortIdentifier: String
+    let sortsAsSSIDBacked: Bool
 
     public var signalPercentage: Int {
         quality.percentage
@@ -51,6 +53,8 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         widthMHz = network.channel.widthMHz
         security = network.security.kind
         isConnected = privacyContext.showsConnectedState(for: network)
+        sortIdentifier = privacyContext.mode == .privacy ? display.value : network.id.value
+        sortsAsSSIDBacked = privacyContext.mode == .privacy ? true : network.ssid != nil
     }
 }
 
@@ -69,6 +73,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     public let rssi: Int
     public let quality: SignalQuality
     public let isConnected: Bool
+    let sortIdentifier: String
 
     public init?(network: WiFiNetwork, privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
         guard let block = network.channel.block else {
@@ -88,6 +93,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
         isConnected = privacyContext.showsConnectedState(for: network)
+        sortIdentifier = privacyContext.mode == .privacy ? display.value : network.id.value
     }
 
     public var channelDomain: ClosedRange<Double> {
@@ -126,13 +132,7 @@ public struct AnalysisSurfaceModel: Equatable, Sendable {
     public init(networks: [WiFiNetwork], privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
         signalRows = networks
             .map { SignalRowModel(network: $0, privacyContext: privacyContext) }
-            .sorted { first, second in
-                if first.rssi == second.rssi {
-                    first.displayName.localizedStandardCompare(second.displayName) == .orderedAscending
-                } else {
-                    first.rssi > second.rssi
-                }
-            }
+            .sorted(by: NetworkOrdering.signalRowPrecedes)
 
         channelOccupancy = networks.compactMap { ChannelOccupancyModel(network: $0, privacyContext: privacyContext) }
     }
@@ -144,12 +144,6 @@ public struct AnalysisSurfaceModel: Equatable, Sendable {
     public func channelOccupancy(for band: WiFiBand) -> [ChannelOccupancyModel] {
         channelOccupancy
             .filter { $0.band == band }
-            .sorted { first, second in
-                if first.primaryChannel == second.primaryChannel {
-                    first.rssi > second.rssi
-                } else {
-                    first.primaryChannel < second.primaryChannel
-                }
-            }
+            .sorted(by: NetworkOrdering.channelOccupancyPrecedes)
     }
 }

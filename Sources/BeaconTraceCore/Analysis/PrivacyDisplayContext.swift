@@ -26,7 +26,21 @@ public struct PrivacyDisplayContext: Equatable, Sendable {
         var nextAliasIndex = 1
         var aliases = [NetworkObservationID: String]()
 
-        for network in networks {
+        let aliasOrderedNetworks = networks.enumerated()
+            .sorted { first, second in
+                if NetworkOrdering.privacyAliasPrecedes(first.element, second.element) {
+                    return true
+                }
+
+                if NetworkOrdering.privacyAliasPrecedes(second.element, first.element) {
+                    return false
+                }
+
+                return first.offset < second.offset
+            }
+            .map(\.element)
+
+        for network in aliasOrderedNetworks {
             guard aliases[network.id] == nil else {
                 continue
             }

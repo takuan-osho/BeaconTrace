@@ -137,17 +137,7 @@ private struct ChannelOccupancyPanel: View {
     }
 
     private var legendRows: [ChannelOccupancyModel] {
-        Array(
-            rows
-                .sorted { first, second in
-                    if first.isConnected != second.isConnected {
-                        first.isConnected
-                    } else {
-                        first.rssi > second.rssi
-                    }
-                }
-                .prefix(4)
-        )
+        AnalyzerChartOrdering.legendRows(from: rows)
     }
 
     var body: some View {
@@ -297,6 +287,12 @@ private struct ChannelOccupancyPanel: View {
         }
     }
 
+}
+
+enum AnalyzerChartOrdering {
+    static func legendRows(from rows: [ChannelOccupancyModel], limit: Int = 4) -> [ChannelOccupancyModel] {
+        Array(rows.sorted(by: NetworkOrdering.channelLegendPrecedes).prefix(limit))
+    }
 }
 
 private struct ChannelBandButton: View {

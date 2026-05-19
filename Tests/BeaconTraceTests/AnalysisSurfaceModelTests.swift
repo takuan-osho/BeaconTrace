@@ -24,6 +24,26 @@ struct AnalysisSurfaceModelTests {
         #expect(model.strongestSignals().map(\.displayName) == ["Strong", "Middle", "Weak"])
     }
 
+    @Test("Strongest signals use deterministic same RSSI tie-breaks")
+    func strongestSignalsUseDeterministicSameRSSITieBreaks() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Alpha-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Zebra-SENTINEL", rssi: -50, channel: 1, bssidValue: "aa:bb:cc:dd:ee:02")
+        ])
+
+        #expect(model.strongestSignals().map(\.displayName) == ["Alpha-SENTINEL", "Zebra-SENTINEL"])
+    }
+
+    @Test("Strongest signals prefer named SSIDs before BSSID-only rows")
+    func strongestSignalsPreferNamedSSIDsBeforeBSSIDOnlyRows() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: nil, rssi: -50, channel: 1, bssidValue: "00:00:00:00:00:01"),
+            network(ssid: "Named", rssi: -50, channel: 1, bssidValue: "ff:ff:ff:ff:ff:ff")
+        ])
+
+        #expect(model.strongestSignals().map(\.displayName) == ["Named", "00:00:00:00:00:01"])
+    }
+
     @Test("Builds channel occupancy from channel blocks")
     func buildsChannelOccupancy() {
         let model = AnalysisSurfaceModel(networks: [
@@ -39,6 +59,37 @@ struct AnalysisSurfaceModelTests {
         #expect(twoPointFour[0].lowerChannel == 2.0)
         #expect(twoPointFour[0].upperChannel == 10.0)
         #expect(twoPointFour[0].isConnected)
+    }
+
+    @Test("Channel occupancy uses deterministic same channel tie-breaks")
+    func channelOccupancyUsesDeterministicSameChannelTieBreaks() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Narrow", rssi: -50, channel: 6, widthMHz: 20, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Wide", rssi: -50, channel: 6, widthMHz: 40, bssidValue: "aa:bb:cc:dd:ee:02")
+        ])
+
+        #expect(model.channelOccupancy(for: .twoPointFourGHz).map(\.displayName) == ["Wide", "Narrow"])
+    }
+
+    @Test("Channel occupancy ordering is stable when measured fields tie")
+    func channelOccupancyOrderingIsStableWhenMeasuredFieldsTie() {
+        let networks = [
+            network(ssid: "Second", rssi: -50, channel: 6, widthMHz: 20, bssidValue: "aa:bb:cc:dd:ee:02"),
+            network(ssid: "First", rssi: -50, channel: 6, widthMHz: 20, bssidValue: "aa:bb:cc:dd:ee:01")
+        ]
+
+        let forward = AnalysisSurfaceModel(networks: networks)
+            .channelOccupancy(for: .twoPointFourGHz)
+            .map(\.id)
+        let reversed = AnalysisSurfaceModel(networks: networks.reversed())
+            .channelOccupancy(for: .twoPointFourGHz)
+            .map(\.id)
+
+        #expect(forward == reversed)
+        #expect(forward == [
+            NetworkObservationID(ssid: "First", bssid: BSSID("aa:bb:cc:dd:ee:01")),
+            NetworkObservationID(ssid: "Second", bssid: BSSID("aa:bb:cc:dd:ee:02"))
+        ])
     }
 
     @Test("Builds raised cosine channel occupancy curves")
@@ -208,6 +259,56 @@ struct AnalysisSurfaceModelTests {
         let model = AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext)
 
         #expect(model.signalRows.map(\.displayName) == ["Network 01", "Network 02"])
+    }
+
+    @Test("Privacy row ordering uses aliases when measurement fields tie")
+    func privacyRowOrderingUsesAliasesWhenMeasurementFieldsTie() {
+        let networks = [
+            network(ssid: "Zebra-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:02"),
+            network(ssid: "Alpha-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:01")
+        ]
+        let privacyContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let model = AnalysisSurfaceModel(networks: networks.reversed(), privacyContext: privacyContext)
+        let expectedIDs = networks.sorted(by: NetworkOrdering.privacyAliasPrecedes).map(\.id)
+
+        #expect(model.signalRows.map(\.displayName) == ["Network 01", "Network 02"])
+        #expect(model.signalRows.map(\.id) == expectedIDs)
+    }
+
+    @Test("Privacy aliases are stable across input permutations")
+    func privacyAliasesAreStableAcrossInputPermutations() {
+        let networks = [
+            network(ssid: "Alpha-SENTINEL", rssi: -60, channel: 11, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Zebra-SENTINEL", rssi: -40, channel: 1, bssidValue: "aa:bb:cc:dd:ee:02"),
+            network(ssid: "Middle-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:03")
+        ]
+        let forwardContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let reverseContext = PrivacyDisplayContext(mode: .privacy, networks: networks.reversed())
+
+        for network in networks {
+            #expect(forwardContext.displayName(for: network) == reverseContext.displayName(for: network))
+        }
+
+        #expect(forwardContext.displayName(for: networks[1]).value == "Network 01")
+        #expect(forwardContext.displayName(for: networks[2]).value == "Network 02")
+        #expect(forwardContext.displayName(for: networks[0]).value == "Network 03")
+    }
+
+    @Test("Privacy aliases are stable when only raw identifiers differ")
+    func privacyAliasesAreStableWhenOnlyRawIdentifiersDiffer() {
+        let networks = [
+            network(ssid: "Alpha-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Charlie-SENTINEL", rssi: -50, channel: 6, bssidValue: "aa:bb:cc:dd:ee:08")
+        ]
+        let forwardContext = PrivacyDisplayContext(mode: .privacy, networks: networks)
+        let reverseContext = PrivacyDisplayContext(mode: .privacy, networks: networks.reversed())
+
+        for network in networks {
+            #expect(forwardContext.displayName(for: network) == reverseContext.displayName(for: network))
+        }
+
+        #expect(forwardContext.displayName(for: networks[0]).value == "Network 02")
+        #expect(forwardContext.displayName(for: networks[1]).value == "Network 01")
     }
 
     private func network(

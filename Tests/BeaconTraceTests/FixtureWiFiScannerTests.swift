@@ -53,8 +53,10 @@ struct FixtureWiFiScannerTests {
         let snapshot = try await FixtureWiFiScanner().scan()
         let firstContext = PrivacyDisplayContext(mode: .privacy, networks: snapshot.networks)
         let secondContext = PrivacyDisplayContext(mode: .privacy, networks: Array(snapshot.networks.dropFirst()))
+        let firstNetwork = snapshot.networks.sorted(by: NetworkOrdering.privacyAliasPrecedes)[0]
+        let secondNetwork = Array(snapshot.networks.dropFirst()).sorted(by: NetworkOrdering.privacyAliasPrecedes)[0]
 
-        #expect(firstContext.displayName(for: snapshot.networks[0]).value == "Network 01")
-        #expect(secondContext.displayName(for: snapshot.networks[1]).value == "Network 01")
+        #expect(firstContext.displayName(for: firstNetwork).value == "Network 01")
+        #expect(secondContext.displayName(for: secondNetwork).value == "Network 01")
     }
 }

@@ -4,14 +4,29 @@ import SwiftUI
 struct NetworkTableView: View {
     let networks: [WiFiNetwork]
     let privacyContext: PrivacyDisplayContext
-    @State private var sortOrder = [KeyPathComparator(\SignalRowModel.rssi, order: .reverse)]
+    @State private var sortOrder = NetworkTableView.defaultSortOrder
+
+    static var defaultSortOrder: [KeyPathComparator<SignalRowModel>] {
+        [KeyPathComparator(\SignalRowModel.rssi, order: .reverse)]
+    }
 
     private var rows: [SignalRowModel] {
         AnalysisSurfaceModel(networks: networks, privacyContext: privacyContext).signalRows
     }
 
     private var sortedRows: [SignalRowModel] {
-        rows.sorted(using: sortOrder)
+        Self.sortedRows(rows, using: sortOrder)
+    }
+
+    static func sortedRows(
+        _ rows: [SignalRowModel],
+        using sortOrder: [KeyPathComparator<SignalRowModel>]
+    ) -> [SignalRowModel] {
+        if sortOrder == defaultSortOrder {
+            return rows.sorted(by: NetworkOrdering.signalRowPrecedes)
+        }
+
+        return rows.sorted(using: sortOrder)
     }
 
     var body: some View {

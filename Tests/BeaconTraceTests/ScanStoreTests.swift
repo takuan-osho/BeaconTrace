@@ -111,6 +111,143 @@ struct ScanStoreTests {
         #expect(store.isAutoScanEnabled)
     }
 
+    @Test("Auto scan interval updates persist without starting disabled auto scan")
+    func autoScanIntervalUpdatesPersistWithoutStartingDisabledAutoScan() async {
+        let recorder = ScanRecorder()
+        let settingsStore = SettingsStore(defaults: makeDefaults())
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: settingsStore,
+            locationPermissionService: FakeLocationPermissionService(state: .authorized)
+        )
+
+        store.setAutoScanIntervalSeconds(8.0)
+        await Task.yield()
+
+        #expect(settingsStore.autoScanIntervalSeconds == 8.0)
+        #expect(store.autoScanLoopPhase == .idle)
+        #expect(await recorder.scanCountValue() == 0)
+    }
+
+    @Test("Auto scan interval updates reschedule only sleeping loop")
+    func autoScanIntervalUpdatesRescheduleOnlySleepingLoop() async {
+        let recorder = ScanRecorder()
+        let sleeper = ManualAutoScanSleeper()
+        let settingsStore = SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true, autoScanInterval: 10.0))
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: settingsStore,
+            locationPermissionService: FakeLocationPermissionService(state: .authorized),
+            autoScanSleeper: sleeper
+        )
+
+        #expect(await waitForScan(recorder, count: 1))
+        #expect(await waitForAutoScanPhase(store, .sleeping))
+        #expect(await sleeper.waitForSleepRequestCount(1) == [10.0])
+
+        let generation = store.autoScanLoopGeneration
+        store.setAutoScanIntervalSeconds(3.0)
+        #expect(await sleeper.waitForSleepRequestCount(2) == [10.0, 3.0])
+
+        #expect(settingsStore.autoScanIntervalSeconds == 3.0)
+        #expect(store.autoScanLoopGeneration > generation)
+        #expect(store.autoScanLoopPhase == .sleeping)
+        #expect(await recorder.scanCountValue() == 1)
+
+        sleeper.resumeSleepRequest(at: 1)
+        #expect(await waitForScan(recorder, count: 2))
+
+        store.setAutoScanEnabled(false)
+        sleeper.resumeAll()
+    }
+
+    @Test("Auto scan interval updates during scans do not cancel the active scan")
+    func autoScanIntervalUpdatesDuringScansDoNotCancelActiveScan() async {
+        let gate = ScanGate()
+        let settingsStore = SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true, autoScanInterval: 10.0))
+        let store = ScanStore(
+            scanner: SuspendedScanner(gate: gate),
+            settingsStore: settingsStore,
+            locationPermissionService: FakeLocationPermissionService(state: .authorized)
+        )
+
+        #expect(await gate.waitForScanStart())
+        #expect(store.autoScanLoopPhase == .scanning)
+
+        let generation = store.autoScanLoopGeneration
+        store.setAutoScanIntervalSeconds(3.0)
+        await gate.release()
+        #expect(await waitForAutoScanPhase(store, .sleeping))
+
+        #expect(settingsStore.autoScanIntervalSeconds == 3.0)
+        #expect(store.autoScanLoopGeneration == generation)
+        #expect(store.latestSnapshot.networks.map(\.id) == [NetworkObservationID(ssid: "Stale", bssid: nil)])
+
+        store.setAutoScanEnabled(false)
+    }
+
+    @Test(
+        "Auto scan interval updates do not start permission required auto scan",
+        arguments: [
+            LocationAuthorizationState.notDetermined,
+            .denied,
+            .restricted,
+            .unknown
+        ]
+    )
+    func autoScanIntervalUpdatesDoNotStartPermissionRequiredAutoScan(
+        locationState: LocationAuthorizationState
+    ) async {
+        let recorder = ScanRecorder()
+        let permissionService = FakeLocationPermissionService(state: locationState)
+        let settingsStore = SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true, autoScanInterval: 10.0))
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: settingsStore,
+            locationPermissionService: permissionService
+        )
+
+        #expect(store.scanState == .permissionRequired)
+        let generation = store.autoScanLoopGeneration
+
+        store.setAutoScanIntervalSeconds(3.0)
+        await Task.yield()
+
+        #expect(settingsStore.autoScanIntervalSeconds == 3.0)
+        #expect(permissionService.requestAuthorizationCallCount == 0)
+        #expect(store.autoScanLoopGeneration == generation)
+        #expect(await recorder.scanCountValue() == 0)
+    }
+
+    @Test("Auto scan interval updates ignore same effective clamped value")
+    func autoScanIntervalUpdatesIgnoreSameEffectiveClampedValue() async {
+        let recorder = ScanRecorder()
+        let sleeper = ManualAutoScanSleeper()
+        let settingsStore = SettingsStore(defaults: makeDefaults(defaultAutoScanEnabled: true, autoScanInterval: 3.0))
+        let store = ScanStore(
+            scanner: RecordingScanner(recorder: recorder),
+            settingsStore: settingsStore,
+            locationPermissionService: FakeLocationPermissionService(state: .authorized),
+            autoScanSleeper: sleeper
+        )
+
+        #expect(await waitForScan(recorder, count: 1))
+        #expect(await waitForAutoScanPhase(store, .sleeping))
+        #expect(await sleeper.waitForSleepRequestCount(1) == [3.0])
+
+        let generation = store.autoScanLoopGeneration
+        store.setAutoScanIntervalSeconds(1.0)
+        await Task.yield()
+
+        #expect(settingsStore.autoScanIntervalSeconds == 3.0)
+        #expect(store.autoScanLoopGeneration == generation)
+        #expect(await recorder.scanCountValue() == 1)
+        #expect(sleeper.sleepRequestCount == 1)
+
+        store.setAutoScanEnabled(false)
+        sleeper.resumeAll()
+    }
+
     @Test("Channel occupancy networks ignore only the sidebar band filter")
     func channelOccupancyNetworksIgnoreOnlySidebarBandFilter() {
         let store = ScanStore(
@@ -220,11 +357,14 @@ struct ScanStoreTests {
         ])
     }
 
-    private func makeDefaults(defaultAutoScanEnabled: Bool = false) -> UserDefaults {
+    private func makeDefaults(defaultAutoScanEnabled: Bool = false, autoScanInterval: Double? = nil) -> UserDefaults {
         let suiteName = "BeaconTraceScanStoreTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         defaults.set(defaultAutoScanEnabled, forKey: "defaultAutoScanEnabled")
+        if let autoScanInterval {
+            defaults.set(autoScanInterval, forKey: "autoScanIntervalSeconds")
+        }
         return defaults
     }
 
@@ -296,21 +436,26 @@ private struct SuspendedScanner: WiFiScanning {
 
 private actor ScanRecorder {
     private var scanCount = 0
-    private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var waiters: [(count: Int, continuation: CheckedContinuation<Void, Never>)] = []
 
     func recordScan() {
         scanCount += 1
-        waiters.forEach { $0.resume() }
-        waiters.removeAll()
+        let readyWaiters = waiters.filter { scanCount >= $0.count }
+        waiters.removeAll { scanCount >= $0.count }
+        readyWaiters.forEach { $0.continuation.resume() }
     }
 
-    func waitForScan() async {
-        if scanCount > 0 {
+    func scanCountValue() -> Int {
+        scanCount
+    }
+
+    func waitForScan(count: Int = 1) async {
+        if scanCount >= count {
             return
         }
 
         await withCheckedContinuation { continuation in
-            waiters.append(continuation)
+            waiters.append((count, continuation))
         }
     }
 }
@@ -372,6 +517,57 @@ private actor ScanGate {
 }
 
 @MainActor
+private final class ManualAutoScanSleeper: AutoScanSleeping {
+    private var requests: [Double] = []
+    private var continuations: [CheckedContinuation<Void, Error>?] = []
+    private var waiters: [(count: Int, continuation: CheckedContinuation<[Double], Never>)] = []
+
+    var sleepRequestCount: Int {
+        requests.count
+    }
+
+    func sleep(for seconds: Double) async throws {
+        requests.append(seconds)
+        resumeReadyWaiters()
+
+        try await withCheckedThrowingContinuation { continuation in
+            continuations.append(continuation)
+        }
+    }
+
+    func waitForSleepRequestCount(_ count: Int) async -> [Double] {
+        if requests.count >= count {
+            return requests
+        }
+
+        return await withCheckedContinuation { continuation in
+            waiters.append((count, continuation))
+        }
+    }
+
+    func resumeSleepRequest(at index: Int) {
+        guard continuations.indices.contains(index), let continuation = continuations[index] else {
+            return
+        }
+
+        continuations[index] = nil
+        continuation.resume()
+    }
+
+    func resumeAll() {
+        for index in continuations.indices {
+            resumeSleepRequest(at: index)
+        }
+    }
+
+    private func resumeReadyWaiters() {
+        let readyWaiters = waiters.filter { requests.count >= $0.count }
+        waiters.removeAll { requests.count >= $0.count }
+        readyWaiters.forEach { $0.continuation.resume(returning: requests) }
+    }
+}
+
+@MainActor
 private final class FakeLocationPermissionService: LocationPermissionProviding {
     var authorizationState: LocationAuthorizationState
     var onAuthorizationChange: (@MainActor (LocationAuthorizationState) -> Void)?
@@ -396,10 +592,10 @@ private final class FakeLocationPermissionService: LocationPermissionProviding {
     }
 }
 
-private func waitForScan(_ recorder: ScanRecorder) async -> Bool {
+private func waitForScan(_ recorder: ScanRecorder, count: Int = 1) async -> Bool {
     await withTaskGroup(of: Bool.self) { group in
         group.addTask {
-            await recorder.waitForScan()
+            await recorder.waitForScan(count: count)
             return true
         }
         group.addTask {
@@ -411,4 +607,20 @@ private func waitForScan(_ recorder: ScanRecorder) async -> Bool {
         group.cancelAll()
         return result
     }
+}
+
+@MainActor
+private func waitForAutoScanPhase(_ store: ScanStore, _ phase: AutoScanLoopPhase) async -> Bool {
+    let clock = ContinuousClock()
+    let deadline = clock.now + .seconds(1)
+
+    while clock.now < deadline {
+        if store.autoScanLoopPhase == phase {
+            return true
+        }
+
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+
+    return false
 }

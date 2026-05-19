@@ -18,7 +18,10 @@ struct SettingsView: View {
 
                         Stepper(
                             L10n.settingsInterval(seconds: formattedInterval),
-                            value: $settingsStore.autoScanIntervalSeconds,
+                            value: Binding(
+                                get: { settingsStore.autoScanIntervalSeconds },
+                                set: { store.setAutoScanIntervalSeconds($0) }
+                            ),
                             in: SettingsStore.autoScanIntervalRange,
                             step: 1
                         )

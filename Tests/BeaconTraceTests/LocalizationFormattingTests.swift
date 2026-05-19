@@ -71,7 +71,7 @@ struct LocalizationFormattingTests {
 
     private func localizedTemplate(_ key: String, locale: String) -> String {
         guard
-            let localizationURL = Bundle.module.url(forResource: locale, withExtension: "lproj"),
+            let localizationURL = BeaconTraceResources.bundle.url(forResource: locale, withExtension: "lproj"),
             let localizationBundle = Bundle(url: localizationURL)
         else {
             return key

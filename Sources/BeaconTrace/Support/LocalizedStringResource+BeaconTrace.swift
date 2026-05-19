@@ -99,7 +99,7 @@ extension LocalizedStringResource {
         _ key: StaticString,
         defaultValue: String.LocalizationValue
     ) -> LocalizedStringResource {
-        LocalizedStringResource(key, defaultValue: defaultValue, bundle: .atURL(Bundle.module.bundleURL))
+        LocalizedStringResource(key, defaultValue: defaultValue, bundle: .atURL(BeaconTraceResources.bundle.bundleURL))
     }
 }
 

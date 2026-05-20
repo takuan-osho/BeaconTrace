@@ -106,6 +106,19 @@ struct WiFiChannelSegmentBuilderTests {
         #expect(result.uncertainty == .ambiguousWideCenter)
     }
 
+    @Test("Rejects explicit segment sets that omit the primary channel")
+    func rejectsExplicitSegmentSetsThatOmitPrimaryChannel() {
+        let explicit = [
+            ChannelSegment(centerFrequencyMHz: 5290, widthMHz: 80, role: .occupied, source: .parsedInformationElement),
+            ChannelSegment(centerFrequencyMHz: 5775, widthMHz: 80, role: .occupied, source: .parsedInformationElement)
+        ]
+
+        let result = builder.segments(for: input(band: .fiveGHz, primary: 36, width: 160, explicitSegments: explicit))
+
+        #expect(result.occupiedSegments.map(\.frequencyRangeMHz) == [5170...5190])
+        #expect(result.uncertainty == .ambiguousWideCenter)
+    }
+
     @Test("Falls back to primary-only when width is unknown")
     func unknownWidthUsesPrimaryOnly() {
         let result = builder.segments(for: input(band: .fiveGHz, primary: 36, width: nil))

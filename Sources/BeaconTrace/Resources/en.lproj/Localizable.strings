@@ -12,9 +12,11 @@
 "channel" = "Channel";
 "channelBandAccessibilityPrefix" = "Channel band";
 "channelFrequencyAxis" = "Wi-Fi channel (MHz-positioned)";
+"channelFootprint" = "Channel Footprint";
+"channelFootprintNote" = "Advertised channel footprint, not a live spectrum view.";
 "channelOccupancy" = "Channel Occupancy";
-"channelOccupancyAccessibilityRowFormat" = "%1$@, Channel %2$@, %3$@ MHz, %4$@ dBm";
-"channelOccupancyAccessibilityValueFormat" = "Channel %1$@, %2$@ MHz, %3$@ dBm";
+"channelOccupancyAccessibilityRowFormat" = "%1$@, advertised channel footprint, not live spectrum. Primary channel %2$@, %3$@ MHz, RSSI %4$@ dBm";
+"channelOccupancyAccessibilityValueFormat" = "Advertised footprint, not live spectrum. Primary channel %1$@, %2$@ MHz, RSSI %3$@ dBm";
 "channelShortFormat" = "Ch %1$@";
 "connected" = "Connected";
 "dbmValueFormat" = "%1$@ dBm";

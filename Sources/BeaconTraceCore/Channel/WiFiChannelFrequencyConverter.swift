@@ -31,4 +31,31 @@ public struct WiFiChannelFrequencyConverter: Sendable {
             return nil
         }
     }
+
+    public func channelNumber(centerFrequencyMHz: Int, band: WiFiBand) -> Int? {
+        switch band {
+        case .twoPointFourGHz:
+            if centerFrequencyMHz == 2484 {
+                return 14
+            }
+            let delta = centerFrequencyMHz - 2407
+            guard delta > 0, delta % 5 == 0 else { return nil }
+            let channel = delta / 5
+            return (1...13).contains(channel) ? channel : nil
+        case .fiveGHz:
+            let delta = centerFrequencyMHz - 5000
+            guard delta > 0, delta % 5 == 0 else { return nil }
+            return delta / 5
+        case .sixGHz:
+            if centerFrequencyMHz == 5935 {
+                return 2
+            }
+            let delta = centerFrequencyMHz - 5950
+            guard delta > 0, delta % 5 == 0 else { return nil }
+            let channel = delta / 5
+            return channel <= 233 && channel % 4 == 1 ? channel : nil
+        case .unknown:
+            return nil
+        }
+    }
 }

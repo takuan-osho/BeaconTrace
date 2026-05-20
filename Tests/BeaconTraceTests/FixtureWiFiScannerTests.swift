@@ -15,7 +15,7 @@ struct FixtureWiFiScannerTests {
         #expect(snapshot.networks.contains { $0.ssid == "DuplicateLab" })
         #expect(snapshot.networks.filter { $0.ssid == "DuplicateLab" }.count == 2)
         #expect(snapshot.networks.contains { $0.ssid == "Missing-BSSID" && $0.bssid == nil })
-        #expect(snapshot.networks.contains { $0.ssid == nil && $0.bssid == nil && $0.channel.widthMHz == 20 })
+        #expect(snapshot.networks.contains { $0.ssid == nil && $0.bssid == nil && $0.channel.widthMHz == nil })
         #expect(snapshot.networks.contains { $0.isConnected })
         #expect(bands == [.twoPointFourGHz, .fiveGHz, .sixGHz])
     }

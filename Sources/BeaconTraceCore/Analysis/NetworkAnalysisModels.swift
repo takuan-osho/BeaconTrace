@@ -67,6 +67,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     public let displayNameIsPlaceholder: Bool
     public let band: WiFiBand
     public let primaryChannel: Int
+    public let primaryCenterFrequencyMHz: Int?
     public let widthMHz: Int
     public let lowerChannel: Double
     public let upperChannel: Double
@@ -87,6 +88,8 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         displayNameIsPlaceholder = display.isPlaceholder
         band = network.channel.band
         primaryChannel = network.channel.primary
+        primaryCenterFrequencyMHz = WiFiChannelFrequencyConverter()
+            .primaryCenterFrequencyMHz(channel: network.channel.primary, band: network.channel.band)
         widthMHz = network.channel.widthMHz ?? 20
         lowerChannel = block.lowerBound
         upperChannel = block.upperBound
@@ -105,7 +108,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     }
 
     public func estimatedSignal(at channel: Double) -> Double {
-        let center = Double(primaryChannel)
+        let center = (lowerChannel + upperChannel) / 2
         let lowerSpan = max(center - lowerChannel, 0.5)
         let upperSpan = max(upperChannel - center, 0.5)
         let normalizedDistance: Double

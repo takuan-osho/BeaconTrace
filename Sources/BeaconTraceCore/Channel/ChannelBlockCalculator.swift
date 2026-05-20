@@ -1,18 +1,21 @@
 import Foundation
 
 public struct ChannelBlockCalculator: Sendable {
-    public init() {}
+    private let builder: WiFiChannelSegmentBuilder
+
+    public init(builder: WiFiChannelSegmentBuilder = WiFiChannelSegmentBuilder()) {
+        self.builder = builder
+    }
 
     public func block(primary: Int, band: WiFiBand, widthMHz: Int?) -> ClosedRange<Double>? {
-        guard primary > 0 else {
-            return nil
-        }
-
-        let width = normalizedWidth(widthMHz)
-        let center = centerChannel(for: primary, band: band)
-        let channelSpan = Double(width) / 5.0
-        let halfSpan = channelSpan / 2.0
-        return (center - halfSpan)...(center + halfSpan)
+        let result = builder.segments(for: ChannelDerivationInput(
+            band: band,
+            primaryChannelNumber: primary,
+            advertisedWidthMHz: normalizedWidth(widthMHz),
+            dataSources: [.coreWLAN]
+        ))
+        guard let segment = result.occupiedSegments.first else { return nil }
+        return Double(segment.frequencyRangeMHz.lowerBound)...Double(segment.frequencyRangeMHz.upperBound)
     }
 
     public func channelInfo(primary: Int, band: WiFiBand, widthMHz: Int?) -> ChannelInfo {
@@ -24,19 +27,12 @@ public struct ChannelBlockCalculator: Sendable {
         )
     }
 
-    private func normalizedWidth(_ widthMHz: Int?) -> Int {
+    private func normalizedWidth(_ widthMHz: Int?) -> Int? {
         switch widthMHz {
-        case 40, 80, 160:
-            widthMHz ?? 20
+        case 20, 40, 80, 160, 320:
+            widthMHz
         default:
-            20
-        }
-    }
-
-    private func centerChannel(for primary: Int, band: WiFiBand) -> Double {
-        switch band {
-        case .twoPointFourGHz, .fiveGHz, .sixGHz, .unknown:
-            Double(primary)
+            nil
         }
     }
 }

@@ -68,7 +68,9 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     public let band: WiFiBand
     public let primaryChannel: Int
     public let primaryCenterFrequencyMHz: Int?
-    public let widthMHz: Int
+    public let widthMHz: Int?
+    public let uncertainty: ChannelGraphUncertainty
+    public let footprintSegments: [ChannelFootprintSegmentModel]
     public let channelDomains: [ClosedRange<Double>]
     public let lowerChannel: Double
     public let upperChannel: Double
@@ -78,8 +80,8 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     let sortIdentifier: String
 
     public init?(network: WiFiNetwork, privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
-        let blocks = Self.blocks(from: network.channel)
-        guard !blocks.isEmpty else {
+        let segments = Self.footprintSegments(from: network.channel)
+        guard !segments.isEmpty else {
             return nil
         }
 
@@ -92,10 +94,12 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         primaryChannel = network.channel.primary
         primaryCenterFrequencyMHz = WiFiChannelFrequencyConverter()
             .primaryCenterFrequencyMHz(channel: network.channel.primary, band: network.channel.band)
-        widthMHz = network.channel.widthMHz ?? 20
-        channelDomains = blocks
-        lowerChannel = blocks.map(\.lowerBound).min() ?? 0
-        upperChannel = blocks.map(\.upperBound).max() ?? 0
+        widthMHz = network.channel.widthMHz
+        uncertainty = network.channel.uncertainty
+        footprintSegments = segments
+        channelDomains = segments.map(\.domain)
+        lowerChannel = segments.map(\.domain.lowerBound).min() ?? 0
+        upperChannel = segments.map(\.domain.upperBound).max() ?? 0
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
         isConnected = privacyContext.showsConnectedState(for: network)
@@ -137,14 +141,60 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         return Self.noiseFloorRSSI + (visiblePeakRSSI - Self.noiseFloorRSSI) * strength
     }
 
-    private static func blocks(from channel: ChannelInfo) -> [ClosedRange<Double>] {
-        let segmentBlocks = channel.segments.map {
-            Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
+    public var widthDescription: String {
+        widthMHz.map { "\($0) MHz" } ?? "Unknown"
+    }
+
+    private static func footprintSegments(from channel: ChannelInfo) -> [ChannelFootprintSegmentModel] {
+        let segmentModels = channel.segments.map {
+            ChannelFootprintSegmentModel(segment: $0)
         }
-        if !segmentBlocks.isEmpty {
-            return segmentBlocks
+        if !segmentModels.isEmpty {
+            return segmentModels
         }
-        return channel.block.map { [$0] } ?? []
+        return channel.block.map { [ChannelFootprintSegmentModel(domain: $0, isPunctured: false, source: .coreWLAN)] } ?? []
+    }
+}
+
+public struct ChannelFootprintSegmentModel: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let domain: ClosedRange<Double>
+    public let isPunctured: Bool
+    public let source: WiFiDataSource
+
+    public init(segment: ChannelSegment) {
+        id = segment.id
+        domain = Double(segment.frequencyRangeMHz.lowerBound)...Double(segment.frequencyRangeMHz.upperBound)
+        isPunctured = segment.isPunctured
+        source = segment.source
+    }
+
+    public init(domain: ClosedRange<Double>, isPunctured: Bool, source: WiFiDataSource) {
+        id = "\(domain.lowerBound)-\(domain.upperBound)-\(isPunctured)-\(source)"
+        self.domain = domain
+        self.isPunctured = isPunctured
+        self.source = source
+    }
+
+    public func points(peakRSSI: Double) -> [ChannelFootprintPoint] {
+        let center = (domain.lowerBound + domain.upperBound) / 2
+        let halfWidth = max(center - domain.lowerBound, 0.5)
+        let plateauHalfWidth = halfWidth * 0.55
+        return [
+            ChannelFootprintPoint(x: domain.lowerBound, y: ChannelOccupancyModel.noiseFloorRSSI),
+            ChannelFootprintPoint(x: center - plateauHalfWidth, y: peakRSSI),
+            ChannelFootprintPoint(x: center + plateauHalfWidth, y: peakRSSI),
+            ChannelFootprintPoint(x: domain.upperBound, y: ChannelOccupancyModel.noiseFloorRSSI)
+        ]
+    }
+}
+
+public struct ChannelFootprintPoint: Identifiable, Equatable, Sendable {
+    public let x: Double
+    public let y: Double
+
+    public var id: String {
+        "\(x)-\(y)"
     }
 }
 

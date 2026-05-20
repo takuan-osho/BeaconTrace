@@ -76,12 +76,18 @@ public struct WiFiChannelSegmentBuilder: Sendable {
             source: .standardsDerived
         )
 
-        let validExplicitSegments = input.explicitSegments.filter(Self.isValidSegment)
-        if !validExplicitSegments.isEmpty {
+        if !input.explicitSegments.isEmpty && input.explicitSegments.allSatisfy({ Self.isValidSegment($0, band: input.band) }) {
             return ChannelDerivationResult(
                 primarySegment: primarySegment,
-                occupiedSegments: validExplicitSegments,
+                occupiedSegments: input.explicitSegments,
                 uncertainty: .none
+            )
+        }
+        if !input.explicitSegments.isEmpty {
+            return ChannelDerivationResult(
+                primarySegment: primarySegment,
+                occupiedSegments: [primarySegment.asOccupied],
+                uncertainty: .ambiguousWideCenter
             )
         }
 
@@ -101,7 +107,11 @@ public struct WiFiChannelSegmentBuilder: Sendable {
             )
         }
 
-        if let explicitCenter = input.explicitWideCenterFrequencyMHz, Self.isSupportedContinuousWidth(width) {
+        if
+            let explicitCenter = input.explicitWideCenterFrequencyMHz,
+            Self.isSupportedContinuousWidth(width),
+            Self.isValidExplicitCenter(explicitCenter, widthMHz: width, band: input.band, primaryCenterMHz: primaryCenter)
+        {
             return ChannelDerivationResult(
                 primarySegment: primarySegment,
                 occupiedSegments: [
@@ -113,6 +123,13 @@ public struct WiFiChannelSegmentBuilder: Sendable {
                     )
                 ],
                 uncertainty: .none
+            )
+        }
+        if input.explicitWideCenterFrequencyMHz != nil {
+            return ChannelDerivationResult(
+                primarySegment: primarySegment,
+                occupiedSegments: [primarySegment.asOccupied],
+                uncertainty: .ambiguousWideCenter
             )
         }
 
@@ -157,8 +174,46 @@ public struct WiFiChannelSegmentBuilder: Sendable {
         [20, 40, 80, 160, 320].contains(width)
     }
 
-    private static func isValidSegment(_ segment: ChannelSegment) -> Bool {
-        segment.centerFrequencyMHz > 0 && segment.widthMHz > 0
+    private static func isValidExplicitCenter(
+        _ centerFrequencyMHz: Int,
+        widthMHz: Int,
+        band: WiFiBand,
+        primaryCenterMHz: Int
+    ) -> Bool {
+        let segment = ChannelSegment(
+            centerFrequencyMHz: centerFrequencyMHz,
+            widthMHz: widthMHz,
+            role: .occupied,
+            source: .parsedInformationElement
+        )
+        return isValidSegment(segment, band: band)
+            && segment.frequencyRangeMHz.contains(primaryCenterMHz)
+    }
+
+    private static func isValidSegment(_ segment: ChannelSegment, band: WiFiBand) -> Bool {
+        guard
+            segment.centerFrequencyMHz > 0,
+            segment.widthMHz > 0,
+            let bandRange = validFrequencyRangeMHz(for: band)
+        else {
+            return false
+        }
+
+        let range = segment.frequencyRangeMHz
+        return bandRange.contains(range.lowerBound) && bandRange.contains(range.upperBound)
+    }
+
+    private static func validFrequencyRangeMHz(for band: WiFiBand) -> ClosedRange<Int>? {
+        switch band {
+        case .twoPointFourGHz:
+            2400...2495
+        case .fiveGHz:
+            5000...5900
+        case .sixGHz:
+            5925...7125
+        case .unknown:
+            nil
+        }
     }
 
     private struct ChannelBlock: Sendable {

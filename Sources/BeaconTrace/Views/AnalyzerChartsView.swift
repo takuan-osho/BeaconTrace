@@ -42,6 +42,7 @@ struct AnalyzerChartsView: View {
                     isScanning: isScanning,
                     privacyModeEnabled: privacyContext.mode == .privacy
                 )
+                .frame(minWidth: 320, maxWidth: 460)
                 ChannelOccupancyPanel(
                     model: channelOccupancyModel,
                     isScanning: isScanning,
@@ -51,6 +52,7 @@ struct AnalyzerChartsView: View {
                 ) { band in
                     selectedChannelBand = band
                 }
+                .frame(minWidth: 360, maxWidth: 520)
             }
 
             VStack(alignment: .leading) {
@@ -171,36 +173,45 @@ private struct ChannelOccupancyPanel: View {
                                     isPlaceholder: row.displayNameIsPlaceholder
                                 )
                                 : displayName
-                            ForEach(row.channelDomains, id: \.lowerBound) { domain in
-                                AreaPlot(
-                                    x: L10n.string(.channel),
-                                    yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
-                                    yEnd: L10n.string(.signal),
-                                    domain: domain
-                                ) { channel in
-                                    (
-                                        yStart: ChannelOccupancyModel.noiseFloorRSSI,
-                                        yEnd: row.estimatedSignal(at: channel)
+                            ForEach(row.footprintSegments) { segment in
+                                let points = segment.points(peakRSSI: row.visiblePeakRSSI)
+                                ForEach(points) { point in
+                                    AreaMark(
+                                        x: .value(L10n.string(.channel), point.x),
+                                        yStart: .value(
+                                            L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
+                                            ChannelOccupancyModel.noiseFloorRSSI
+                                        ),
+                                        yEnd: .value(L10n.string(.signal), point.y),
+                                        series: .value("Footprint segment", "\(row.id.value)-\(segment.id)")
                                     )
-                                }
-                                .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
-                                .accessibilityLabel(accessibilityLabel)
-                                .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
-                                    channel: row.primaryChannel,
-                                    widthMHz: row.widthMHz,
-                                    rssi: row.rssi
-                                ))
+                                    .foregroundStyle(
+                                        segment.isPunctured
+                                            ? .secondary.opacity(0.08)
+                                            : (row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
+                                    )
+                                    .accessibilityLabel(accessibilityLabel)
+                                    .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
+                                        channel: row.primaryChannel,
+                                        widthDescription: L10n.widthDescription(widthMHz: row.widthMHz),
+                                        uncertainty: row.uncertainty,
+                                        rssi: row.rssi
+                                    ))
 
-                                LinePlot(
-                                    x: L10n.string(.channel),
-                                    y: L10n.string(.signal),
-                                    domain: domain
-                                ) { channel in
-                                    row.estimatedSignal(at: channel)
+                                    LineMark(
+                                        x: .value(L10n.string(.channel), point.x),
+                                        y: .value(L10n.string(.signal), point.y),
+                                        series: .value("Footprint segment", "\(row.id.value)-\(segment.id)")
+                                    )
+                                    .foregroundStyle(segment.isPunctured ? .secondary : (row.isConnected ? .green : row.quality.category.chartColor))
+                                    .lineStyle(StrokeStyle(
+                                        lineWidth: row.isConnected ? 3 : 2,
+                                        lineCap: .round,
+                                        lineJoin: .round,
+                                        dash: segment.isPunctured ? [3, 3] : []
+                                    ))
+                                    .accessibilityHidden(true)
                                 }
-                                .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
-                                .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 3 : 2, lineCap: .round, lineJoin: .round))
-                                .accessibilityHidden(true)
                             }
 
                             RuleMark(x: .value(
@@ -236,10 +247,7 @@ private struct ChannelOccupancyPanel: View {
                             }
                         }
                     }
-                    .chartXAxisLabel(L10n.string(.beaconTrace(
-                        "channelFrequencyAxis",
-                        defaultValue: "Wi-Fi channel (MHz-positioned)"
-                    )))
+                    .chartXAxisLabel(L10n.string(.beaconTrace("channelFrequencyAxis", defaultValue: "Wi-Fi Channel")))
                     .chartYAxis {
                         AxisMarks(values: [-90, -80, -70, -60, -50, -40]) {
                             AxisGridLine()
@@ -252,7 +260,7 @@ private struct ChannelOccupancyPanel: View {
                     .accessibilityHidden(true)
                     .frame(minHeight: 240)
 
-                    ChannelOccupancyAccessibilityList(rows: rows, privacyModeEnabled: privacyModeEnabled)
+                    ChannelFootprintDetailList(rows: rows, privacyModeEnabled: privacyModeEnabled)
                     ChannelOccupancyLegend(rows: legendRows)
                 }
             }
@@ -357,6 +365,8 @@ private struct ChannelOccupancyLegend: View {
                     .bold(row.isConnected)
                 Text(L10n.channelLabel(row.primaryChannel))
                     .foregroundStyle(.secondary)
+                Text(L10n.widthDescription(widthMHz: row.widthMHz))
+                    .foregroundStyle(.secondary)
                 Text(L10n.dbmValue(row.rssi))
                     .foregroundStyle(.secondary)
             }
@@ -369,26 +379,47 @@ private struct ChannelOccupancyLegend: View {
 
 }
 
-private struct ChannelOccupancyAccessibilityList: View {
+private struct ChannelFootprintDetailList: View {
     let rows: [ChannelOccupancyModel]
     let privacyModeEnabled: Bool
 
     var body: some View {
-        VStack {
-            ForEach(rows) { row in
-                Text(L10n.channelOccupancyAccessibilityRow(
-                    displayName: row.displayName,
-                    displayNameIsPlaceholder: row.displayNameIsPlaceholder,
-                    privacyModeEnabled: privacyModeEnabled,
-                    channel: row.primaryChannel,
-                    widthMHz: row.widthMHz,
-                    rssi: row.rssi
-                ))
+        ScrollView {
+            VStack(alignment: .leading) {
+                ForEach(rows) { row in
+                    ChannelFootprintDetailChip(
+                        text: L10n.channelOccupancyAccessibilityRow(
+                            displayName: row.displayName,
+                            displayNameIsPlaceholder: row.displayNameIsPlaceholder,
+                            privacyModeEnabled: privacyModeEnabled,
+                            channel: row.primaryChannel,
+                            widthDescription: L10n.widthDescription(widthMHz: row.widthMHz),
+                            uncertainty: row.uncertainty,
+                            rssi: row.rssi
+                        )
+                    )
+                }
             }
         }
-        .frame(width: 1, height: 1)
-        .opacity(0.01)
-        .accessibilityElement(children: .contain)
+        .frame(height: 44)
+        .scrollIndicators(.hidden)
+    }
+}
+
+private struct ChannelFootprintDetailChip: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption2)
+            .lineLimit(2)
+            .frame(maxWidth: 220, alignment: .leading)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(.secondary.opacity(0.08), in: .rect(cornerRadius: 4))
+            .focusable()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
     }
 }
 

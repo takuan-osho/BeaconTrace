@@ -20,7 +20,7 @@ extension LocalizedStringResource {
         "channelFootprintNote",
         defaultValue: "Advertised channel footprint, not a live spectrum view."
     )
-    static let channelOccupancy = beaconTrace("channelOccupancy", defaultValue: "Channel Occupancy")
+    static let channelOccupancy = beaconTrace("channelOccupancy", defaultValue: "Channel Footprint")
     static let connected = beaconTrace("connected", defaultValue: "Connected")
     static let defaultAutoScanEnabled = beaconTrace(
         "defaultAutoScanEnabled",
@@ -222,13 +222,35 @@ enum L10n {
         ))
     }
 
-    static func channelOccupancyAccessibilityValue(channel: Int, widthMHz: Int, rssi: Int) -> String {
+    static func uncertaintyDescription(_ uncertainty: ChannelGraphUncertainty) -> String {
+        switch uncertainty {
+        case .none:
+            string(.beaconTrace("channelUncertaintyNone", defaultValue: "No uncertainty"))
+        case .unknownWidth:
+            string(.beaconTrace("channelUncertaintyUnknownWidth", defaultValue: "Width unknown"))
+        case .unknownBand:
+            string(.beaconTrace("channelUncertaintyUnknownBand", defaultValue: "Band unknown"))
+        case .invalidPrimaryChannel:
+            string(.beaconTrace("channelUncertaintyInvalidPrimary", defaultValue: "Invalid primary channel"))
+        case .ambiguousWideCenter:
+            string(.beaconTrace("channelUncertaintyAmbiguousWideCenter", defaultValue: "Wide channel center ambiguous"))
+        case .notExposedByAPI:
+            string(.beaconTrace("channelUncertaintyNotExposed", defaultValue: "Not exposed by CoreWLAN"))
+        }
+    }
+
+    static func channelOccupancyAccessibilityValue(
+        channel: Int,
+        widthDescription: String,
+        uncertainty: ChannelGraphUncertainty,
+        rssi: Int
+    ) -> String {
         let channelText = channel.formatted(.number)
-        let widthText = widthMHz.formatted(.number)
         let rssiText = rssi.formatted(.number)
+        let uncertaintyText = uncertaintyDescription(uncertainty)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityValueFormat",
-            defaultValue: "Advertised footprint, not live spectrum. Primary channel \(channelText), \(widthText) MHz, RSSI \(rssiText) dBm"
+            defaultValue: "Advertised footprint, not live spectrum or traffic. Primary channel \(channelText), width \(widthDescription), RSSI \(rssiText) dBm, \(uncertaintyText)"
         ))
     }
 
@@ -237,18 +259,19 @@ enum L10n {
         displayNameIsPlaceholder: Bool = false,
         privacyModeEnabled: Bool = false,
         channel: Int,
-        widthMHz: Int,
+        widthDescription: String,
+        uncertainty: ChannelGraphUncertainty,
         rssi: Int
     ) -> String {
         let localizedDisplayName = privacyModeEnabled
             ? privacyNetworkAccessibilityLabel(displayName, isPlaceholder: displayNameIsPlaceholder)
             : networkDisplayName(displayName, isPlaceholder: displayNameIsPlaceholder)
         let channelText = channel.formatted(.number)
-        let widthText = widthMHz.formatted(.number)
         let rssiText = rssi.formatted(.number)
+        let uncertaintyText = uncertaintyDescription(uncertainty)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityRowFormat",
-            defaultValue: "\(localizedDisplayName), advertised channel footprint, not live spectrum. Primary channel \(channelText), \(widthText) MHz, RSSI \(rssiText) dBm"
+            defaultValue: "\(localizedDisplayName), advertised channel footprint, not live spectrum or traffic. Primary channel \(channelText), width \(widthDescription), RSSI \(rssiText) dBm, \(uncertaintyText)"
         ))
     }
 

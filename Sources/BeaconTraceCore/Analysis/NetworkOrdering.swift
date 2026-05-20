@@ -107,7 +107,7 @@ public enum NetworkOrdering {
             compare(lhs.isConnected, rhs.isConnected, trueFirst: true),
             compare(!lhs.displayNameIsPlaceholder, !rhs.displayNameIsPlaceholder, trueFirst: true),
             compareBand(lhs.band, rhs.band),
-            compare(lhs.widthMHz, rhs.widthMHz, descending: true),
+            compareOptionalWidth(lhs.widthMHz, rhs.widthMHz, knownFirst: true, descending: true),
             compare(lhs.lowerChannel, rhs.lowerChannel),
             compare(lhs.upperChannel, rhs.upperChannel),
             compareIdentifier(lhs.sortIdentifier, rhs.sortIdentifier)

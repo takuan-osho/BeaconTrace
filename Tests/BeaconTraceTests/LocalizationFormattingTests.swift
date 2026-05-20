@@ -31,30 +31,50 @@ struct LocalizationFormattingTests {
     @Test("Formats channel occupancy values without leaking placeholders")
     func formatsChannelOccupancyValuesWithoutLeakingPlaceholders() {
         assertFormatted(
-            L10n.channelOccupancyAccessibilityValue(channel: 6, widthMHz: 40, rssi: -61),
+            L10n.channelOccupancyAccessibilityValue(
+                channel: 6,
+                widthDescription: L10n.widthDescription(widthMHz: 40),
+                uncertainty: .none,
+                rssi: -61
+            ),
             contains: ["6", "40", "-61"]
         )
         assertFormatted(
             L10n.channelOccupancyAccessibilityRow(
                 displayName: "BeaconTrace-Lab",
                 channel: 6,
-                widthMHz: 40,
+                widthDescription: L10n.widthDescription(widthMHz: 40),
+                uncertainty: .none,
                 rssi: -61
             ),
             contains: ["BeaconTrace-Lab", "6", "40", "-61"]
+        )
+        assertFormatted(
+            L10n.channelOccupancyAccessibilityValue(
+                channel: 36,
+                widthDescription: L10n.widthDescription(widthMHz: nil),
+                uncertainty: .unknownWidth,
+                rssi: -80
+            ),
+            contains: ["36", L10n.string(.widthUnknown), "-80"]
         )
     }
 
     @Test("Uses footprint wording for graph copy")
     func usesFootprintWordingForGraphCopy() {
         let title = localizedTemplate("channelFootprint", locale: "en")
+        let settingsTitle = localizedTemplate("channelOccupancy", locale: "en")
+        let axis = localizedTemplate("channelFrequencyAxis", locale: "en")
         let note = localizedTemplate("channelFootprintNote", locale: "en")
         let jaNote = localizedTemplate("channelFootprintNote", locale: "ja")
 
         #expect(title == "Channel Footprint")
+        #expect(settingsTitle == "Channel Footprint")
+        #expect(axis == "Wi-Fi Channel")
         #expect(note.localizedStandardContains("not a live spectrum"))
         #expect(jaNote.localizedStandardContains("実測スペクトラムではありません"))
         #expect(!title.localizedStandardContains("occupancy"))
+        #expect(!settingsTitle.localizedStandardContains("occupancy"))
         #expect(!note.localizedStandardContains("traffic"))
         #expect(!note.localizedStandardContains("congestion"))
     }

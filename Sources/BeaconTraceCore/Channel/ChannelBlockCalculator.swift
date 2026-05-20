@@ -33,7 +33,8 @@ public struct ChannelBlockCalculator: Sendable {
             block: segment.map {
                 Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
             },
-            segments: result.occupiedSegments
+            segments: result.occupiedSegments,
+            uncertainty: result.uncertainty
         )
     }
 

@@ -168,12 +168,15 @@ Required fallback conversion:
 | 2.4 GHz channels 1...13 | `2407 + 5 * channel` MHz |
 | 2.4 GHz channel 14 | `2484` MHz |
 | 5 GHz | `5000 + 5 * channel` MHz |
-| 6 GHz | `5950 + 5 * channel` MHz |
+| 6 GHz regular sequence | `5950 + 5 * channel` MHz for supported regular 6 GHz channel labels |
+| 6 GHz channel 2 | Special 5935 MHz case, or `nil` if the first implementation does not support the operating-class table |
 | Unknown | `nil` |
 
 The converter must not assert regulatory legality. If the UI later needs
 country-specific supported-channel display, use CoreWLAN
 `supportedWLANChannels()` / `countryCode()` as a separate source.
+It must also avoid applying the regular 6 GHz formula to every integer channel;
+unsupported 6 GHz labels return `nil` until the table covers them.
 
 ## Wide-Center and Segment Derivation
 
@@ -305,6 +308,7 @@ to receive those values later.
 | 5 GHz explicit 80+80 centers 5210 and 5775 MHz | two segments with ranges 5170...5250 and 5735...5815 MHz, both preserving explicit provenance |
 | Explicit 80 MHz punctured 5220 MHz subsegment | four 20 MHz subsegments, with only the 5220 MHz segment marked `isPunctured` |
 | 6 GHz channel 1 | primary center 5955 MHz |
+| 6 GHz channel 2 | center 5935 MHz if explicitly supported; otherwise unknown, never 5960 MHz |
 | 6 GHz channel 1 / 80 MHz | wide center 5985 MHz, range 5945...6025 MHz |
 | 6 GHz channel 33 / 320 MHz without explicit center | ambiguous or unknown wide center |
 | Unknown CoreWLAN width | scalar width nil; primary-only graph if primary is known |
@@ -355,3 +359,6 @@ Implementation commits for this task should reference:
 - Rohde & Schwarz white paper hosted by IEEE Denver: IEEE 802.11be technology
   introduction -
   https://ieee-denver.org/wp-content/uploads/sites/23/2022/06/IEEE-802-11be-technology-introduction_wp_en_3683-4026-52_v0100.pdf
+- Linux ath12k patch discussion citing IEEE Std 802.11ax-2021 Table E-4 for
+  6 GHz channel 2 at 5935 MHz -
+  https://lists.infradead.org/pipermail/ath12k/2024-March/001785.html

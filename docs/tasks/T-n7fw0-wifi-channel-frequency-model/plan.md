@@ -27,7 +27,8 @@ Status: Not Started.
 1. Add `WiFiDataSource`, `ChannelSegment`, `WiFiBSSIdentity`, and graph-ready
    model types in `BeaconTraceCore`, split into separate Swift files.
 2. Add a pure channel-frequency converter.
-3. Add tests for 2.4 GHz, 5 GHz, 6 GHz, invalid channels, and channel 14.
+3. Add tests for 2.4 GHz, 5 GHz, 6 GHz, invalid channels, 2.4 GHz channel 14,
+   and 6 GHz channel 2 special handling.
 4. Add tests proving channel numbers are labels and MHz values drive ranges.
 5. Add scan-local missing-BSSID identity tests that prove same-SSID nil-BSSID
    observations survive deduplication and graph normalization.
@@ -79,6 +80,9 @@ Status: Not Started.
 7. Add privacy sentinel tests for chart labels, legends, accessibility strings,
    copy/export output, and diagnostics.
 8. Add hostile SSID display/export sanitizer tests.
+9. Add a utilization fixture with RSSI `-50` and channel utilization `0.7`,
+   asserting utilization is exposed as a separate metric and does not affect
+   RSSI-driven graph height, color, or sorting.
 
 ### Phase 5: Validation and Closure
 
@@ -96,6 +100,8 @@ Status: Not Started.
 - Pending - `swift test` succeeds.
 - Pending - Channel conversion tests cover 2.4 GHz, 5 GHz, 6 GHz, and invalid
   inputs.
+- Pending - 6 GHz channel 2 tests prove it maps to 5935 MHz when supported, or
+  remains unknown, and is never mapped to 5960 MHz by the regular formula.
 - Pending - Segment tests prove primary channel 36 / 80 MHz maps to
   5170...5250 MHz and is not centered at 5180 MHz.
 - Pending - Unsafe derivation tests prove unknown/ambiguous states are preserved.
@@ -108,6 +114,9 @@ Status: Not Started.
 - Pending - Privacy sentinel tests prove raw identity and IE values do not appear
   in graph, accessibility, copy/export, logs, or diagnostics.
 - Pending - Hostile SSID tests prove display/export sanitization.
+- Pending - Channel utilization tests prove utilization is displayed or exposed
+  separately from RSSI/channel width and does not alter RSSI-driven graph
+  encoding.
 - Pending - Fixture visual verification shows channel curves positioned by MHz
   while retaining channel-number labels.
 
@@ -130,3 +139,6 @@ Status: Not Started.
 - Rohde & Schwarz white paper hosted by IEEE Denver: IEEE 802.11be technology
   introduction -
   https://ieee-denver.org/wp-content/uploads/sites/23/2022/06/IEEE-802-11be-technology-introduction_wp_en_3683-4026-52_v0100.pdf
+- Linux ath12k patch discussion citing IEEE Std 802.11ax-2021 Table E-4 for
+  6 GHz channel 2 at 5935 MHz -
+  https://lists.infradead.org/pipermail/ath12k/2024-March/001785.html

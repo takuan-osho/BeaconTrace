@@ -95,8 +95,12 @@ final Swift type names may follow existing BeaconTrace naming:
 1. 2.4 GHz channels 1 through 13 map to `2407 + 5 * channel` MHz.
 2. 2.4 GHz channel 14 maps to 2484 MHz and must be treated as special.
 3. 5 GHz channel center fallback uses `5000 + 5 * channel` MHz.
-4. 6 GHz channel center fallback uses `5950 + 5 * channel` MHz.
-5. These formulas do not assert regional legality. Regional support must come
+4. 6 GHz channel center fallback must be table- or operating-class-aware.
+   The regular sequence uses `5950 + 5 * channel` MHz, but channel 2 is a
+   special 5935 MHz case and must not be mapped to 5960 MHz.
+5. If the implementation does not support a 6 GHz channel or operating class,
+   it must return unknown rather than applying an overbroad formula.
+6. These formulas do not assert regional legality. Regional support must come
    from CoreWLAN supported-channel or country-code data if needed.
 
 ### Segment Derivation
@@ -152,7 +156,8 @@ final Swift type names may follow existing BeaconTrace naming:
     without rendering SwiftUI views.
 15. Tests must cover at least 2.4 GHz channels 1, 6, 11, 13, and 14; 5 GHz
     channels 36, 40, 44, 48; 5 GHz primary 36 / 80 MHz; 5 GHz 80+80; 6 GHz 20
-    and 80 MHz examples; unknown width; and duplicate SSID / separate BSSID.
+    and 80 MHz examples; 6 GHz channel 2 special handling; unknown width; and
+    duplicate SSID / separate BSSID.
 16. Tests must prove same-SSID, nil-BSSID observations survive deduplication and
     graph normalization as separate scan-local observations.
 17. Tests must prove explicit 80+80 and punctured segment inputs preserve exact
@@ -218,5 +223,8 @@ final Swift type names may follow existing BeaconTrace naming:
 - Rohde & Schwarz white paper hosted by IEEE Denver: IEEE 802.11be technology
   introduction -
   https://ieee-denver.org/wp-content/uploads/sites/23/2022/06/IEEE-802-11be-technology-introduction_wp_en_3683-4026-52_v0100.pdf
+- Linux ath12k patch discussion citing IEEE Std 802.11ax-2021 Table E-4 for
+  6 GHz channel 2 at 5935 MHz -
+  https://lists.infradead.org/pipermail/ath12k/2024-March/001785.html
 - Apple Developer: App privacy details on the App Store -
   https://developer.apple.com/app-store/app-privacy-details/

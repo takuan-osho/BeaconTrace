@@ -130,17 +130,23 @@ That formula explains why channels 36, 40, 44, and 48 have centers 5180, 5200,
 
 For 6 GHz, the implementation should use the modern 6 GHz 802.11 convention
 only as a standards-derived fallback when CoreWLAN and parsed information
-elements do not provide better data:
+elements do not provide better data. This fallback must be table- or
+operating-class-aware rather than a formula applied to every integer channel:
 
 ```text
-centerFrequencyMHz = 5950 + 5 * channelNumber
+regular 6 GHz sequence: centerFrequencyMHz = 5950 + 5 * channelNumber
+special channel 2: centerFrequencyMHz = 5935
 ```
 
-with 20 MHz channels such as 1, 5, 9, and 13. Wider 6 GHz block derivation must
+The regular 20 MHz channel sequence includes labels such as 1, 5, 9, and 13.
+Channel 2 is a special 5935 MHz case; if BeaconTrace does not implement an
+operating-class table for it in the first loop, it must return unknown rather
+than incorrectly applying the regular formula. Wider 6 GHz block derivation must
 remain conservative, especially for 320 MHz, because overlapping 320 MHz
 channelization can make the wide center ambiguous from a primary channel alone.
-A non-normative IEEE 802.11be technology white paper cross-checks this risk by
-describing overlapping 320 MHz-1 and 320 MHz-2 channelization in the 6 GHz band.
+A non-normative IEEE 802.11be technology white paper cross-checks the 320 MHz
+risk by describing overlapping 320 MHz-1 and 320 MHz-2 channelization in the
+6 GHz band.
 
 ### Wi-Fi 7 and 320 MHz
 
@@ -272,6 +278,9 @@ The implementation must not derive:
 - Rohde & Schwarz white paper hosted by IEEE Denver: IEEE 802.11be technology
   introduction -
   https://ieee-denver.org/wp-content/uploads/sites/23/2022/06/IEEE-802-11be-technology-introduction_wp_en_3683-4026-52_v0100.pdf
+- Linux ath12k patch discussion citing IEEE Std 802.11ax-2021 Table E-4 for
+  6 GHz channel 2 at 5935 MHz -
+  https://lists.infradead.org/pipermail/ath12k/2024-March/001785.html
 - Apple Developer Documentation: Swift Charts `AreaPlot` -
   https://developer.apple.com/documentation/charts/areaplot
 - Apple Developer Documentation: Swift Charts `LinePlot` -

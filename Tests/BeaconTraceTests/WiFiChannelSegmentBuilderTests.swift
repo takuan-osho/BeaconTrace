@@ -32,6 +32,17 @@ struct WiFiChannelSegmentBuilderTests {
         #expect(result.uncertainty == .none)
     }
 
+    @Test("Builds 5 GHz primary channel 36 width variants")
+    func buildsFiveGHzChannelThirtySixWidthVariants() {
+        let twentyMHz = builder.segments(for: input(band: .fiveGHz, primary: 36, width: 20))
+        let fortyMHz = builder.segments(for: input(band: .fiveGHz, primary: 36, width: 40))
+        let eightyMHz = builder.segments(for: input(band: .fiveGHz, primary: 36, width: 80))
+
+        #expect(twentyMHz.occupiedSegments.map(\.frequencyRangeMHz) == [5170...5190])
+        #expect(fortyMHz.occupiedSegments.map(\.frequencyRangeMHz) == [5170...5210])
+        #expect(eightyMHz.occupiedSegments.map(\.frequencyRangeMHz) == [5170...5250])
+    }
+
     @Test("Does not confuse primary center with 80 MHz block center")
     func doesNotCenterWideShapeOnPrimaryCenter() {
         let result = builder.segments(for: input(band: .fiveGHz, primary: 40, width: 80))
@@ -66,6 +77,33 @@ struct WiFiChannelSegmentBuilderTests {
         let result = builder.segments(for: input(band: .fiveGHz, primary: 36, width: 80, explicitSegments: explicit))
 
         #expect(result.occupiedSegments.map(\.isPunctured) == [false, true, false, false])
+    }
+
+    @Test("Rejects invalid explicit wide center")
+    func rejectsInvalidExplicitWideCenter() {
+        let result = builder.segments(for: ChannelDerivationInput(
+            band: .fiveGHz,
+            primaryChannelNumber: 36,
+            advertisedWidthMHz: 80,
+            explicitWideCenterFrequencyMHz: 6100,
+            dataSources: [.parsedInformationElement]
+        ))
+
+        #expect(result.occupiedSegments.map(\.frequencyRangeMHz) == [5170...5190])
+        #expect(result.uncertainty == .ambiguousWideCenter)
+    }
+
+    @Test("Rejects incomplete explicit segment sets")
+    func rejectsIncompleteExplicitSegmentSets() {
+        let explicit = [
+            ChannelSegment(centerFrequencyMHz: 5210, widthMHz: 80, role: .occupied, source: .parsedInformationElement),
+            ChannelSegment(centerFrequencyMHz: -1, widthMHz: 80, role: .occupied, source: .parsedInformationElement)
+        ]
+
+        let result = builder.segments(for: input(band: .fiveGHz, primary: 36, width: 160, explicitSegments: explicit))
+
+        #expect(result.occupiedSegments.map(\.frequencyRangeMHz) == [5170...5190])
+        #expect(result.uncertainty == .ambiguousWideCenter)
     }
 
     @Test("Falls back to primary-only when width is unknown")

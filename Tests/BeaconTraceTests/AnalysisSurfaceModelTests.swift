@@ -129,6 +129,57 @@ struct AnalysisSurfaceModelTests {
         #expect(row.estimatedSignal(at: 5775.0) == -52.0)
     }
 
+    @Test("Preserves unknown width in channel footprint details")
+    func preservesUnknownWidthInChannelFootprintDetails() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Unknown Width", rssi: -55, channel: 36, band: .fiveGHz, widthMHz: nil)
+        ])
+
+        let row = model.channelOccupancy(for: .fiveGHz)[0]
+
+        #expect(row.widthMHz == nil)
+        #expect(row.widthDescription == "Unknown")
+        #expect(row.uncertainty == .unknownWidth)
+        #expect(row.channelDomains == [5170.0...5190.0])
+    }
+
+    @Test("Preserves punctured footprint segment state")
+    func preservesPuncturedFootprintSegmentState() {
+        let segments = [
+            ChannelSegment(centerFrequencyMHz: 5180, widthMHz: 20, role: .occupied, source: .parsedInformationElement),
+            ChannelSegment(centerFrequencyMHz: 5200, widthMHz: 20, role: .occupied, isPunctured: true, source: .parsedInformationElement)
+        ]
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Punctured", rssi: -52, channel: 36, band: .fiveGHz, widthMHz: 80, segments: segments)
+        ])
+
+        let row = model.channelOccupancy(for: .fiveGHz)[0]
+
+        #expect(row.footprintSegments.map(\.isPunctured) == [false, true])
+        #expect(row.footprintSegments[1].points(peakRSSI: row.visiblePeakRSSI).map(\.y) == [
+            ChannelOccupancyModel.noiseFloorRSSI,
+            -52.0,
+            -52.0,
+            ChannelOccupancyModel.noiseFloorRSSI
+        ])
+    }
+
+    @Test("Maps stronger RSSI to taller footprint")
+    func mapsStrongerRSSIToTallerFootprint() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Strong", rssi: -40, channel: 1, bssidValue: "aa:bb:cc:dd:ee:01"),
+            network(ssid: "Weak", rssi: -80, channel: 11, bssidValue: "aa:bb:cc:dd:ee:02")
+        ])
+
+        let rows = model.channelOccupancy(for: .twoPointFourGHz)
+        let strong = rows.first { $0.displayName == "Strong" }
+        let weak = rows.first { $0.displayName == "Weak" }
+
+        #expect(strong?.visiblePeakRSSI == -40.0)
+        #expect(weak?.visiblePeakRSSI == -80.0)
+        #expect((strong?.visiblePeakRSSI ?? .zero) > (weak?.visiblePeakRSSI ?? .zero))
+    }
+
     @Test("Clamps channel occupancy curve peaks to chart ceiling")
     func clampsChannelOccupancyCurvePeaks() {
         let model = AnalysisSurfaceModel(networks: [
@@ -353,15 +404,25 @@ struct AnalysisSurfaceModelTests {
         ]
         let rawBSSID = bssidValue ?? "00:11:22:33:44:\(suffixes[channel] ?? "ff")"
         let resolvedBSSID = includesBSSID ? BSSID(rawBSSID) : nil
+        let calculatedChannel = calculator.channelInfo(primary: channel, band: band, widthMHz: widthMHz)
         let block = segments.first.map {
             Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
-        } ?? calculator.block(primary: channel, band: band, widthMHz: widthMHz)
+        } ?? calculatedChannel.block
+        let resolvedSegments = segments.isEmpty ? calculatedChannel.segments : segments
+        let uncertainty = segments.isEmpty ? calculatedChannel.uncertainty : .none
         return WiFiNetwork(
             id: NetworkObservationID(ssid: ssid, bssid: resolvedBSSID),
             ssid: ssid,
             bssid: resolvedBSSID,
             rssi: rssi,
-            channel: ChannelInfo(primary: channel, band: band, widthMHz: widthMHz, block: block, segments: segments),
+            channel: ChannelInfo(
+                primary: channel,
+                band: band,
+                widthMHz: widthMHz,
+                block: block,
+                segments: resolvedSegments,
+                uncertainty: uncertainty
+            ),
             security: SecurityInfo(
                 kind: security,
                 hasWPAInformationElement: false,

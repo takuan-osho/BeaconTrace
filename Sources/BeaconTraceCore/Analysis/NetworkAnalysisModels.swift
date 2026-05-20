@@ -118,20 +118,23 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         let center = (domain.lowerBound + domain.upperBound) / 2
         let lowerSpan = max(center - domain.lowerBound, 0.5)
         let upperSpan = max(domain.upperBound - center, 0.5)
-        let normalizedDistance: Double
-
-        if channel <= center {
-            normalizedDistance = abs(channel - center) / lowerSpan
+        let normalizedDistance = if channel <= center {
+            abs(channel - center) / lowerSpan
         } else {
-            normalizedDistance = abs(channel - center) / upperSpan
+            abs(channel - center) / upperSpan
         }
 
         guard normalizedDistance <= 1 else {
             return Self.noiseFloorRSSI
         }
 
-        let raisedCosine = 0.5 * (1 + cos(.pi * normalizedDistance))
-        return Self.noiseFloorRSSI + (visiblePeakRSSI - Self.noiseFloorRSSI) * raisedCosine
+        let plateauThreshold = 0.55
+        let strength = if normalizedDistance <= plateauThreshold {
+            1.0
+        } else {
+            max(0, 1 - ((normalizedDistance - plateauThreshold) / (1 - plateauThreshold)))
+        }
+        return Self.noiseFloorRSSI + (visiblePeakRSSI - Self.noiseFloorRSSI) * strength
     }
 
     private static func blocks(from channel: ChannelInfo) -> [ClosedRange<Double>] {

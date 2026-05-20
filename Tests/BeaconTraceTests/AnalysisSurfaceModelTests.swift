@@ -92,8 +92,8 @@ struct AnalysisSurfaceModelTests {
         ])
     }
 
-    @Test("Builds raised cosine channel occupancy curves")
-    func buildsRaisedCosineChannelOccupancyCurves() {
+    @Test("Builds trapezoid channel footprint curves")
+    func buildsTrapezoidChannelFootprintCurves() {
         let model = AnalysisSurfaceModel(networks: [
             network(ssid: "Connected", rssi: -57, channel: 6, widthMHz: 40, isConnected: true)
         ])
@@ -103,10 +103,12 @@ struct AnalysisSurfaceModelTests {
         #expect(row.channelDomain == 2427.0...2447.0)
         #expect(row.primaryCenterFrequencyMHz == 2437)
         #expect(row.estimatedSignal(at: 2437.0) == -57.0)
+        #expect(row.estimatedSignal(at: 2433.0) == -57.0)
+        #expect(row.estimatedSignal(at: 2441.0) == -57.0)
         #expect(row.estimatedSignal(at: 2427.0) == ChannelOccupancyModel.noiseFloorRSSI)
         #expect(row.estimatedSignal(at: 2447.0) == ChannelOccupancyModel.noiseFloorRSSI)
-        #expect(row.estimatedSignal(at: 2436.0) > row.estimatedSignal(at: 2432.0))
-        #expect(row.estimatedSignal(at: 2438.0) > row.estimatedSignal(at: 2442.0))
+        #expect(row.estimatedSignal(at: 2432.0) > row.estimatedSignal(at: 2428.0))
+        #expect(row.estimatedSignal(at: 2442.0) > row.estimatedSignal(at: 2446.0))
     }
 
     @Test("Keeps non-contiguous channel segments separate")

@@ -22,3 +22,19 @@ layout.
 - Analysis surface ADR: [ADR-esxfh](adr/ADR-esxfh-native-analysis-surface-rendering.md)
 - Completed task: [T-smuj7](tasks/T-smuj7-improve-analysis-surface/design.md)
 - Completed task: [T-k7p9x](tasks/T-k7p9x-channel-occupancy-curves/design.md)
+
+## Channel Footprint Graph Chain
+
+- Source prompt: `prompt-2026-05-20-channel-footprint-graph`
+- Active analysis: [AN-h8q4v](analysis/AN-h8q4v-advertised-channel-footprint-graph-analysis.md)
+- Proposed requirement: [FR-b2x9k](requirements/FR-b2x9k-advertised-channel-footprint-graph.md)
+- Proposed ADR: [ADR-r6m3q](adr/ADR-r6m3q-advertised-footprint-rendering-semantics.md)
+- Planned task: [T-p5w7d](tasks/T-p5w7d-advertised-channel-footprint-graph/design.md)
+
+## Channel Footprint Copy Chain
+
+- Source prompt: `prompt-2026-05-20-channel-footprint-copy-help`
+- Active analysis: [AN-z3k9m](analysis/AN-z3k9m-channel-footprint-language-analysis.md)
+- Proposed requirement: [FR-q6v8n](requirements/FR-q6v8n-channel-footprint-copy-and-help.md)
+- Proposed ADR: [ADR-c9d2f](adr/ADR-c9d2f-non-spectrum-footprint-language.md)
+- Planned task: [T-w8n4f](tasks/T-w8n4f-channel-footprint-copy-and-help/design.md)

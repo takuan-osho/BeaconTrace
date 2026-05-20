@@ -141,8 +141,12 @@ private struct ChannelOccupancyPanel: View {
     }
 
     var body: some View {
-        AnalysisPanel(title: .channelOccupancy) {
+        AnalysisPanel(title: .channelFootprint) {
             VStack(alignment: .leading) {
+                Text(.channelFootprintNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
                 HStack {
                     ForEach([WiFiBand.twoPointFourGHz, .fiveGHz, .sixGHz], id: \.self) { band in
                         ChannelBandButton(band: band, isSelected: selectedBand == band) {
@@ -167,35 +171,37 @@ private struct ChannelOccupancyPanel: View {
                                     isPlaceholder: row.displayNameIsPlaceholder
                                 )
                                 : displayName
-                            AreaPlot(
-                                x: L10n.string(.channel),
-                                yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
-                                yEnd: L10n.string(.signal),
-                                domain: row.channelDomain
-                            ) { channel in
-                                (
-                                    yStart: ChannelOccupancyModel.noiseFloorRSSI,
-                                    yEnd: row.estimatedSignal(at: channel)
-                                )
-                            }
-                            .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
-                            .accessibilityLabel(accessibilityLabel)
-                            .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
-                                channel: row.primaryChannel,
-                                widthMHz: row.widthMHz,
-                                rssi: row.rssi
-                            ))
+                            ForEach(row.channelDomains, id: \.lowerBound) { domain in
+                                AreaPlot(
+                                    x: L10n.string(.channel),
+                                    yStart: L10n.string(.beaconTrace("noiseFloor", defaultValue: "Noise floor")),
+                                    yEnd: L10n.string(.signal),
+                                    domain: domain
+                                ) { channel in
+                                    (
+                                        yStart: ChannelOccupancyModel.noiseFloorRSSI,
+                                        yEnd: row.estimatedSignal(at: channel)
+                                    )
+                                }
+                                .foregroundStyle(row.isConnected ? .green.opacity(0.28) : row.quality.category.chartColor.opacity(0.18))
+                                .accessibilityLabel(accessibilityLabel)
+                                .accessibilityValue(L10n.channelOccupancyAccessibilityValue(
+                                    channel: row.primaryChannel,
+                                    widthMHz: row.widthMHz,
+                                    rssi: row.rssi
+                                ))
 
-                            LinePlot(
-                                x: L10n.string(.channel),
-                                y: L10n.string(.signal),
-                                domain: row.channelDomain
-                            ) { channel in
-                                row.estimatedSignal(at: channel)
+                                LinePlot(
+                                    x: L10n.string(.channel),
+                                    y: L10n.string(.signal),
+                                    domain: domain
+                                ) { channel in
+                                    row.estimatedSignal(at: channel)
+                                }
+                                .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
+                                .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 3 : 2, lineCap: .round, lineJoin: .round))
+                                .accessibilityHidden(true)
                             }
-                            .foregroundStyle(row.isConnected ? .green : row.quality.category.chartColor)
-                            .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 3 : 2, lineCap: .round, lineJoin: .round))
-                            .accessibilityHidden(true)
 
                             RuleMark(x: .value(
                                 L10n.string(.beaconTrace("primaryChannel", defaultValue: "Primary channel")),
@@ -222,10 +228,12 @@ private struct ChannelOccupancyPanel: View {
                     .chartXScale(domain: chartDomain)
                     .chartYScale(domain: ChannelOccupancyModel.noiseFloorRSSI ... ChannelOccupancyModel.chartCeilingRSSI)
                     .chartXAxis {
-                        AxisMarks(values: axisValues) {
+                        AxisMarks(values: axisValues) { value in
                             AxisGridLine()
                             AxisTick()
-                            AxisValueLabel()
+                            if let frequency = value.as(Double.self) {
+                                AxisValueLabel(axisLabel(for: Int(frequency)))
+                            }
                         }
                     }
                     .chartXAxisLabel(L10n.string(.beaconTrace(
@@ -285,6 +293,14 @@ private struct ChannelOccupancyPanel: View {
         case .unknown:
             []
         }
+    }
+
+    private func axisLabel(for centerFrequencyMHz: Int) -> String {
+        let converter = WiFiChannelFrequencyConverter()
+        if let channel = converter.channelNumber(centerFrequencyMHz: centerFrequencyMHz, band: selectedBand) {
+            return L10n.channelLabel(channel)
+        }
+        return "\(centerFrequencyMHz.formatted(.number)) MHz"
     }
 
 }

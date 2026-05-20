@@ -28,6 +28,15 @@ struct WiFiChannelFrequencyConverterTests {
         #expect(converter.primaryCenterFrequencyMHz(channel: 3, band: .sixGHz) == nil)
     }
 
+    @Test("Maps center frequencies back to channel labels")
+    func mapsCenterFrequenciesBackToChannelLabels() {
+        #expect(converter.channelNumber(centerFrequencyMHz: 2412, band: .twoPointFourGHz) == 1)
+        #expect(converter.channelNumber(centerFrequencyMHz: 2484, band: .twoPointFourGHz) == 14)
+        #expect(converter.channelNumber(centerFrequencyMHz: 5180, band: .fiveGHz) == 36)
+        #expect(converter.channelNumber(centerFrequencyMHz: 5935, band: .sixGHz) == 2)
+        #expect(converter.channelNumber(centerFrequencyMHz: 5960, band: .sixGHz) == nil)
+    }
+
     @Test("Rejects invalid channels")
     func rejectsInvalidChannels() {
         #expect(converter.primaryCenterFrequencyMHz(channel: 0, band: .twoPointFourGHz) == nil)

@@ -109,6 +109,24 @@ struct AnalysisSurfaceModelTests {
         #expect(row.estimatedSignal(at: 2438.0) > row.estimatedSignal(at: 2442.0))
     }
 
+    @Test("Keeps non-contiguous channel segments separate")
+    func keepsNonContiguousChannelSegmentsSeparate() {
+        let segments = [
+            ChannelSegment(centerFrequencyMHz: 5210, widthMHz: 80, role: .occupied, source: .parsedInformationElement),
+            ChannelSegment(centerFrequencyMHz: 5775, widthMHz: 80, role: .occupied, source: .parsedInformationElement)
+        ]
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "EightyPlusEighty", rssi: -52, channel: 36, band: .fiveGHz, widthMHz: 160, segments: segments)
+        ])
+
+        let row = model.channelOccupancy(for: .fiveGHz)[0]
+
+        #expect(row.channelDomains == [5170.0...5250.0, 5735.0...5815.0])
+        #expect(row.estimatedSignal(at: 5490.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 5210.0) == -52.0)
+        #expect(row.estimatedSignal(at: 5775.0) == -52.0)
+    }
+
     @Test("Clamps channel occupancy curve peaks to chart ceiling")
     func clampsChannelOccupancyCurvePeaks() {
         let model = AnalysisSurfaceModel(networks: [
@@ -321,7 +339,8 @@ struct AnalysisSurfaceModelTests {
         isConnected: Bool = false,
         includesBSSID: Bool = true,
         bssidValue: String? = nil,
-        security: SecurityKind = .wpa2Personal
+        security: SecurityKind = .wpa2Personal,
+        segments: [ChannelSegment] = []
     ) -> WiFiNetwork {
         let calculator = ChannelBlockCalculator()
         let suffixes = [
@@ -332,12 +351,15 @@ struct AnalysisSurfaceModelTests {
         ]
         let rawBSSID = bssidValue ?? "00:11:22:33:44:\(suffixes[channel] ?? "ff")"
         let resolvedBSSID = includesBSSID ? BSSID(rawBSSID) : nil
+        let block = segments.first.map {
+            Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
+        } ?? calculator.block(primary: channel, band: band, widthMHz: widthMHz)
         return WiFiNetwork(
             id: NetworkObservationID(ssid: ssid, bssid: resolvedBSSID),
             ssid: ssid,
             bssid: resolvedBSSID,
             rssi: rssi,
-            channel: calculator.channelInfo(primary: channel, band: band, widthMHz: widthMHz),
+            channel: ChannelInfo(primary: channel, band: band, widthMHz: widthMHz, block: block, segments: segments),
             security: SecurityInfo(
                 kind: security,
                 hasWPAInformationElement: false,

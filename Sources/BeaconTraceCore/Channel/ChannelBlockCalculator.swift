@@ -19,11 +19,21 @@ public struct ChannelBlockCalculator: Sendable {
     }
 
     public func channelInfo(primary: Int, band: WiFiBand, widthMHz: Int?) -> ChannelInfo {
-        ChannelInfo(
+        let result = builder.segments(for: ChannelDerivationInput(
+            band: band,
+            primaryChannelNumber: primary,
+            advertisedWidthMHz: normalizedWidth(widthMHz),
+            dataSources: [.coreWLAN]
+        ))
+        let segment = result.occupiedSegments.first
+        return ChannelInfo(
             primary: primary,
             band: band,
             widthMHz: normalizedWidth(widthMHz),
-            block: block(primary: primary, band: band, widthMHz: widthMHz)
+            block: segment.map {
+                Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
+            },
+            segments: result.occupiedSegments
         )
     }
 

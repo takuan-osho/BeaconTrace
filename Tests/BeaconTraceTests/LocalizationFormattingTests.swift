@@ -45,6 +45,20 @@ struct LocalizationFormattingTests {
         )
     }
 
+    @Test("Uses footprint wording for graph copy")
+    func usesFootprintWordingForGraphCopy() {
+        let title = localizedTemplate("channelFootprint", locale: "en")
+        let note = localizedTemplate("channelFootprintNote", locale: "en")
+        let jaNote = localizedTemplate("channelFootprintNote", locale: "ja")
+
+        #expect(title == "Channel Footprint")
+        #expect(note.localizedStandardContains("not a live spectrum"))
+        #expect(jaNote.localizedStandardContains("実測スペクトラムではありません"))
+        #expect(!title.localizedStandardContains("occupancy"))
+        #expect(!note.localizedStandardContains("traffic"))
+        #expect(!note.localizedStandardContains("congestion"))
+    }
+
     @Test("Localizes every typed security kind")
     func localizesEveryTypedSecurityKind() {
         for kind in typedSecurityKinds {

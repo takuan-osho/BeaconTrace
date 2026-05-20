@@ -12,9 +12,11 @@
 "channel" = "チャンネル";
 "channelBandAccessibilityPrefix" = "チャンネル帯域";
 "channelFrequencyAxis" = "Wi-Fi チャンネル (MHz 配置)";
+"channelFootprint" = "チャンネルフットプリント";
+"channelFootprintNote" = "広告されたチャンネル範囲の模式図です。実測スペクトラムではありません。";
 "channelOccupancy" = "チャンネル占有状況";
-"channelOccupancyAccessibilityRowFormat" = "%1$@、チャンネル %2$@、%3$@ MHz、%4$@ dBm";
-"channelOccupancyAccessibilityValueFormat" = "チャンネル %1$@、%2$@ MHz、%3$@ dBm";
+"channelOccupancyAccessibilityRowFormat" = "%1$@、広告されたチャンネルフットプリントであり、ライブスペクトラムではありません。プライマリチャンネル %2$@、%3$@ MHz、RSSI %4$@ dBm";
+"channelOccupancyAccessibilityValueFormat" = "広告されたフットプリントであり、ライブスペクトラムではありません。プライマリチャンネル %1$@、%2$@ MHz、RSSI %3$@ dBm";
 "channelShortFormat" = "Ch %1$@";
 "connected" = "接続中";
 "dbmValueFormat" = "%1$@ dBm";

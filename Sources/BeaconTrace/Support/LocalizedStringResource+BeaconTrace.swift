@@ -15,6 +15,11 @@ extension LocalizedStringResource {
         "channelBandAccessibilityPrefix",
         defaultValue: "Channel band"
     )
+    static let channelFootprint = beaconTrace("channelFootprint", defaultValue: "Channel Footprint")
+    static let channelFootprintNote = beaconTrace(
+        "channelFootprintNote",
+        defaultValue: "Advertised channel footprint, not a live spectrum view."
+    )
     static let channelOccupancy = beaconTrace("channelOccupancy", defaultValue: "Channel Occupancy")
     static let connected = beaconTrace("connected", defaultValue: "Connected")
     static let defaultAutoScanEnabled = beaconTrace(
@@ -223,7 +228,7 @@ enum L10n {
         let rssiText = rssi.formatted(.number)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityValueFormat",
-            defaultValue: "Channel \(channelText), \(widthText) MHz, \(rssiText) dBm"
+            defaultValue: "Advertised footprint, not live spectrum. Primary channel \(channelText), \(widthText) MHz, RSSI \(rssiText) dBm"
         ))
     }
 
@@ -243,7 +248,7 @@ enum L10n {
         let rssiText = rssi.formatted(.number)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityRowFormat",
-            defaultValue: "\(localizedDisplayName), Channel \(channelText), \(widthText) MHz, \(rssiText) dBm"
+            defaultValue: "\(localizedDisplayName), advertised channel footprint, not live spectrum. Primary channel \(channelText), \(widthText) MHz, RSSI \(rssiText) dBm"
         ))
     }
 

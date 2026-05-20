@@ -69,6 +69,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     public let primaryChannel: Int
     public let primaryCenterFrequencyMHz: Int?
     public let widthMHz: Int
+    public let channelDomains: [ClosedRange<Double>]
     public let lowerChannel: Double
     public let upperChannel: Double
     public let rssi: Int
@@ -77,7 +78,8 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     let sortIdentifier: String
 
     public init?(network: WiFiNetwork, privacyContext: PrivacyDisplayContext = PrivacyDisplayContext()) {
-        guard let block = network.channel.block else {
+        let blocks = Self.blocks(from: network.channel)
+        guard !blocks.isEmpty else {
             return nil
         }
 
@@ -91,8 +93,9 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
         primaryCenterFrequencyMHz = WiFiChannelFrequencyConverter()
             .primaryCenterFrequencyMHz(channel: network.channel.primary, band: network.channel.band)
         widthMHz = network.channel.widthMHz ?? 20
-        lowerChannel = block.lowerBound
-        upperChannel = block.upperBound
+        channelDomains = blocks
+        lowerChannel = blocks.map(\.lowerBound).min() ?? 0
+        upperChannel = blocks.map(\.upperBound).max() ?? 0
         rssi = network.rssi
         quality = SignalQuality(rssi: network.rssi)
         isConnected = privacyContext.showsConnectedState(for: network)
@@ -108,9 +111,13 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     }
 
     public func estimatedSignal(at channel: Double) -> Double {
-        let center = (lowerChannel + upperChannel) / 2
-        let lowerSpan = max(center - lowerChannel, 0.5)
-        let upperSpan = max(upperChannel - center, 0.5)
+        channelDomains.map { estimatedSignal(at: channel, in: $0) }.max() ?? Self.noiseFloorRSSI
+    }
+
+    private func estimatedSignal(at channel: Double, in domain: ClosedRange<Double>) -> Double {
+        let center = (domain.lowerBound + domain.upperBound) / 2
+        let lowerSpan = max(center - domain.lowerBound, 0.5)
+        let upperSpan = max(domain.upperBound - center, 0.5)
         let normalizedDistance: Double
 
         if channel <= center {
@@ -125,6 +132,16 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
 
         let raisedCosine = 0.5 * (1 + cos(.pi * normalizedDistance))
         return Self.noiseFloorRSSI + (visiblePeakRSSI - Self.noiseFloorRSSI) * raisedCosine
+    }
+
+    private static func blocks(from channel: ChannelInfo) -> [ClosedRange<Double>] {
+        let segmentBlocks = channel.segments.map {
+            Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
+        }
+        if !segmentBlocks.isEmpty {
+            return segmentBlocks
+        }
+        return channel.block.map { [$0] } ?? []
     }
 }
 

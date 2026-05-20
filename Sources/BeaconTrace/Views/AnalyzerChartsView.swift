@@ -199,7 +199,7 @@ private struct ChannelOccupancyPanel: View {
 
                             RuleMark(x: .value(
                                 L10n.string(.beaconTrace("primaryChannel", defaultValue: "Primary channel")),
-                                row.primaryChannel
+                                row.primaryCenterFrequencyMHz.map(Double.init) ?? row.lowerChannel
                             ))
                                 .foregroundStyle(row.isConnected ? .green.opacity(0.8) : .secondary.opacity(0.24))
                                 .lineStyle(StrokeStyle(lineWidth: row.isConnected ? 1.5 : 1, dash: [3, 3]))
@@ -208,7 +208,7 @@ private struct ChannelOccupancyPanel: View {
                             PointMark(
                                 x: .value(
                                     L10n.string(.beaconTrace("primaryChannel", defaultValue: "Primary channel")),
-                                    row.primaryChannel
+                                    row.primaryCenterFrequencyMHz.map(Double.init) ?? row.lowerChannel
                                 ),
                                 y: .value(L10n.string(.rssi), row.visiblePeakRSSI)
                             )
@@ -229,8 +229,8 @@ private struct ChannelOccupancyPanel: View {
                         }
                     }
                     .chartXAxisLabel(L10n.string(.beaconTrace(
-                        "estimatedOccupiedChannels",
-                        defaultValue: "Estimated occupied channels"
+                        "channelFrequencyAxis",
+                        defaultValue: "Wi-Fi channel (MHz-positioned)"
                     )))
                     .chartYAxis {
                         AxisMarks(values: [-90, -80, -70, -60, -50, -40]) {
@@ -254,11 +254,11 @@ private struct ChannelOccupancyPanel: View {
     private var baseDomain: ClosedRange<Double> {
         switch selectedBand {
         case .twoPointFourGHz:
-            1 ... 14
+            2400 ... 2490
         case .fiveGHz:
-            32 ... 170
+            5160 ... 5850
         case .sixGHz:
-            1 ... 233
+            5930 ... 7115
         case .unknown:
             0 ... 1
         }
@@ -277,11 +277,11 @@ private struct ChannelOccupancyPanel: View {
     private var axisValues: [Double] {
         switch selectedBand {
         case .twoPointFourGHz:
-            [1, 3, 6, 9, 11, 13]
+            [2412, 2422, 2437, 2452, 2462, 2472]
         case .fiveGHz:
-            [36, 52, 100, 132, 149, 165]
+            [5180, 5260, 5500, 5660, 5745, 5825]
         case .sixGHz:
-            [1, 37, 69, 101, 133, 165, 197, 229]
+            [5955, 6135, 6295, 6455, 6615, 6775, 6935, 7095]
         case .unknown:
             []
         }

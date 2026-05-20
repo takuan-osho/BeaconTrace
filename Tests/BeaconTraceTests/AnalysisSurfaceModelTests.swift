@@ -56,8 +56,8 @@ struct AnalysisSurfaceModelTests {
         #expect(twoPointFour.count == 1)
         #expect(twoPointFour[0].displayName == "Connected")
         #expect(twoPointFour[0].widthMHz == 40)
-        #expect(twoPointFour[0].lowerChannel == 2.0)
-        #expect(twoPointFour[0].upperChannel == 10.0)
+        #expect(twoPointFour[0].lowerChannel == 2427.0)
+        #expect(twoPointFour[0].upperChannel == 2447.0)
         #expect(twoPointFour[0].isConnected)
     }
 
@@ -100,12 +100,13 @@ struct AnalysisSurfaceModelTests {
 
         let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
 
-        #expect(row.channelDomain == 2.0...10.0)
-        #expect(row.estimatedSignal(at: 6.0) == -57.0)
-        #expect(row.estimatedSignal(at: 2.0) == ChannelOccupancyModel.noiseFloorRSSI)
-        #expect(row.estimatedSignal(at: 10.0) == ChannelOccupancyModel.noiseFloorRSSI)
-        #expect(row.estimatedSignal(at: 5.0) > row.estimatedSignal(at: 3.0))
-        #expect(row.estimatedSignal(at: 7.0) > row.estimatedSignal(at: 9.0))
+        #expect(row.channelDomain == 2427.0...2447.0)
+        #expect(row.primaryCenterFrequencyMHz == 2437)
+        #expect(row.estimatedSignal(at: 2437.0) == -57.0)
+        #expect(row.estimatedSignal(at: 2427.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 2447.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 2436.0) > row.estimatedSignal(at: 2432.0))
+        #expect(row.estimatedSignal(at: 2438.0) > row.estimatedSignal(at: 2442.0))
     }
 
     @Test("Clamps channel occupancy curve peaks to chart ceiling")
@@ -117,7 +118,7 @@ struct AnalysisSurfaceModelTests {
         let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
 
         #expect(row.visiblePeakRSSI == ChannelOccupancyModel.chartCeilingRSSI)
-        #expect(row.estimatedSignal(at: 6.0) == ChannelOccupancyModel.chartCeilingRSSI)
+        #expect(row.estimatedSignal(at: 2437.0) == ChannelOccupancyModel.chartCeilingRSSI)
     }
 
     @Test("Clamps weak channel occupancy peaks to the noise floor")
@@ -129,8 +130,8 @@ struct AnalysisSurfaceModelTests {
         let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
 
         #expect(row.visiblePeakRSSI == ChannelOccupancyModel.noiseFloorRSSI)
-        #expect(row.estimatedSignal(at: 6.0) == ChannelOccupancyModel.noiseFloorRSSI)
-        #expect(row.estimatedSignal(at: 5.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 2437.0) == ChannelOccupancyModel.noiseFloorRSSI)
+        #expect(row.estimatedSignal(at: 2436.0) == ChannelOccupancyModel.noiseFloorRSSI)
     }
 
     @Test("Supports empty network lists")

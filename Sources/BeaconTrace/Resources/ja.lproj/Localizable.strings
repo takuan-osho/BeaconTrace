@@ -11,6 +11,7 @@
 "bssidUnavailable" = "(利用不可)";
 "channel" = "チャンネル";
 "channelBandAccessibilityPrefix" = "チャンネル帯域";
+"channelFrequencyAxis" = "Wi-Fi チャンネル (MHz 配置)";
 "channelOccupancy" = "チャンネル占有状況";
 "channelOccupancyAccessibilityRowFormat" = "%1$@、チャンネル %2$@、%3$@ MHz、%4$@ dBm";
 "channelOccupancyAccessibilityValueFormat" = "チャンネル %1$@、%2$@ MHz、%3$@ dBm";

@@ -1,6 +1,13 @@
 import Foundation
 
 public struct WiFiChannelFrequencyConverter: Sendable {
+    private static let validFiveGHzChannels: Set<Int> = [
+        32, 36, 40, 44, 48, 52, 56, 60, 64, 68,
+        96, 100, 104, 108, 112, 116, 120, 124, 128,
+        132, 136, 140, 144, 149, 153, 157, 161, 165,
+        169, 173, 177
+    ]
+
     public init() {}
 
     public func primaryCenterFrequencyMHz(channel: Int, band: WiFiBand) -> Int? {
@@ -15,7 +22,7 @@ public struct WiFiChannelFrequencyConverter: Sendable {
             }
             return channel == 14 ? 2484 : nil
         case .fiveGHz:
-            guard (1...196).contains(channel) else {
+            guard Self.validFiveGHzChannels.contains(channel) else {
                 return nil
             }
             return 5000 + 5 * channel
@@ -45,7 +52,8 @@ public struct WiFiChannelFrequencyConverter: Sendable {
         case .fiveGHz:
             let delta = centerFrequencyMHz - 5000
             guard delta > 0, delta % 5 == 0 else { return nil }
-            return delta / 5
+            let channel = delta / 5
+            return Self.validFiveGHzChannels.contains(channel) ? channel : nil
         case .sixGHz:
             if centerFrequencyMHz == 5935 {
                 return 2

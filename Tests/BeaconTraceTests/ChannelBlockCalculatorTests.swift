@@ -1,4 +1,4 @@
-import BeaconTraceCore
+@testable import BeaconTraceCore
 import Testing
 
 @Suite("Channel block calculator")
@@ -17,6 +17,16 @@ struct ChannelBlockCalculatorTests {
         let block = calculator.block(primary: 36, band: .fiveGHz, widthMHz: 80)
 
         #expect(block == 5170.0...5250.0)
+    }
+
+    @Test("Builds a bounding range across non-contiguous segments")
+    func buildsBoundingRangeAcrossNonContiguousSegments() {
+        let block = ChannelBlockCalculator.boundingBlock(for: [
+            ChannelSegment(centerFrequencyMHz: 5210, widthMHz: 80, role: .occupied, source: .parsedInformationElement),
+            ChannelSegment(centerFrequencyMHz: 5775, widthMHz: 80, role: .occupied, source: .parsedInformationElement)
+        ])
+
+        #expect(block == 5170.0...5815.0)
     }
 
     @Test("Rejects invalid primary channels")

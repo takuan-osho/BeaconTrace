@@ -20,6 +20,13 @@ struct WiFiChannelFrequencyConverterTests {
         #expect(converter.primaryCenterFrequencyMHz(channel: 149, band: .fiveGHz) == 5745)
     }
 
+    @Test("Rejects unsupported 5 GHz channel labels")
+    func rejectsUnsupportedFiveGHzChannels() {
+        #expect(converter.primaryCenterFrequencyMHz(channel: 1, band: .fiveGHz) == nil)
+        #expect(converter.primaryCenterFrequencyMHz(channel: 42, band: .fiveGHz) == nil)
+        #expect(converter.primaryCenterFrequencyMHz(channel: 196, band: .fiveGHz) == nil)
+    }
+
     @Test("Converts supported 6 GHz labels and special channel 2")
     func convertsSixGHzChannels() {
         #expect(converter.primaryCenterFrequencyMHz(channel: 1, band: .sixGHz) == 5955)
@@ -35,6 +42,12 @@ struct WiFiChannelFrequencyConverterTests {
         #expect(converter.channelNumber(centerFrequencyMHz: 5180, band: .fiveGHz) == 36)
         #expect(converter.channelNumber(centerFrequencyMHz: 5935, band: .sixGHz) == 2)
         #expect(converter.channelNumber(centerFrequencyMHz: 5960, band: .sixGHz) == nil)
+    }
+
+    @Test("Does not label 5 GHz wide centers as primary channels")
+    func doesNotLabelFiveGHzWideCentersAsPrimaryChannels() {
+        #expect(converter.channelNumber(centerFrequencyMHz: 5190, band: .fiveGHz) == nil)
+        #expect(converter.channelNumber(centerFrequencyMHz: 5210, band: .fiveGHz) == nil)
     }
 
     @Test("Rejects invalid channels")

@@ -111,6 +111,24 @@ struct AnalysisSurfaceModelTests {
         #expect(row.estimatedSignal(at: 2442.0) > row.estimatedSignal(at: 2446.0))
     }
 
+    @Test("Uses the same plateau fraction for points and estimated signal")
+    func usesSamePlateauFractionForPointsAndEstimatedSignal() {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Connected", rssi: -57, channel: 6, widthMHz: 40, isConnected: true)
+        ])
+
+        let row = model.channelOccupancy(for: .twoPointFourGHz)[0]
+        let points = row.footprintSegments[0].points(peakRSSI: row.visiblePeakRSSI)
+        let center = (row.channelDomain.lowerBound + row.channelDomain.upperBound) / 2
+        let halfWidth = (row.channelDomain.upperBound - row.channelDomain.lowerBound) / 2
+        let plateauHalfWidth = halfWidth * ChannelOccupancyModel.footprintPlateauFraction
+
+        #expect(points[1].x == center - plateauHalfWidth)
+        #expect(row.estimatedSignal(at: points[1].x) == points[1].y)
+        #expect(points[2].x == center + plateauHalfWidth)
+        #expect(row.estimatedSignal(at: points[2].x) == points[2].y)
+    }
+
     @Test("Keeps non-contiguous channel segments separate")
     func keepsNonContiguousChannelSegmentsSeparate() {
         let segments = [

@@ -210,6 +210,7 @@ public struct WiFiChannelSegmentBuilder: Sendable {
         guard
             segment.centerFrequencyMHz > 0,
             segment.widthMHz > 0,
+            segment.widthMHz.isMultiple(of: 2),
             let bandRange = validFrequencyRangeMHz(for: band)
         else {
             return false

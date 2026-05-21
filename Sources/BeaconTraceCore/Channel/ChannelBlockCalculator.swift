@@ -14,8 +14,7 @@ public struct ChannelBlockCalculator: Sendable {
             advertisedWidthMHz: normalizedWidth(widthMHz),
             dataSources: [.coreWLAN]
         ))
-        guard let segment = result.occupiedSegments.first else { return nil }
-        return Double(segment.frequencyRangeMHz.lowerBound)...Double(segment.frequencyRangeMHz.upperBound)
+        return Self.boundingBlock(for: result.occupiedSegments)
     }
 
     public func channelInfo(primary: Int, band: WiFiBand, widthMHz: Int?) -> ChannelInfo {
@@ -25,17 +24,25 @@ public struct ChannelBlockCalculator: Sendable {
             advertisedWidthMHz: normalizedWidth(widthMHz),
             dataSources: [.coreWLAN]
         ))
-        let segment = result.occupiedSegments.first
         return ChannelInfo(
             primary: primary,
             band: band,
             widthMHz: normalizedWidth(widthMHz),
-            block: segment.map {
-                Double($0.frequencyRangeMHz.lowerBound)...Double($0.frequencyRangeMHz.upperBound)
-            },
+            block: Self.boundingBlock(for: result.occupiedSegments),
             segments: result.occupiedSegments,
             uncertainty: result.uncertainty
         )
+    }
+
+    static func boundingBlock(for segments: [ChannelSegment]) -> ClosedRange<Double>? {
+        let ranges = segments.map(\.frequencyRangeMHz)
+        guard
+            let lower = ranges.map(\.lowerBound).min(),
+            let upper = ranges.map(\.upperBound).max()
+        else {
+            return nil
+        }
+        return Double(lower)...Double(upper)
     }
 
     private func normalizedWidth(_ widthMHz: Int?) -> Int? {

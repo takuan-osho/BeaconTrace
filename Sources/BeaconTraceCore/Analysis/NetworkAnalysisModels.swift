@@ -61,6 +61,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
 public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
     public static let noiseFloorRSSI = -95.0
     public static let chartCeilingRSSI = -35.0
+    public static let footprintPlateauFraction = 0.55
 
     public let id: NetworkObservationID
     public let displayName: String
@@ -132,7 +133,7 @@ public struct ChannelOccupancyModel: Identifiable, Equatable, Sendable {
             return Self.noiseFloorRSSI
         }
 
-        let plateauThreshold = 0.55
+        let plateauThreshold = Self.footprintPlateauFraction
         let strength = if normalizedDistance <= plateauThreshold {
             1.0
         } else {
@@ -179,7 +180,7 @@ public struct ChannelFootprintSegmentModel: Identifiable, Equatable, Sendable {
     public func points(peakRSSI: Double) -> [ChannelFootprintPoint] {
         let center = (domain.lowerBound + domain.upperBound) / 2
         let halfWidth = max(center - domain.lowerBound, 0.5)
-        let plateauHalfWidth = halfWidth * 0.55
+        let plateauHalfWidth = halfWidth * ChannelOccupancyModel.footprintPlateauFraction
         return [
             ChannelFootprintPoint(x: domain.lowerBound, y: ChannelOccupancyModel.noiseFloorRSSI),
             ChannelFootprintPoint(x: center - plateauHalfWidth, y: peakRSSI),

@@ -78,7 +78,7 @@ public enum SecurityPMFStatus: Equatable, Hashable, Sendable {
     case required
     case capableNotRequired
     case capable
-    case notAdvertised
+    case notCapable
     case unknown
 }
 
@@ -503,7 +503,7 @@ public struct SecurityInfo: Equatable, Sendable {
         case (true, nil):
             .capable
         case (false, false):
-            .notAdvertised
+            .notCapable
         case (nil, nil):
             nil
         default:
@@ -529,8 +529,8 @@ extension SecurityPMFStatus {
             "Capable, not required"
         case .capable:
             "Capable"
-        case .notAdvertised:
-            "Not advertised"
+        case .notCapable:
+            "Not capable"
         case .unknown:
             "Unknown"
         }

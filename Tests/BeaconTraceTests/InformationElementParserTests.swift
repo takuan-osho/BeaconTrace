@@ -116,6 +116,17 @@ struct InformationElementParserTests {
         #expect(security.isTransitionMode)
     }
 
+    @Test("Preserves RSN group cipher when WPA vendor IE follows RSN")
+    func preservesRSNGroupCipherWhenWPAVendorIEFollowsRSN() {
+        let data = rsnElement(groupCipherType: 4, akmTypes: [2]) + wpaVendorElement()
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpaWpa2Personal)
+        #expect(security.groupCipher == .ccmp)
+        #expect(security.detailLines.contains("Group cipher: CCMP-128"))
+    }
+
     @Test("Rejects malformed WPA vendor information element")
     func rejectsMalformedWPAVendorInformationElement() {
         let security = parser.parse(Data([221, 6, 0x00, 0x50, 0xf2, 0x01, 0x01, 0x00]))

@@ -131,7 +131,7 @@ when the absence itself matters to the user or developer.
 | Pairwise cipher | ペアワイズ暗号 | CCMP-128, GCMP-256, TKIP |
 | Group cipher | グループ暗号 | CCMP-128 |
 | Group management cipher | グループ管理暗号 | BIP-CMAC-128, BIP-GMAC-256 |
-| PMF | PMF | Required, Capable, Not advertised, Unknown |
+| PMF | PMF | Required, Capable, Not capable, Unknown |
 | Source | ソース | Beacon IE, Probe Response IE, CoreWLAN information elements, CoreWLAN fallback |
 | CoreWLAN classification | CoreWLAN分類 | WPA3 Personal, OWE Transition |
 | Advertised security | 広告セキュリティ | WPA2/WPA3-Personal, AKM PSK+SAE |
@@ -147,7 +147,7 @@ PMF value copy:
 | --- | --- |
 | Required | 必須 |
 | Capable | 対応 |
-| Not advertised | 広告なし |
+| Not capable | 非対応 |
 | Unknown | 不明 |
 
 ## Detail Examples

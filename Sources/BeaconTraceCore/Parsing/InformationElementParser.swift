@@ -137,7 +137,7 @@ public struct InformationElementParser: Sendable {
             hasRSNInformationElement: hasRSN,
             akmSuites: uniqueAKMSuites,
             pairwiseCiphers: uniquePairwiseCiphers,
-            groupCipher: groupCipher,
+            groupCipher: rsnGroupCipher ?? groupCipher,
             groupManagementCipher: groupManagementCipher,
             pmfCapable: pmfCapable,
             pmfRequired: pmfRequired,

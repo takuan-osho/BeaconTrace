@@ -106,7 +106,12 @@ public struct InformationElementParser: Sendable {
             pmfCapable: pmfCapable,
             pmfRequired: pmfRequired
         )
-        let kind = if malformed, !coreWLANClassifications.isEmpty {
+        let shouldFallbackToCoreWLAN = shouldFallbackToCoreWLAN(
+            hasSecurityInformationElement: hasWPA || hasRSN,
+            malformed: malformed,
+            coreWLANClassifications: coreWLANClassifications
+        )
+        let kind = if shouldFallbackToCoreWLAN {
             fallbackSecurityKind(from: coreWLANClassifications)
         } else {
             parsedKind
@@ -116,7 +121,7 @@ public struct InformationElementParser: Sendable {
             rawSuiteSelectors: uniqueRawSuiteSelectors,
             kind: kind
         )
-        let sourcePriority: [SecurityDataSource] = if malformed, !coreWLANClassifications.isEmpty {
+        let sourcePriority: [SecurityDataSource] = if shouldFallbackToCoreWLAN {
             [.coreWLANInformationElements, .coreWLAN]
         } else {
             [.coreWLANInformationElements]
@@ -152,6 +157,10 @@ public struct InformationElementParser: Sendable {
     ) {
         let bytes = Array(body)
         guard bytes.count >= 8 else {
+            return ([], [], nil, nil, nil, nil, [], true)
+        }
+
+        guard bytes[0] == 0x01, bytes[1] == 0x00 else {
             return ([], [], nil, nil, nil, nil, [], true)
         }
 
@@ -519,14 +528,33 @@ public struct InformationElementParser: Sendable {
         }
 
         if suiteSet.contains(.enterprise) {
-            return .wpa2Enterprise
+            return pmfCapable == true && pmfRequired == true ? .wpa3Enterprise : .wpa2Enterprise
         }
 
         if suiteSet.contains(.owe) {
-            return .owe
+            return pmfCapable == true && pmfRequired == true ? .owe : .unsupportedOrUnrecognizedRSN
         }
 
         return .unknown
+    }
+
+    private func shouldFallbackToCoreWLAN(
+        hasSecurityInformationElement: Bool,
+        malformed: Bool,
+        coreWLANClassifications: Set<CoreWlanSecurityClassification>
+    ) -> Bool {
+        guard !coreWLANClassifications.isEmpty else {
+            return false
+        }
+
+        if malformed {
+            return true
+        }
+
+        return !hasSecurityInformationElement
+            && coreWLANClassifications.contains { classification in
+                classification != .open && classification != .unknown
+            }
     }
 
     private func unique<T: Hashable>(_ values: [T]) -> [T] {

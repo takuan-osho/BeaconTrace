@@ -503,10 +503,10 @@ public struct InformationElementParser: Sendable {
             return .unsupportedOrUnrecognizedRSN
         }
 
-        if (suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise))
-            && (suiteSet.contains(.suiteB192) || suiteSet.contains(.enterpriseSHA256))
-            && pmfCapable == true
-            && pmfRequired == false {
+        if (suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise)),
+           suiteSet.contains(.enterpriseSHA256),
+           pmfCapable == true,
+           pmfRequired == false {
             return .wpa2Wpa3Enterprise
         }
 

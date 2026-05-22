@@ -11,6 +11,7 @@ struct SecurityKindTests {
             ("Enhanced Open", .owe),
             ("WPA-Personal", .wpaPersonal),
             ("WPA/WPA2-Personal", .wpaWpa2Personal),
+            ("WPA/WPA2-Enterprise", .wpaWpa2Enterprise),
             ("WPA2-Personal", .wpa2Personal),
             ("WPA2/WPA3-Personal", .wpa2Wpa3Personal),
             ("WPA3-Personal", .wpa3Personal),

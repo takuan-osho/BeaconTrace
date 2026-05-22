@@ -99,6 +99,13 @@ struct LocalizationFormattingTests {
             #expect(!localizedName.isEmpty)
             #expect(localizedName != "securityBadge\(badge)")
         }
+
+        #expect(localizedTemplate("securityBadgeLegacyWeak", locale: "en") == "Legacy / weak")
+        #expect(localizedTemplate("securityBadgeLegacyWeak", locale: "ja") == "レガシー / 弱い")
+        #expect(localizedTemplate("securityBadgeHighSecurity", locale: "en") == "High security")
+        #expect(localizedTemplate("securityBadgeHighSecurity", locale: "ja") == "高セキュリティ")
+        #expect(localizedTemplate("securityBadgeEncryptedNotAuthenticated", locale: "en") == "Encrypted, not authenticated")
+        #expect(localizedTemplate("securityBadgeEncryptedNotAuthenticated", locale: "ja") == "暗号化あり・認証なし")
     }
 
     private func assertFormatted(_ value: String, contains fragments: [String]) {
@@ -131,6 +138,7 @@ struct LocalizationFormattingTests {
             .owe,
             .wpaPersonal,
             .wpaWpa2Personal,
+            .wpaWpa2Enterprise,
             .wpa2Personal,
             .wpa2Wpa3Personal,
             .wpa3Personal,

@@ -90,6 +90,7 @@ struct CSVExportServiceTests {
             .owe,
             .wpaPersonal,
             .wpaWpa2Personal,
+            .wpaWpa2Enterprise,
             .wpa2Personal,
             .wpa2Wpa3Personal,
             .wpa3Personal,

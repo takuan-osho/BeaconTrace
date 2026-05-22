@@ -131,6 +131,7 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
     case owe
     case wpaPersonal
     case wpaWpa2Personal
+    case wpaWpa2Enterprise
     case wpa2Personal
     case wpa2Wpa3Personal
     case wpa3Personal
@@ -157,6 +158,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             self = .wpaPersonal
         case "WPA/WPA2-Personal":
             self = .wpaWpa2Personal
+        case "WPA/WPA2-Enterprise":
+            self = .wpaWpa2Enterprise
         case "WPA2-Personal":
             self = .wpa2Personal
         case "WPA2/WPA3-Personal":
@@ -194,6 +197,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             "WPA-Personal"
         case .wpaWpa2Personal:
             "WPA/WPA2-Personal"
+        case .wpaWpa2Enterprise:
+            "WPA/WPA2-Enterprise"
         case .wpa2Personal:
             "WPA2-Personal"
         case .wpa2Wpa3Personal:
@@ -231,28 +236,30 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             3
         case .wpaWpa2Personal:
             4
-        case .wpa2Personal:
+        case .wpaWpa2Enterprise:
             5
-        case .wpa2Wpa3Personal:
+        case .wpa2Personal:
             6
-        case .wpa3Personal:
+        case .wpa2Wpa3Personal:
             7
-        case .wpa2Enterprise:
+        case .wpa3Personal:
             8
-        case .wpa2Wpa3Enterprise:
+        case .wpa2Enterprise:
             9
-        case .wpa3Enterprise:
+        case .wpa2Wpa3Enterprise:
             10
-        case .wpa3Enterprise192Bit:
+        case .wpa3Enterprise:
             11
-        case .enhancedOpenTransition:
+        case .wpa3Enterprise192Bit:
             12
-        case .unsupportedOrUnrecognizedRSN:
+        case .enhancedOpenTransition:
             13
-        case .unknown:
+        case .unsupportedOrUnrecognizedRSN:
             14
-        case .legacy:
+        case .unknown:
             15
+        case .legacy:
+            16
         }
     }
 

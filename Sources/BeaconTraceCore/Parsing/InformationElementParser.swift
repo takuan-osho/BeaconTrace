@@ -68,8 +68,14 @@ public struct InformationElementParser: Sendable {
                 pmfCapable = parsed.pmfCapable ?? pmfCapable
                 pmfRequired = parsed.pmfRequired ?? pmfRequired
                 rawSuiteSelectors.append(contentsOf: parsed.rawSuiteSelectors)
-            } else if elementID == 221, isWPAInformationElement(body) {
+            } else if elementID == 221, hasWPAOUIAndType(body) {
                 hasWPA = true
+                let parsed = parseWPA(body)
+                malformed = malformed || parsed.malformed
+                akmSuites.append(contentsOf: parsed.akmSuites)
+                pairwiseCiphers.append(contentsOf: parsed.pairwiseCiphers)
+                groupCipher = parsed.groupCipher ?? groupCipher
+                rawSuiteSelectors.append(contentsOf: parsed.rawSuiteSelectors)
             }
 
             offset = bodyEnd
@@ -191,6 +197,8 @@ public struct InformationElementParser: Sendable {
             pmfRequired = capabilities & (1 << 6) != 0
             pmfCapable = capabilities & (1 << 7) != 0
             index += 2
+        } else if index < bytes.count {
+            return (akmSuites, pairwiseCiphers, groupCipher, nil, nil, nil, rawSuiteSelectors, true)
         }
 
         var groupManagementCipher: CipherSuite?
@@ -212,12 +220,37 @@ public struct InformationElementParser: Sendable {
             }
 
             index += pmkidCount * 16
+        } else if index < bytes.count {
+            return (
+                akmSuites,
+                pairwiseCiphers,
+                groupCipher,
+                nil,
+                pmfCapable,
+                pmfRequired,
+                rawSuiteSelectors,
+                true
+            )
         }
 
         if index + 4 <= bytes.count {
             let selector = ArraySlice(bytes[index..<index + 4])
             groupManagementCipher = cipherSuite(selector)
             appendUnknownSelector(selector, role: .groupManagementCipher, to: &rawSuiteSelectors)
+            index += 4
+        }
+
+        if index < bytes.count {
+            return (
+                akmSuites,
+                pairwiseCiphers,
+                groupCipher,
+                groupManagementCipher,
+                pmfCapable,
+                pmfRequired,
+                rawSuiteSelectors,
+                true
+            )
         }
 
         return (
@@ -232,7 +265,72 @@ public struct InformationElementParser: Sendable {
         )
     }
 
-    private func isWPAInformationElement(_ body: Data.SubSequence) -> Bool {
+    private func parseWPA(_ body: Data.SubSequence) -> (
+        akmSuites: [AKMSuite],
+        pairwiseCiphers: [CipherSuite],
+        groupCipher: CipherSuite?,
+        rawSuiteSelectors: [RawSuiteSelector],
+        malformed: Bool
+    ) {
+        let bytes = Array(body)
+        guard bytes.count >= 12 else {
+            return ([], [], nil, [], true)
+        }
+
+        guard bytes[4] == 0x01, bytes[5] == 0x00 else {
+            return ([], [], nil, [], true)
+        }
+
+        var index = 6
+        var pairwiseCiphers: [CipherSuite] = []
+        var akmSuites: [AKMSuite] = []
+        var rawSuiteSelectors: [RawSuiteSelector] = []
+
+        let groupCipherSelector = ArraySlice(bytes[index..<index + 4])
+        let groupCipher = wpaCipherSuite(groupCipherSelector)
+        appendUnknownWPASelector(groupCipherSelector, role: .groupCipher, to: &rawSuiteSelectors)
+        index += 4
+
+        guard index + 2 <= bytes.count else {
+            return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, true)
+        }
+
+        let pairwiseCount = Int(bytes[index]) | (Int(bytes[index + 1]) << 8)
+        index += 2
+
+        guard index + pairwiseCount * 4 <= bytes.count else {
+            return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, true)
+        }
+
+        for _ in 0..<pairwiseCount {
+            let selector = ArraySlice(bytes[index..<index + 4])
+            pairwiseCiphers.append(wpaCipherSuite(selector))
+            appendUnknownWPASelector(selector, role: .pairwiseCipher, to: &rawSuiteSelectors)
+            index += 4
+        }
+
+        guard index + 2 <= bytes.count else {
+            return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, true)
+        }
+
+        let akmCount = Int(bytes[index]) | (Int(bytes[index + 1]) << 8)
+        index += 2
+
+        guard index + akmCount * 4 <= bytes.count else {
+            return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, true)
+        }
+
+        for _ in 0..<akmCount {
+            let selector = ArraySlice(bytes[index..<index + 4])
+            akmSuites.append(wpaAKMSuite(selector))
+            appendUnknownWPASelector(selector, role: .akm, to: &rawSuiteSelectors)
+            index += 4
+        }
+
+        return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, false)
+    }
+
+    private func hasWPAOUIAndType(_ body: Data.SubSequence) -> Bool {
         let bytes = Array(body)
         return bytes.count >= 4
             && bytes[0] == 0x00
@@ -285,6 +383,36 @@ public struct InformationElementParser: Sendable {
         }
     }
 
+    private func wpaAKMSuite(_ bytes: ArraySlice<UInt8>) -> AKMSuite {
+        guard bytes.count == 4, hasWPAOUI(bytes) else {
+            return .unknown
+        }
+
+        switch bytes.last {
+        case 1:
+            return .enterprise
+        case 2:
+            return .psk
+        default:
+            return .unknown
+        }
+    }
+
+    private func wpaCipherSuite(_ bytes: ArraySlice<UInt8>) -> CipherSuite {
+        guard bytes.count == 4, hasWPAOUI(bytes) else {
+            return .unknown
+        }
+
+        switch bytes.last {
+        case 2:
+            return .tkip
+        case 4:
+            return .ccmp
+        default:
+            return .unknown
+        }
+    }
+
     private func securityKind(
         hasWPA: Bool,
         hasRSN: Bool,
@@ -302,7 +430,7 @@ public struct InformationElementParser: Sendable {
 
         if hasWPA {
             guard hasRSN else {
-                return .wpaPersonal
+                return Set(akmSuites).contains(.enterprise) ? .wpa2Enterprise : .wpaPersonal
             }
 
             let rsnKind = securityKind(
@@ -317,7 +445,15 @@ public struct InformationElementParser: Sendable {
                 pmfRequired: pmfRequired
             )
 
-            return rsnKind == .wpa2Personal ? .wpaWpa2Personal : rsnKind
+            if rsnKind == .wpa2Personal {
+                return .wpaWpa2Personal
+            }
+
+            if rsnKind == .wpa2Enterprise {
+                return .wpaWpa2Enterprise
+            }
+
+            return rsnKind
         }
 
         guard hasRSN else {
@@ -325,6 +461,10 @@ public struct InformationElementParser: Sendable {
         }
 
         let suiteSet = Set(akmSuites)
+        if suiteSet.contains(.owe), suiteSet.count > 1 {
+            return .unsupportedOrUnrecognizedRSN
+        }
+
         if suiteSet.contains(.enterprise), suiteSet.contains(.suiteB192), pmfCapable == true, pmfRequired == false {
             return .wpa2Wpa3Enterprise
         }
@@ -428,6 +568,14 @@ public struct InformationElementParser: Sendable {
             return .wpa3Personal
         }
 
+        if classifications.contains(.wpaEnterpriseMixed) {
+            return .wpaWpa2Enterprise
+        }
+
+        if classifications.contains(.wpaPersonalMixed) {
+            return .wpaWpa2Personal
+        }
+
         if classifications.contains(.wpa2Enterprise) || classifications.contains(.wpaEnterprise) {
             return .wpa2Enterprise
         }
@@ -475,5 +623,38 @@ public struct InformationElementParser: Sendable {
             && bytes[bytes.startIndex] == 0x00
             && bytes[bytes.index(bytes.startIndex, offsetBy: 1)] == 0x0f
             && bytes[bytes.index(bytes.startIndex, offsetBy: 2)] == 0xac
+    }
+
+    private func appendUnknownWPASelector(
+        _ selector: ArraySlice<UInt8>,
+        role: SuiteSelectorRole,
+        to rawSuiteSelectors: inout [RawSuiteSelector]
+    ) {
+        guard selector.count == 4, selector.last != nil else {
+            return
+        }
+
+        if role == .akm {
+            guard wpaAKMSuite(selector) == .unknown else {
+                return
+            }
+        } else {
+            guard wpaCipherSuite(selector) == .unknown else {
+                return
+            }
+        }
+
+        rawSuiteSelectors.append(RawSuiteSelector(
+            oui: Array(selector.prefix(3)),
+            suiteType: selector[selector.index(selector.startIndex, offsetBy: 3)],
+            role: role
+        ))
+    }
+
+    private func hasWPAOUI(_ bytes: ArraySlice<UInt8>) -> Bool {
+        bytes.count == 4
+            && bytes[bytes.startIndex] == 0x00
+            && bytes[bytes.index(bytes.startIndex, offsetBy: 1)] == 0x50
+            && bytes[bytes.index(bytes.startIndex, offsetBy: 2)] == 0xf2
     }
 }

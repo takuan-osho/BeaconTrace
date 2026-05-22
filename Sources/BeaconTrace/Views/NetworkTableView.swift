@@ -62,14 +62,15 @@ struct NetworkTableView: View {
 
             TableColumn(L10n.string(.bssid), value: \.bssid) { row in
                 let bssidDisplayName = L10n.bssidDisplayName(row.bssid)
-                let accessibilityValue = privacyContext.mode == .privacy
-                    ? L10n.privacyBSSIDAccessibilityValue(row.bssid)
-                    : bssidDisplayName
+                let accessibilityHint = privacyContext.mode == .privacy
+                    ? L10n.string(.privacyBSSIDRedactedDescription)
+                    : ""
                 Text(bssidDisplayName)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .help(accessibilityValue)
-                    .accessibilityValue(accessibilityValue)
+                    .help(accessibilityHint.isEmpty ? bssidDisplayName : accessibilityHint)
+                    .accessibilityValue(bssidDisplayName)
+                    .accessibilityHint(accessibilityHint)
             }
             .width(min: 130, ideal: 150, max: 190)
 
@@ -113,10 +114,10 @@ struct NetworkTableView: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
-                .help([securityName, securityBadge, row.securityDetailText].joined(separator: "\n"))
+                .help([securityName, securityBadge].joined(separator: "\n"))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(securityName)
-                .accessibilityValue([securityBadge, row.securityDetailText].joined(separator: "\n"))
+                .accessibilityValue(securityBadge)
             }
             .width(min: 160, ideal: 190, max: 260)
 

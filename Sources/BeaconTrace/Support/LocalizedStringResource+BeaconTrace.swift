@@ -184,6 +184,8 @@ enum L10n {
             string(.beaconTrace("securityWpaPersonal", defaultValue: "WPA-Personal"))
         case .wpaWpa2Personal:
             string(.beaconTrace("securityWpaWpa2Personal", defaultValue: "WPA/WPA2-Personal"))
+        case .wpaWpa2Enterprise:
+            string(.beaconTrace("securityWpaWpa2Enterprise", defaultValue: "WPA/WPA2-Enterprise"))
         case .wpa2Personal:
             string(.beaconTrace("securityWpa2Personal", defaultValue: "WPA2-Personal"))
         case .wpa3Personal:

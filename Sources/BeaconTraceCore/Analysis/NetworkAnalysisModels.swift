@@ -71,7 +71,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
             return .insecure
         case .insecureLegacySecurity:
             return .insecure
-        case .wpaPersonal, .wpaWpa2Personal:
+        case .wpaPersonal, .wpaWpa2Personal, .wpaWpa2Enterprise:
             return .legacy
         case .wpa2Personal, .wpa2Enterprise:
             return .standard

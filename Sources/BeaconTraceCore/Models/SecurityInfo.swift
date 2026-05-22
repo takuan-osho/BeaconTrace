@@ -130,6 +130,7 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
     case insecureLegacySecurity
     case owe
     case wpaPersonal
+    case wpaEnterprise
     case wpaWpa2Personal
     case wpaWpa2Enterprise
     case wpa2Personal
@@ -156,6 +157,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             self = .owe
         case "WPA-Personal":
             self = .wpaPersonal
+        case "WPA-Enterprise":
+            self = .wpaEnterprise
         case "WPA/WPA2-Personal":
             self = .wpaWpa2Personal
         case "WPA/WPA2-Enterprise":
@@ -195,6 +198,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             "Enhanced Open"
         case .wpaPersonal:
             "WPA-Personal"
+        case .wpaEnterprise:
+            "WPA-Enterprise"
         case .wpaWpa2Personal:
             "WPA/WPA2-Personal"
         case .wpaWpa2Enterprise:
@@ -234,32 +239,34 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             2
         case .wpaPersonal:
             3
-        case .wpaWpa2Personal:
+        case .wpaEnterprise:
             4
-        case .wpaWpa2Enterprise:
+        case .wpaWpa2Personal:
             5
-        case .wpa2Personal:
+        case .wpaWpa2Enterprise:
             6
-        case .wpa2Wpa3Personal:
+        case .wpa2Personal:
             7
-        case .wpa3Personal:
+        case .wpa2Wpa3Personal:
             8
-        case .wpa2Enterprise:
+        case .wpa3Personal:
             9
-        case .wpa2Wpa3Enterprise:
+        case .wpa2Enterprise:
             10
-        case .wpa3Enterprise:
+        case .wpa2Wpa3Enterprise:
             11
-        case .wpa3Enterprise192Bit:
+        case .wpa3Enterprise:
             12
-        case .enhancedOpenTransition:
+        case .wpa3Enterprise192Bit:
             13
-        case .unsupportedOrUnrecognizedRSN:
+        case .enhancedOpenTransition:
             14
-        case .unknown:
+        case .unsupportedOrUnrecognizedRSN:
             15
-        case .legacy:
+        case .unknown:
             16
+        case .legacy:
+            17
         }
     }
 

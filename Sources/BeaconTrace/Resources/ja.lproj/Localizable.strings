@@ -89,7 +89,8 @@
 "securityInsecureLegacy" = "安全ではないレガシーセキュリティ";
 "securityOpen" = "オープン";
 "securityOwe" = "Enhanced Open（暗号化あり・認証なし）";
-"securityUnknown" = "不明";
+"securityUnknown" = "不明なセキュリティ";
+"securityWpaEnterprise" = "WPA-エンタープライズ";
 "securityUnsupportedRSN" = "未対応または未認識のRSN";
 "securityWpa2Enterprise" = "WPA2-エンタープライズ";
 "securityWpa2Personal" = "WPA2-パーソナル";

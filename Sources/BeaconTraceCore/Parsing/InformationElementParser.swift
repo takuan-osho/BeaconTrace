@@ -33,7 +33,11 @@ public struct InformationElementParser: Sendable {
         var malformed = false
         var akmSuites: [AKMSuite] = []
         var pairwiseCiphers: [CipherSuite] = []
+        var rsnAKMSuites: [AKMSuite] = []
+        var rsnPairwiseCiphers: [CipherSuite] = []
+        var wpaAKMSuites: [AKMSuite] = []
         var groupCipher: CipherSuite?
+        var rsnGroupCipher: CipherSuite?
         var groupManagementCipher: CipherSuite?
         var pmfCapable: Bool?
         var pmfRequired: Bool?
@@ -63,7 +67,10 @@ public struct InformationElementParser: Sendable {
                 malformed = malformed || parsed.malformed
                 akmSuites.append(contentsOf: parsed.akmSuites)
                 pairwiseCiphers.append(contentsOf: parsed.pairwiseCiphers)
+                rsnAKMSuites.append(contentsOf: parsed.akmSuites)
+                rsnPairwiseCiphers.append(contentsOf: parsed.pairwiseCiphers)
                 groupCipher = parsed.groupCipher ?? groupCipher
+                rsnGroupCipher = parsed.groupCipher ?? rsnGroupCipher
                 groupManagementCipher = parsed.groupManagementCipher ?? groupManagementCipher
                 pmfCapable = parsed.pmfCapable ?? pmfCapable
                 pmfRequired = parsed.pmfRequired ?? pmfRequired
@@ -74,6 +81,7 @@ public struct InformationElementParser: Sendable {
                 malformed = malformed || parsed.malformed
                 akmSuites.append(contentsOf: parsed.akmSuites)
                 pairwiseCiphers.append(contentsOf: parsed.pairwiseCiphers)
+                wpaAKMSuites.append(contentsOf: parsed.akmSuites)
                 groupCipher = parsed.groupCipher ?? groupCipher
                 rawSuiteSelectors.append(contentsOf: parsed.rawSuiteSelectors)
             }
@@ -89,8 +97,11 @@ public struct InformationElementParser: Sendable {
             hasRSN: hasRSN,
             malformed: malformed,
             akmSuites: uniqueAKMSuites,
+            rsnAKMSuites: unique(rsnAKMSuites),
+            wpaAKMSuites: unique(wpaAKMSuites),
             pairwiseCiphers: uniquePairwiseCiphers,
-            groupCipher: groupCipher,
+            rsnPairwiseCiphers: unique(rsnPairwiseCiphers),
+            groupCipher: rsnGroupCipher ?? groupCipher,
             groupManagementCipher: groupManagementCipher,
             pmfCapable: pmfCapable,
             pmfRequired: pmfRequired
@@ -327,6 +338,10 @@ public struct InformationElementParser: Sendable {
             index += 4
         }
 
+        guard index == bytes.count else {
+            return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, true)
+        }
+
         return (akmSuites, pairwiseCiphers, groupCipher, rawSuiteSelectors, false)
     }
 
@@ -418,7 +433,10 @@ public struct InformationElementParser: Sendable {
         hasRSN: Bool,
         malformed: Bool,
         akmSuites: [AKMSuite],
+        rsnAKMSuites: [AKMSuite],
+        wpaAKMSuites: [AKMSuite],
         pairwiseCiphers: [CipherSuite],
+        rsnPairwiseCiphers: [CipherSuite],
         groupCipher: CipherSuite?,
         groupManagementCipher: CipherSuite?,
         pmfCapable: Bool?,
@@ -430,15 +448,18 @@ public struct InformationElementParser: Sendable {
 
         if hasWPA {
             guard hasRSN else {
-                return Set(akmSuites).contains(.enterprise) ? .wpa2Enterprise : .wpaPersonal
+                return Set(wpaAKMSuites).contains(.enterprise) ? .wpaEnterprise : .wpaPersonal
             }
 
             let rsnKind = securityKind(
                 hasWPA: false,
                 hasRSN: true,
                 malformed: false,
-                akmSuites: akmSuites,
-                pairwiseCiphers: pairwiseCiphers,
+                akmSuites: rsnAKMSuites,
+                rsnAKMSuites: rsnAKMSuites,
+                wpaAKMSuites: [],
+                pairwiseCiphers: rsnPairwiseCiphers,
+                rsnPairwiseCiphers: rsnPairwiseCiphers,
                 groupCipher: groupCipher,
                 groupManagementCipher: groupManagementCipher,
                 pmfCapable: pmfCapable,
@@ -576,8 +597,12 @@ public struct InformationElementParser: Sendable {
             return .wpaWpa2Personal
         }
 
-        if classifications.contains(.wpa2Enterprise) || classifications.contains(.wpaEnterprise) {
+        if classifications.contains(.wpa2Enterprise) {
             return .wpa2Enterprise
+        }
+
+        if classifications.contains(.wpaEnterprise) {
+            return .wpaEnterprise
         }
 
         if classifications.contains(.wpa2Personal) {

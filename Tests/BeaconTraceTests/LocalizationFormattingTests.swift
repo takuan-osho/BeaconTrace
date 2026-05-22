@@ -89,6 +89,8 @@ struct LocalizationFormattingTests {
         }
 
         #expect(L10n.securityDisplayName(.legacy("Custom-Security")) == "Custom-Security")
+        #expect(localizedTemplate("securityUnknown", locale: "en") == "Unknown Security")
+        #expect(localizedTemplate("securityUnknown", locale: "ja") == "不明なセキュリティ")
     }
 
     @Test("Localizes every security badge")
@@ -137,6 +139,7 @@ struct LocalizationFormattingTests {
             .insecureLegacySecurity,
             .owe,
             .wpaPersonal,
+            .wpaEnterprise,
             .wpaWpa2Personal,
             .wpaWpa2Enterprise,
             .wpa2Personal,

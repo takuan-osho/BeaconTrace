@@ -283,6 +283,28 @@ struct AnalysisSurfaceModelTests {
         #expect(row.securityDetailText.localizedStandardContains("Raw selector: 00-0F-AC:99"))
     }
 
+    @Test("Marks TKIP security rows as legacy weak")
+    func marksTKIPSecurityRowsAsLegacyWeak() throws {
+        let model = AnalysisSurfaceModel(networks: [
+            network(
+                ssid: "Mixed Enterprise",
+                rssi: -40,
+                channel: 36,
+                securityInfo: SecurityInfo(
+                    kind: .wpaWpa2Enterprise,
+                    hasWPAInformationElement: true,
+                    hasRSNInformationElement: true,
+                    akmSuites: [.enterprise],
+                    pairwiseCiphers: [.tkip, .ccmp]
+                )
+            )
+        ])
+
+        let row = try #require(model.signalRows.first)
+
+        #expect(row.securityBadge == .legacyWeak)
+    }
+
     @Test("Distinguishes literal hidden SSIDs from placeholders")
     func distinguishesLiteralHiddenSSIDFromPlaceholders() {
         let literalHiddenSSID = network(ssid: "(hidden)", rssi: -60, channel: 1)

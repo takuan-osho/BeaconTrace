@@ -41,6 +41,15 @@ struct InformationElementParserTests {
         #expect(security.pairwiseCiphers == [.tkip])
     }
 
+    @Test("Classifies WPA enterprise vendor information element")
+    func classifiesWPAEnterprise() {
+        let security = parser.parse(wpaVendorElement(akmType: 1))
+
+        #expect(security.kind == .wpaEnterprise)
+        #expect(security.displayName == "WPA-Enterprise")
+        #expect(security.akmSuites == [.enterprise])
+    }
+
     @Test("Classifies mixed WPA and WPA2 personal")
     func classifiesMixedWPAAndWPA2Personal() {
         let data = wpaVendorElement() + rsnElement(akmTypes: [2])
@@ -103,6 +112,15 @@ struct InformationElementParserTests {
         #expect(security.warnings.contains(.malformedInformationElement))
     }
 
+    @Test("Rejects WPA vendor information element trailing bytes")
+    func rejectsWPAVendorInformationElementTrailingBytes() {
+        let security = parser.parse(wpaVendorElement(trailingBytes: [0xff]))
+
+        #expect(security.kind == .unknown)
+        #expect(security.hasWPAInformationElement)
+        #expect(security.warnings.contains(.malformedInformationElement))
+    }
+
     @Test("Rejects unsupported WPA vendor version")
     func rejectsUnsupportedWPAVendorVersion() {
         let security = parser.parse(wpaVendorElement(version: 2))
@@ -154,6 +172,17 @@ struct InformationElementParserTests {
         #expect(security.kind == .wpaWpa2Enterprise)
         #expect(security.displayName == "WPA/WPA2-Enterprise")
         #expect(security.pairwiseCiphers.contains(.tkip))
+    }
+
+    @Test("Classifies mixed WPA personal and WPA2 enterprise from RSN evidence")
+    func classifiesMixedWPAPersonalAndWPA2EnterpriseFromRSNEvidence() {
+        let data = wpaVendorElement(akmType: 2) + rsnElement(akmTypes: [1])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpaWpa2Enterprise)
+        #expect(security.akmSuites.contains(.psk))
+        #expect(security.akmSuites.contains(.enterprise))
     }
 
     @Test("Classifies WPA2 WPA3 enterprise transition RSN")
@@ -235,6 +264,29 @@ struct InformationElementParserTests {
             pmfRequired: true,
             pmkidCountOverride: 1,
             pmkids: []
+        )
+
+        let security = parser.parse(data, coreWLANClassifications: [.wpa3Enterprise])
+
+        #expect(security.kind == .wpa3Enterprise)
+        #expect(security.warnings.contains(.malformedInformationElement))
+    }
+
+    @Test("Marks same RSN capability tail as malformed")
+    func marksSameRSNCapabilityTailAsMalformed() {
+        let data = element(rsnElement(akmTypes: [2]), appendingBodyTail: [0x80])
+
+        let security = parser.parse(data, coreWLANClassifications: [.wpa2Personal])
+
+        #expect(security.kind == .wpa2Personal)
+        #expect(security.warnings.contains(.malformedInformationElement))
+    }
+
+    @Test("Marks same RSN group management tail as malformed")
+    func marksSameRSNGroupManagementTailAsMalformed() {
+        let data = element(
+            rsnElement(akmTypes: [12], pmfCapable: true, pmfRequired: true, pmkidCountOverride: 0),
+            appendingBodyTail: [0x00, 0x0f, 0xac]
         )
 
         let security = parser.parse(data, coreWLANClassifications: [.wpa3Enterprise])
@@ -373,6 +425,7 @@ struct InformationElementParserTests {
     func fallsBackToCoreWLANMixedClassifications() {
         #expect(parser.parse(nil, coreWLANClassifications: [.wpaPersonalMixed]).kind == .wpaWpa2Personal)
         #expect(parser.parse(nil, coreWLANClassifications: [.wpaEnterpriseMixed]).kind == .wpaWpa2Enterprise)
+        #expect(parser.parse(nil, coreWLANClassifications: [.wpaEnterprise]).kind == .wpaEnterprise)
     }
 
     private func rsnElement(
@@ -438,7 +491,12 @@ struct InformationElementParserTests {
         return Data([48, UInt8(body.count)] + body)
     }
 
-    private func wpaVendorElement(version: UInt8 = 1, akmType: UInt8 = 2, pairwiseCipherType: UInt8 = 2) -> Data {
+    private func wpaVendorElement(
+        version: UInt8 = 1,
+        akmType: UInt8 = 2,
+        pairwiseCipherType: UInt8 = 2,
+        trailingBytes: [UInt8] = []
+    ) -> Data {
         let body: [UInt8] = [
             0x00, 0x50, 0xf2, 0x01,
             version, 0x00,
@@ -447,8 +505,15 @@ struct InformationElementParserTests {
             0x00, 0x50, 0xf2, pairwiseCipherType,
             0x01, 0x00,
             0x00, 0x50, 0xf2, akmType
-        ]
+        ] + trailingBytes
         return Data([221, UInt8(body.count)] + body)
+    }
+
+    private func element(_ element: Data, appendingBodyTail tail: [UInt8]) -> Data {
+        var bytes = Array(element)
+        bytes[1] += UInt8(tail.count)
+        bytes.append(contentsOf: tail)
+        return Data(bytes)
     }
 
     private func appendPMKIDs(to body: inout [UInt8], countOverride: Int?, pmkids: [[UInt8]]) {

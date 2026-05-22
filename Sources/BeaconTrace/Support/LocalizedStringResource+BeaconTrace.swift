@@ -241,6 +241,17 @@ enum L10n {
         }
     }
 
+    static func securitySourceBadgeDisplayName(_ source: SecurityDataSource) -> String {
+        switch source {
+        case .coreWLANInformationElements:
+            string(.beaconTrace("securitySourceBadgeBeacon", defaultValue: "Beacon"))
+        case .coreWLAN:
+            string(.beaconTrace("securitySourceBadgeMacOS", defaultValue: "macOS"))
+        case .derived:
+            string(.beaconTrace("securitySourceBadgeDerived", defaultValue: "Derived"))
+        }
+    }
+
     static func securityDetailAccessibilityText(_ evidence: [SecurityDetailEvidence]) -> String {
         evidence.map(securityDetailLine).joined(separator: "\n")
     }

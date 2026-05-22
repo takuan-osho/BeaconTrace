@@ -107,6 +107,9 @@
 "securityPMFNotAdvertised" = "Not advertised";
 "securityPMFRequired" = "Required";
 "securityPMFUnknown" = "Unknown";
+"securitySourceBadgeBeacon" = "Beacon";
+"securitySourceBadgeDerived" = "Derived";
+"securitySourceBadgeMacOS" = "macOS";
 "securitySourceCoreWLAN" = "CoreWLAN fallback";
 "securitySourceCoreWLANInformationElements" = "CoreWLAN information elements";
 "securitySourceDerived" = "Derived";

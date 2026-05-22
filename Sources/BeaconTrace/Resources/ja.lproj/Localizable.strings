@@ -107,6 +107,9 @@
 "securityPMFNotAdvertised" = "広告なし";
 "securityPMFRequired" = "必須";
 "securityPMFUnknown" = "不明";
+"securitySourceBadgeBeacon" = "Beacon解析";
+"securitySourceBadgeDerived" = "推定";
+"securitySourceBadgeMacOS" = "macOS";
 "securitySourceCoreWLAN" = "CoreWLAN フォールバック";
 "securitySourceCoreWLANInformationElements" = "CoreWLAN 情報要素";
 "securitySourceDerived" = "推定";

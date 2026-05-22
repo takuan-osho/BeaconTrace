@@ -352,6 +352,18 @@ public struct SecurityInfo: Equatable, Sendable {
         kind.displayName
     }
 
+    public var displaySource: SecurityDataSource {
+        if sourcePriority.contains(.coreWLAN) {
+            return .coreWLAN
+        }
+
+        if sourcePriority.contains(.coreWLANInformationElements) {
+            return .coreWLANInformationElements
+        }
+
+        return .derived
+    }
+
     public var detailLines: [String] {
         detailEvidence.map(\.englishDescription)
     }
@@ -504,15 +516,7 @@ public struct SecurityInfo: Equatable, Sendable {
     }
 
     private var source: SecurityDataSource? {
-        if sourcePriority.contains(.coreWLAN) {
-            return .coreWLAN
-        }
-
-        if sourcePriority.contains(.coreWLANInformationElements) {
-            return .coreWLANInformationElements
-        }
-
-        return nil
+        displaySource == .derived ? nil : displaySource
     }
 }
 

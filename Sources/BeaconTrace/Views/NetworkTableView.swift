@@ -102,6 +102,7 @@ struct NetworkTableView: View {
             TableColumn(L10n.string(.security), value: \.securitySortValue) { row in
                 let securityName = L10n.securityDisplayName(row.security)
                 let securityBadge = L10n.securityBadgeDisplayName(row.securityBadge)
+                let securitySource = L10n.securitySourceBadgeDisplayName(row.securitySource)
                 let securityDetail = L10n.securityTableDetailAccessibilityText(row.securityDetailEvidence)
                 let securityAccessibilityValue = L10n.securityAccessibilityValue(
                     badge: row.securityBadge,
@@ -115,14 +116,18 @@ struct NetworkTableView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
+                    Text(securitySource)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
-                .help([securityName, securityBadge, securityDetail].joined(separator: "\n"))
+                .help([securityName, securityBadge, securitySource, securityDetail].joined(separator: "\n"))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(securityName)
-                .accessibilityValue(securityAccessibilityValue)
+                .accessibilityValue([securityAccessibilityValue, securitySource].joined(separator: ", "))
                 .accessibilityHint(securityDetail)
             }
             .width(min: 190, ideal: 230, max: 320)

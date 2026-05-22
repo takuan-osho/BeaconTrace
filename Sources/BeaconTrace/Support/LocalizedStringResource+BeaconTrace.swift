@@ -178,6 +178,8 @@ enum L10n {
         switch kind {
         case .open:
             string(.beaconTrace("securityOpen", defaultValue: "Open"))
+        case .insecureLegacySecurity:
+            string(.beaconTrace("securityInsecureLegacy", defaultValue: "Insecure legacy security"))
         case .wpaPersonal:
             string(.beaconTrace("securityWpaPersonal", defaultValue: "WPA-Personal"))
         case .wpaWpa2Personal:
@@ -190,6 +192,8 @@ enum L10n {
             string(.beaconTrace("securityWpa2Wpa3Personal", defaultValue: "WPA2/WPA3-Personal"))
         case .wpa2Enterprise:
             string(.beaconTrace("securityWpa2Enterprise", defaultValue: "WPA2-Enterprise"))
+        case .wpa2Wpa3Enterprise:
+            string(.beaconTrace("securityWpa2Wpa3Enterprise", defaultValue: "WPA2/WPA3-Enterprise"))
         case .wpa3Enterprise:
             string(.beaconTrace("securityWpa3Enterprise", defaultValue: "WPA3-Enterprise"))
         case .wpa3Enterprise192Bit:
@@ -204,6 +208,32 @@ enum L10n {
             string(.beaconTrace("securityUnknown", defaultValue: "Unknown"))
         case let .legacy(displayName):
             displayName
+        }
+    }
+
+    static func securityBadgeDisplayName(_ badge: SecurityBadge) -> String {
+        switch badge {
+        case .insecure:
+            string(.beaconTrace("securityBadgeInsecure", defaultValue: "Insecure"))
+        case .legacy:
+            string(.beaconTrace("securityBadgeLegacy", defaultValue: "Legacy"))
+        case .legacyWeak:
+            string(.beaconTrace("securityBadgeLegacyWeak", defaultValue: "Legacy / weak"))
+        case .standard:
+            string(.beaconTrace("securityBadgeStandard", defaultValue: "Standard"))
+        case .compatibilityMode:
+            string(.beaconTrace("securityBadgeCompatibilityMode", defaultValue: "Compatibility mode"))
+        case .strong:
+            string(.beaconTrace("securityBadgeStrong", defaultValue: "Strong"))
+        case .highSecurity:
+            string(.beaconTrace("securityBadgeHighSecurity", defaultValue: "High security"))
+        case .encryptedNotAuthenticated:
+            string(.beaconTrace(
+                "securityBadgeEncryptedNotAuthenticated",
+                defaultValue: "Encrypted, not authenticated"
+            ))
+        case .unknown:
+            string(.beaconTrace("securityBadgeUnknown", defaultValue: "Unknown"))
         }
     }
 

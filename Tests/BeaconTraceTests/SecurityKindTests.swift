@@ -7,6 +7,7 @@ struct SecurityKindTests {
     func mapsKnownDisplayNamesToTypedKinds() {
         let cases: [(String, SecurityKind)] = [
             ("Open", .open),
+            ("Insecure legacy security", .insecureLegacySecurity),
             ("Enhanced Open", .owe),
             ("WPA-Personal", .wpaPersonal),
             ("WPA/WPA2-Personal", .wpaWpa2Personal),
@@ -14,6 +15,7 @@ struct SecurityKindTests {
             ("WPA2/WPA3-Personal", .wpa2Wpa3Personal),
             ("WPA3-Personal", .wpa3Personal),
             ("WPA2-Enterprise", .wpa2Enterprise),
+            ("WPA2/WPA3-Enterprise", .wpa2Wpa3Enterprise),
             ("WPA3-Enterprise", .wpa3Enterprise),
             ("WPA3-Enterprise 192-bit", .wpa3Enterprise192Bit),
             ("Enhanced Open Transition", .enhancedOpenTransition),

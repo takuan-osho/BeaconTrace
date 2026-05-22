@@ -78,22 +78,7 @@ public struct InformationElementParser: Sendable {
         let uniqueAKMSuites = unique(akmSuites)
         let uniquePairwiseCiphers = unique(pairwiseCiphers)
         let uniqueRawSuiteSelectors = unique(rawSuiteSelectors)
-        let warnings = warnings(
-            malformed: malformed,
-            rawSuiteSelectors: uniqueRawSuiteSelectors,
-            kind: securityKind(
-                hasWPA: hasWPA,
-                hasRSN: hasRSN,
-                malformed: malformed,
-                akmSuites: uniqueAKMSuites,
-                pairwiseCiphers: uniquePairwiseCiphers,
-                groupCipher: groupCipher,
-                groupManagementCipher: groupManagementCipher,
-                pmfCapable: pmfCapable,
-                pmfRequired: pmfRequired
-            )
-        )
-        let kind = securityKind(
+        let parsedKind = securityKind(
             hasWPA: hasWPA,
             hasRSN: hasRSN,
             malformed: malformed,
@@ -104,6 +89,21 @@ public struct InformationElementParser: Sendable {
             pmfCapable: pmfCapable,
             pmfRequired: pmfRequired
         )
+        let kind = if malformed, !coreWLANClassifications.isEmpty {
+            fallbackSecurityKind(from: coreWLANClassifications)
+        } else {
+            parsedKind
+        }
+        let warnings = warnings(
+            malformed: malformed,
+            rawSuiteSelectors: uniqueRawSuiteSelectors,
+            kind: kind
+        )
+        let sourcePriority: [SecurityDataSource] = if malformed, !coreWLANClassifications.isEmpty {
+            [.coreWLANInformationElements, .coreWLAN]
+        } else {
+            [.coreWLANInformationElements]
+        }
 
         return SecurityInfo(
             kind: kind,
@@ -119,7 +119,7 @@ public struct InformationElementParser: Sendable {
             rawSuiteSelectors: uniqueRawSuiteSelectors,
             warnings: warnings,
             coreWlanClassifications: coreWLANClassifications,
-            sourcePriority: [.coreWLANInformationElements]
+            sourcePriority: sourcePriority
         )
     }
 
@@ -194,6 +194,26 @@ public struct InformationElementParser: Sendable {
         }
 
         var groupManagementCipher: CipherSuite?
+        if index + 2 <= bytes.count {
+            let pmkidCount = Int(bytes[index]) | (Int(bytes[index + 1]) << 8)
+            index += 2
+
+            guard index + pmkidCount * 16 <= bytes.count else {
+                return (
+                    akmSuites,
+                    pairwiseCiphers,
+                    groupCipher,
+                    nil,
+                    pmfCapable,
+                    pmfRequired,
+                    rawSuiteSelectors,
+                    true
+                )
+            }
+
+            index += pmkidCount * 16
+        }
+
         if index + 4 <= bytes.count {
             let selector = ArraySlice(bytes[index..<index + 4])
             groupManagementCipher = cipherSuite(selector)
@@ -222,7 +242,7 @@ public struct InformationElementParser: Sendable {
     }
 
     private func akmSuite(_ bytes: ArraySlice<UInt8>) -> AKMSuite {
-        guard bytes.count == 4 else {
+        guard bytes.count == 4, hasRSNOUI(bytes) else {
             return .unknown
         }
 
@@ -247,7 +267,7 @@ public struct InformationElementParser: Sendable {
     }
 
     private func cipherSuite(_ bytes: ArraySlice<UInt8>) -> CipherSuite {
-        guard bytes.count == 4 else {
+        guard bytes.count == 4, hasRSNOUI(bytes) else {
             return .unknown
         }
 
@@ -280,12 +300,24 @@ public struct InformationElementParser: Sendable {
             return .unknown
         }
 
-        if hasWPA && hasRSN {
-            return .wpaWpa2Personal
-        }
-
         if hasWPA {
-            return .wpaPersonal
+            guard hasRSN else {
+                return .wpaPersonal
+            }
+
+            let rsnKind = securityKind(
+                hasWPA: false,
+                hasRSN: true,
+                malformed: false,
+                akmSuites: akmSuites,
+                pairwiseCiphers: pairwiseCiphers,
+                groupCipher: groupCipher,
+                groupManagementCipher: groupManagementCipher,
+                pmfCapable: pmfCapable,
+                pmfRequired: pmfRequired
+            )
+
+            return rsnKind == .wpa2Personal ? .wpaWpa2Personal : rsnKind
         }
 
         guard hasRSN else {
@@ -293,6 +325,10 @@ public struct InformationElementParser: Sendable {
         }
 
         let suiteSet = Set(akmSuites)
+        if suiteSet.contains(.enterprise), suiteSet.contains(.suiteB192), pmfCapable == true, pmfRequired == false {
+            return .wpa2Wpa3Enterprise
+        }
+
         if suiteSet.contains(.suiteB192) {
             if pairwiseCiphers == [.gcmp256],
                groupCipher == .gcmp256,
@@ -368,12 +404,20 @@ public struct InformationElementParser: Sendable {
             return .enhancedOpenTransition
         }
 
+        if classifications.contains(.wep) {
+            return .insecureLegacySecurity
+        }
+
         if classifications.contains(.owe) {
             return .owe
         }
 
         if classifications.contains(.wpa3Transition) {
             return .wpa2Wpa3Personal
+        }
+
+        if classifications.contains(.wpa3Enterprise), classifications.contains(.wpaEnterprise) || classifications.contains(.wpa2Enterprise) {
+            return .wpa2Wpa3Enterprise
         }
 
         if classifications.contains(.wpa3Enterprise) {
@@ -404,7 +448,7 @@ public struct InformationElementParser: Sendable {
     }
 
     private func isTransitionMode(kind: SecurityKind) -> Bool {
-        kind == .wpa2Wpa3Personal || kind == .enhancedOpenTransition
+        kind == .wpa2Wpa3Personal || kind == .wpa2Wpa3Enterprise || kind == .enhancedOpenTransition
     }
 
     private func warnings(
@@ -424,5 +468,12 @@ public struct InformationElementParser: Sendable {
         }
 
         return unique(warnings)
+    }
+
+    private func hasRSNOUI(_ bytes: ArraySlice<UInt8>) -> Bool {
+        bytes.count == 4
+            && bytes[bytes.startIndex] == 0x00
+            && bytes[bytes.index(bytes.startIndex, offsetBy: 1)] == 0x0f
+            && bytes[bytes.index(bytes.startIndex, offsetBy: 2)] == 0xac
     }
 }

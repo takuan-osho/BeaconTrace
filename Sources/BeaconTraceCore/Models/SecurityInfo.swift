@@ -72,6 +72,28 @@ public enum SecurityBadge: Equatable, Hashable, Sendable {
     case unknown
 }
 
+public enum SecurityPMFStatus: Equatable, Hashable, Sendable {
+    case required
+    case capableNotRequired
+    case capable
+    case notAdvertised
+    case unknown
+}
+
+public enum SecurityDetailEvidence: Equatable, Hashable, Sendable {
+    case transitionMode
+    case akmSuites([AKMSuite])
+    case pairwiseCiphers([CipherSuite])
+    case groupCipher(CipherSuite)
+    case groupManagementCipher(CipherSuite)
+    case pmf(SecurityPMFStatus)
+    case unauthenticatedEncryption
+    case passwordNotRequired
+    case source(SecurityDataSource)
+    case coreWLANClassifications([CoreWlanSecurityClassification])
+    case rawSuiteSelector(RawSuiteSelector)
+}
+
 public enum CoreWlanSecurityClassification: Comparable, Hashable, Sendable {
     case open
     case wep
@@ -328,53 +350,52 @@ public struct SecurityInfo: Equatable, Sendable {
     }
 
     public var detailLines: [String] {
-        var lines: [String] = []
+        detailEvidence.map(\.englishDescription)
+    }
+
+    public var detailEvidence: [SecurityDetailEvidence] {
+        var evidence: [SecurityDetailEvidence] = []
 
         if isTransitionMode {
-            lines.append("Mode: Transition")
+            evidence.append(.transitionMode)
         }
 
         if !akmSuites.isEmpty {
-            lines.append("AKM: \(akmSuites.map(\.rawValue).joined(separator: ", "))")
+            evidence.append(.akmSuites(akmSuites))
         }
 
         if !pairwiseCiphers.isEmpty {
-            lines.append("Pairwise: \(pairwiseCiphers.map(\.rawValue).joined(separator: ", "))")
+            evidence.append(.pairwiseCiphers(pairwiseCiphers))
         }
 
         if let groupCipher {
-            lines.append("Group cipher: \(groupCipher.rawValue)")
+            evidence.append(.groupCipher(groupCipher))
         }
 
         if let groupManagementCipher {
-            lines.append("Group management: \(groupManagementCipher.rawValue)")
+            evidence.append(.groupManagementCipher(groupManagementCipher))
         }
 
-        if let pmfDescription {
-            lines.append("PMF: \(pmfDescription)")
+        if let pmfStatus {
+            evidence.append(.pmf(pmfStatus))
         }
 
         if kind == .owe {
-            lines.append("Authentication: Unauthenticated encryption")
-            lines.append("Password: Not required")
+            evidence.append(.unauthenticatedEncryption)
+            evidence.append(.passwordNotRequired)
         }
 
-        if let sourceDescription {
-            lines.append("Source: \(sourceDescription)")
+        if let source {
+            evidence.append(.source(source))
         }
 
         if !coreWlanClassifications.isEmpty {
-            let macOSClassifications = coreWlanClassifications.sorted()
-                .map(\.displayName)
-                .joined(separator: ", ")
-            lines.append("macOS: \(macOSClassifications)")
+            evidence.append(.coreWLANClassifications(coreWlanClassifications.sorted()))
         }
 
-        for selector in rawSuiteSelectors {
-            lines.append("Raw selector: \(selector.displayValue)")
-        }
+        evidence.append(contentsOf: rawSuiteSelectors.map(SecurityDetailEvidence.rawSuiteSelector))
 
-        return lines
+        return evidence
     }
 
     public init(
@@ -454,31 +475,98 @@ public struct SecurityInfo: Equatable, Sendable {
     )
 
     private var pmfDescription: String? {
+        pmfStatus?.englishDescription
+    }
+
+    private var pmfStatus: SecurityPMFStatus? {
         switch (pmfCapable, pmfRequired) {
         case (_, true):
-            "Required"
+            .required
         case (true, false):
-            "Capable, not required"
+            .capableNotRequired
         case (true, nil):
-            "Capable"
+            .capable
         case (false, false):
-            "Not advertised"
+            .notAdvertised
         case (nil, nil):
             nil
         default:
-            "Unknown"
+            .unknown
         }
     }
 
     private var sourceDescription: String? {
+        source?.englishDescription
+    }
+
+    private var source: SecurityDataSource? {
         if sourcePriority.contains(.coreWLAN) {
-            return "CoreWLAN fallback"
+            return .coreWLAN
         }
 
         if sourcePriority.contains(.coreWLANInformationElements) {
-            return "CoreWLAN information elements"
+            return .coreWLANInformationElements
         }
 
         return nil
+    }
+}
+
+extension SecurityPMFStatus {
+    fileprivate var englishDescription: String {
+        switch self {
+        case .required:
+            "Required"
+        case .capableNotRequired:
+            "Capable, not required"
+        case .capable:
+            "Capable"
+        case .notAdvertised:
+            "Not advertised"
+        case .unknown:
+            "Unknown"
+        }
+    }
+}
+
+extension SecurityDataSource {
+    fileprivate var englishDescription: String {
+        switch self {
+        case .coreWLAN:
+            "CoreWLAN fallback"
+        case .coreWLANInformationElements:
+            "CoreWLAN information elements"
+        case .derived:
+            "Derived"
+        }
+    }
+}
+
+extension SecurityDetailEvidence {
+    fileprivate var englishDescription: String {
+        switch self {
+        case .transitionMode:
+            "Mode: Transition"
+        case let .akmSuites(suites):
+            "AKM: \(suites.map(\.rawValue).joined(separator: ", "))"
+        case let .pairwiseCiphers(ciphers):
+            "Pairwise: \(ciphers.map(\.rawValue).joined(separator: ", "))"
+        case let .groupCipher(cipher):
+            "Group cipher: \(cipher.rawValue)"
+        case let .groupManagementCipher(cipher):
+            "Group management: \(cipher.rawValue)"
+        case let .pmf(status):
+            "PMF: \(status.englishDescription)"
+        case .unauthenticatedEncryption:
+            "Authentication: Unauthenticated encryption"
+        case .passwordNotRequired:
+            "Password: Not required"
+        case let .source(source):
+            "Source: \(source.englishDescription)"
+        case let .coreWLANClassifications(classifications):
+            "macOS: \(classifications.map(\.displayName).joined(separator: ", "))"
+        case let .rawSuiteSelector(selector):
+            "Raw selector: \(selector.displayValue)"
+        }
     }
 }

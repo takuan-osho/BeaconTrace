@@ -104,7 +104,7 @@
 "securityOwe" = "Enhanced Open";
 "securityPMFCapable" = "Capable";
 "securityPMFCapableNotRequired" = "Capable, not required";
-"securityPMFNotAdvertised" = "Not advertised";
+"securityPMFNotCapable" = "Not capable";
 "securityPMFRequired" = "Required";
 "securityPMFUnknown" = "Unknown";
 "securitySourceBadgeBeacon" = "Beacon";

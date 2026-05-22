@@ -347,8 +347,8 @@ enum L10n {
             string(.beaconTrace("securityPMFCapableNotRequired", defaultValue: "Capable, not required"))
         case .capable:
             string(.beaconTrace("securityPMFCapable", defaultValue: "Capable"))
-        case .notAdvertised:
-            string(.beaconTrace("securityPMFNotAdvertised", defaultValue: "Not advertised"))
+        case .notCapable:
+            string(.beaconTrace("securityPMFNotCapable", defaultValue: "Not capable"))
         case .unknown:
             string(.beaconTrace("securityPMFUnknown", defaultValue: "Unknown"))
         }

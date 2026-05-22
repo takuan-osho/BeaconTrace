@@ -104,7 +104,7 @@
 "securityOwe" = "Enhanced Open（暗号化あり・認証なし）";
 "securityPMFCapable" = "対応";
 "securityPMFCapableNotRequired" = "対応、必須ではない";
-"securityPMFNotAdvertised" = "広告なし";
+"securityPMFNotCapable" = "非対応";
 "securityPMFRequired" = "必須";
 "securityPMFUnknown" = "不明";
 "securitySourceBadgeBeacon" = "Beacon解析";

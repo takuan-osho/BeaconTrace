@@ -156,6 +156,22 @@ struct LocalizationFormattingTests {
         )
     }
 
+    @Test("Formats explicit PMF not capable evidence")
+    func formatsExplicitPMFNotCapableEvidence() {
+        let security = SecurityInfo(
+            kind: .wpa2Personal,
+            hasWPAInformationElement: false,
+            hasRSNInformationElement: true,
+            pmfCapable: false,
+            pmfRequired: false
+        )
+
+        let detailText = L10n.securityDetailAccessibilityText(security.detailEvidence)
+
+        #expect(detailText.localizedStandardContains(L10n.string(.beaconTrace("securityPMFNotCapable", defaultValue: "Not capable"))))
+        #expect(localizedTemplate("securityPMFNotCapable", locale: "ja") == "非対応")
+    }
+
     @Test("Formats localized security warnings for accessibility")
     func formatsLocalizedSecurityWarningsForAccessibility() {
         let selector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)

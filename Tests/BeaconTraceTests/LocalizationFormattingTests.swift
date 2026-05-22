@@ -91,6 +91,16 @@ struct LocalizationFormattingTests {
         #expect(L10n.securityDisplayName(.legacy("Custom-Security")) == "Custom-Security")
     }
 
+    @Test("Localizes every security badge")
+    func localizesEverySecurityBadge() {
+        for badge in securityBadges {
+            let localizedName = L10n.securityBadgeDisplayName(badge)
+
+            #expect(!localizedName.isEmpty)
+            #expect(localizedName != "securityBadge\(badge)")
+        }
+    }
+
     private func assertFormatted(_ value: String, contains fragments: [String]) {
         #expect(!value.contains("%@"))
         #expect(!value.contains("%1$@"))
@@ -117,6 +127,7 @@ struct LocalizationFormattingTests {
     private var typedSecurityKinds: [SecurityKind] {
         [
             .open,
+            .insecureLegacySecurity,
             .owe,
             .wpaPersonal,
             .wpaWpa2Personal,
@@ -124,10 +135,25 @@ struct LocalizationFormattingTests {
             .wpa2Wpa3Personal,
             .wpa3Personal,
             .wpa2Enterprise,
+            .wpa2Wpa3Enterprise,
             .wpa3Enterprise,
             .wpa3Enterprise192Bit,
             .enhancedOpenTransition,
             .unsupportedOrUnrecognizedRSN,
+            .unknown
+        ]
+    }
+
+    private var securityBadges: [SecurityBadge] {
+        [
+            .insecure,
+            .legacy,
+            .legacyWeak,
+            .standard,
+            .compatibilityMode,
+            .strong,
+            .highSecurity,
+            .encryptedNotAuthenticated,
             .unknown
         ]
     }

@@ -11,7 +11,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let channel: Int
     public let widthMHz: Int?
     public let security: SecurityKind
-    public let securityBadge: String
+    public let securityBadge: SecurityBadge
     public let securityDetailText: String
     public let isConnected: Bool
     let sortIdentifier: String
@@ -61,28 +61,30 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         sortsAsSSIDBacked = privacyContext.mode == .privacy ? true : network.ssid != nil
     }
 
-    private static func securityBadge(for security: SecurityInfo) -> String {
+    private static func securityBadge(for security: SecurityInfo) -> SecurityBadge {
         if security.pairwiseCiphers.contains(.tkip) {
-            return "Legacy / weak"
+            return .legacyWeak
         }
 
         switch security.kind {
         case .open:
-            return "Insecure"
+            return .insecure
+        case .insecureLegacySecurity:
+            return .insecure
         case .wpaPersonal, .wpaWpa2Personal:
-            return "Legacy"
+            return .legacy
         case .wpa2Personal, .wpa2Enterprise:
-            return "Standard"
-        case .wpa2Wpa3Personal, .enhancedOpenTransition:
-            return "Compatibility mode"
+            return .standard
+        case .wpa2Wpa3Personal, .wpa2Wpa3Enterprise, .enhancedOpenTransition:
+            return .compatibilityMode
         case .wpa3Personal, .wpa3Enterprise:
-            return "Strong"
+            return .strong
         case .wpa3Enterprise192Bit:
-            return "High security"
+            return .highSecurity
         case .owe:
-            return "Encrypted, not authenticated"
+            return .encryptedNotAuthenticated
         case .unsupportedOrUnrecognizedRSN, .unknown, .legacy:
-            return "Unknown"
+            return .unknown
         }
     }
 

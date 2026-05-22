@@ -60,6 +60,18 @@ public enum SecurityDataSource: Equatable, Hashable, Sendable {
     case derived
 }
 
+public enum SecurityBadge: Equatable, Hashable, Sendable {
+    case insecure
+    case legacy
+    case legacyWeak
+    case standard
+    case compatibilityMode
+    case strong
+    case highSecurity
+    case encryptedNotAuthenticated
+    case unknown
+}
+
 public enum CoreWlanSecurityClassification: Comparable, Hashable, Sendable {
     case open
     case wep
@@ -115,6 +127,7 @@ public enum CoreWlanSecurityClassification: Comparable, Hashable, Sendable {
 
 public enum SecurityKind: Comparable, Hashable, Sendable {
     case open
+    case insecureLegacySecurity
     case owe
     case wpaPersonal
     case wpaWpa2Personal
@@ -122,6 +135,7 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
     case wpa2Wpa3Personal
     case wpa3Personal
     case wpa2Enterprise
+    case wpa2Wpa3Enterprise
     case wpa3Enterprise
     case wpa3Enterprise192Bit
     case enhancedOpenTransition
@@ -135,6 +149,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             self = .open
         case "OWE":
             self = .owe
+        case "Insecure legacy security":
+            self = .insecureLegacySecurity
         case "Enhanced Open":
             self = .owe
         case "WPA-Personal":
@@ -149,6 +165,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             self = .wpa3Personal
         case "WPA2-Enterprise":
             self = .wpa2Enterprise
+        case "WPA2/WPA3-Enterprise":
+            self = .wpa2Wpa3Enterprise
         case "WPA3-Enterprise":
             self = .wpa3Enterprise
         case "WPA3-Enterprise 192-bit":
@@ -168,6 +186,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
         switch self {
         case .open:
             "Open"
+        case .insecureLegacySecurity:
+            "Insecure legacy security"
         case .owe:
             "Enhanced Open"
         case .wpaPersonal:
@@ -182,6 +202,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             "WPA3-Personal"
         case .wpa2Enterprise:
             "WPA2-Enterprise"
+        case .wpa2Wpa3Enterprise:
+            "WPA2/WPA3-Enterprise"
         case .wpa3Enterprise:
             "WPA3-Enterprise"
         case .wpa3Enterprise192Bit:
@@ -201,32 +223,36 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
         switch self {
         case .open:
             0
-        case .owe:
+        case .insecureLegacySecurity:
             1
-        case .wpaPersonal:
+        case .owe:
             2
-        case .wpaWpa2Personal:
+        case .wpaPersonal:
             3
-        case .wpa2Personal:
+        case .wpaWpa2Personal:
             4
-        case .wpa2Wpa3Personal:
+        case .wpa2Personal:
             5
-        case .wpa3Personal:
+        case .wpa2Wpa3Personal:
             6
-        case .wpa2Enterprise:
+        case .wpa3Personal:
             7
-        case .wpa3Enterprise:
+        case .wpa2Enterprise:
             8
-        case .wpa3Enterprise192Bit:
+        case .wpa2Wpa3Enterprise:
             9
-        case .enhancedOpenTransition:
+        case .wpa3Enterprise:
             10
-        case .unsupportedOrUnrecognizedRSN:
+        case .wpa3Enterprise192Bit:
             11
-        case .unknown:
+        case .enhancedOpenTransition:
             12
-        case .legacy:
+        case .unsupportedOrUnrecognizedRSN:
             13
+        case .unknown:
+            14
+        case .legacy:
+            15
         }
     }
 

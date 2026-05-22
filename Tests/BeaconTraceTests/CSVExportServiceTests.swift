@@ -86,6 +86,7 @@ struct CSVExportServiceTests {
     private var typedSecurityKinds: [SecurityKind] {
         [
             .open,
+            .insecureLegacySecurity,
             .owe,
             .wpaPersonal,
             .wpaWpa2Personal,
@@ -93,6 +94,7 @@ struct CSVExportServiceTests {
             .wpa2Wpa3Personal,
             .wpa3Personal,
             .wpa2Enterprise,
+            .wpa2Wpa3Enterprise,
             .wpa3Enterprise,
             .wpa3Enterprise192Bit,
             .enhancedOpenTransition,

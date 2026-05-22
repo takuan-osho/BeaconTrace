@@ -110,6 +110,19 @@ struct LocalizationFormattingTests {
         #expect(localizedTemplate("securityBadgeEncryptedNotAuthenticated", locale: "ja") == "暗号化あり・認証なし")
     }
 
+    @Test("Localizes every security source badge")
+    func localizesEverySecuritySourceBadge() {
+        #expect(!L10n.securitySourceBadgeDisplayName(.coreWLANInformationElements).isEmpty)
+        #expect(!L10n.securitySourceBadgeDisplayName(.coreWLAN).isEmpty)
+        #expect(!L10n.securitySourceBadgeDisplayName(.derived).isEmpty)
+        #expect(localizedTemplate("securitySourceBadgeBeacon", locale: "en") == "Beacon")
+        #expect(localizedTemplate("securitySourceBadgeMacOS", locale: "en") == "macOS")
+        #expect(localizedTemplate("securitySourceBadgeDerived", locale: "en") == "Derived")
+        #expect(localizedTemplate("securitySourceBadgeBeacon", locale: "ja") == "Beacon解析")
+        #expect(localizedTemplate("securitySourceBadgeMacOS", locale: "ja") == "macOS")
+        #expect(localizedTemplate("securitySourceBadgeDerived", locale: "ja") == "推定")
+    }
+
     @Test("Formats localized security evidence for accessibility")
     func formatsLocalizedSecurityEvidenceForAccessibility() {
         let selector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)

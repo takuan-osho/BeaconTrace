@@ -274,6 +274,7 @@ struct AnalysisSurfaceModelTests {
 
         #expect(row.security == .wpa3Enterprise192Bit)
         #expect(row.securityBadge == .highSecurity)
+        #expect(row.securitySource == .coreWLANInformationElements)
         #expect(row.securityDetailText.localizedStandardContains("AKM: Suite-B-192, Unknown"))
         #expect(row.securityDetailText.localizedStandardContains("Pairwise: GCMP-256"))
         #expect(row.securityDetailText.localizedStandardContains("Group management: BIP-GMAC-256"))
@@ -383,6 +384,7 @@ struct AnalysisSurfaceModelTests {
         let row = try #require(model.signalRows.first)
 
         #expect(row.securityBadge == .compatibilityMode)
+        #expect(row.securitySource == .coreWLAN)
     }
 
     @Test("Distinguishes literal hidden SSIDs from placeholders")

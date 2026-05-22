@@ -12,6 +12,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let widthMHz: Int?
     public let security: SecurityKind
     public let securityBadge: SecurityBadge
+    public let securitySource: SecurityDataSource
     public let securityDetailText: String
     public let securityDetailEvidence: [SecurityDetailEvidence]
     public let securityWarningEvidence: [SecurityWarning]
@@ -57,6 +58,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         widthMHz = network.channel.widthMHz
         security = network.security.kind
         securityBadge = Self.securityBadge(for: network.security)
+        securitySource = network.security.displaySource
         securityDetailText = Self.securityDetailText(for: network.security)
         securityDetailEvidence = network.security.detailEvidence
         securityWarningEvidence = network.security.warnings

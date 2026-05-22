@@ -38,3 +38,13 @@ layout.
 - Proposed requirement: [FR-q6v8n](requirements/FR-q6v8n-channel-footprint-copy-and-help.md)
 - Proposed ADR: [ADR-c9d2f](adr/ADR-c9d2f-non-spectrum-footprint-language.md)
 - Planned task: [T-w8n4f](tasks/T-w8n4f-channel-footprint-copy-and-help/design.md)
+
+## Wi-Fi Security Display Chain
+
+- Source prompt: `prompt-2026-05-22-wifi-security-display`
+- Active analysis: [AN-vnmz1](analysis/AN-vnmz1-wifi-security-display-analysis.md)
+- Proposed security determination requirement: [FR-amenh](requirements/FR-amenh-wifi-security-determination-spec.md)
+- Proposed UI display requirement: [FR-b8nce](requirements/FR-b8nce-wifi-security-ui-display-spec.md)
+- Proposed robustness requirement: [NFR-uw2hu](requirements/NFR-uw2hu-security-parser-robustness-extensibility.md)
+- Proposed ADR: [ADR-9ju7x](adr/ADR-9ju7x-ie-primary-security-model.md)
+- Planned task: [T-6f20k design](tasks/T-6f20k-wifi-security-display/design.md), [T-6f20k plan](tasks/T-6f20k-wifi-security-display/plan.md)

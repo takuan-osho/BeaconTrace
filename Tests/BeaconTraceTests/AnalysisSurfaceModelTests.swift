@@ -362,6 +362,29 @@ struct AnalysisSurfaceModelTests {
         #expect(row.securityBadge == .legacyWeak)
     }
 
+    @Test("Marks CoreWLAN WPA3 enterprise transition fallback as compatibility mode")
+    func marksCoreWLANWPA3EnterpriseTransitionFallbackAsCompatibilityMode() throws {
+        let model = AnalysisSurfaceModel(networks: [
+            network(
+                ssid: "Enterprise Transition",
+                rssi: -40,
+                channel: 1,
+                securityInfo: SecurityInfo(
+                    kind: .wpa2Wpa3Enterprise,
+                    hasWPAInformationElement: false,
+                    hasRSNInformationElement: false,
+                    isTransitionMode: true,
+                    coreWlanClassifications: [.wpa2Enterprise, .wpa3Enterprise],
+                    sourcePriority: [.coreWLAN]
+                )
+            )
+        ])
+
+        let row = try #require(model.signalRows.first)
+
+        #expect(row.securityBadge == .compatibilityMode)
+    }
+
     @Test("Distinguishes literal hidden SSIDs from placeholders")
     func distinguishesLiteralHiddenSSIDFromPlaceholders() {
         let literalHiddenSSID = network(ssid: "(hidden)", rssi: -60, channel: 1)

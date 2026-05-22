@@ -143,6 +143,29 @@ struct LocalizationFormattingTests {
         )
     }
 
+    @Test("Formats localized security warnings for accessibility")
+    func formatsLocalizedSecurityWarningsForAccessibility() {
+        let security = SecurityInfo(
+            kind: .unsupportedOrUnrecognizedRSN,
+            hasWPAInformationElement: false,
+            hasRSNInformationElement: true,
+            warnings: [.malformedInformationElement, .pmfRequiredMissing]
+        )
+
+        let detailText = L10n.securityDetailAccessibilityText(security.detailEvidence)
+
+        assertFormatted(
+            detailText,
+            contains: [
+                L10n.string(.beaconTrace(
+                    "securityWarningMalformedInformationElement",
+                    defaultValue: "Malformed information element"
+                )),
+                L10n.string(.beaconTrace("securityWarningPMFRequiredMissing", defaultValue: "PMF required is missing"))
+            ]
+        )
+    }
+
     private func assertFormatted(_ value: String, contains fragments: [String]) {
         #expect(!value.contains("%@"))
         #expect(!value.contains("%1$@"))

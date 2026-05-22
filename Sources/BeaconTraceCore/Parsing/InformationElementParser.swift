@@ -9,12 +9,12 @@ public struct InformationElementParser: Sendable {
     ) -> SecurityInfo {
         guard let data, !data.isEmpty else {
             if !coreWLANClassifications.isEmpty {
+                let kind = fallbackSecurityKind(from: coreWLANClassifications)
                 return SecurityInfo(
-                    kind: fallbackSecurityKind(from: coreWLANClassifications),
+                    kind: kind,
                     hasWPAInformationElement: false,
                     hasRSNInformationElement: false,
-                    isTransitionMode: coreWLANClassifications.contains(.wpa3Transition)
-                        || coreWLANClassifications.contains(.oweTransition),
+                    isTransitionMode: isTransitionMode(kind: kind),
                     coreWlanClassifications: coreWLANClassifications,
                     sourcePriority: [.coreWLAN]
                 )
@@ -119,7 +119,11 @@ public struct InformationElementParser: Sendable {
         let warnings = warnings(
             malformed: malformed,
             rawSuiteSelectors: uniqueRawSuiteSelectors,
-            kind: kind
+            kind: kind,
+            akmSuites: uniqueAKMSuites,
+            pmfRequired: pmfRequired,
+            groupCipher: rsnGroupCipher ?? groupCipher,
+            groupManagementCipher: groupManagementCipher
         )
         let sourcePriority: [SecurityDataSource] = if shouldFallbackToCoreWLAN {
             [.coreWLANInformationElements, .coreWLAN]
@@ -369,8 +373,12 @@ public struct InformationElementParser: Sendable {
         }
 
         switch bytes.last {
-        case 1, 3, 5:
+        case 1:
             return .enterprise
+        case 3:
+            return .ftEnterprise
+        case 5:
+            return .enterpriseSHA256
         case 2:
             return .psk
         case 8:
@@ -495,7 +503,10 @@ public struct InformationElementParser: Sendable {
             return .unsupportedOrUnrecognizedRSN
         }
 
-        if suiteSet.contains(.enterprise), suiteSet.contains(.suiteB192), pmfCapable == true, pmfRequired == false {
+        if suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise),
+           suiteSet.contains(.suiteB192),
+           pmfCapable == true,
+           pmfRequired == false {
             return .wpa2Wpa3Enterprise
         }
 
@@ -527,8 +538,12 @@ public struct InformationElementParser: Sendable {
             return .wpa2Personal
         }
 
-        if suiteSet.contains(.enterprise) {
-            return pmfCapable == true && pmfRequired == true ? .wpa3Enterprise : .wpa2Enterprise
+        if suiteSet.contains(.enterpriseSHA256) {
+            return pmfCapable == true && pmfRequired == true ? .wpa3Enterprise : .unsupportedOrUnrecognizedRSN
+        }
+
+        if suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise) {
+            return .wpa2Enterprise
         }
 
         if suiteSet.contains(.owe) {
@@ -655,7 +670,11 @@ public struct InformationElementParser: Sendable {
     private func warnings(
         malformed: Bool,
         rawSuiteSelectors: [RawSuiteSelector],
-        kind: SecurityKind
+        kind: SecurityKind,
+        akmSuites: [AKMSuite],
+        pmfRequired: Bool?,
+        groupCipher: CipherSuite?,
+        groupManagementCipher: CipherSuite?
     ) -> [SecurityWarning] {
         var warnings: [SecurityWarning] = []
         if malformed {
@@ -664,8 +683,17 @@ public struct InformationElementParser: Sendable {
 
         warnings.append(contentsOf: rawSuiteSelectors.map(SecurityWarning.unknownSuiteSelector))
 
-        if kind == .unsupportedOrUnrecognizedRSN {
+        let suiteSet = Set(akmSuites)
+        if kind == .unsupportedOrUnrecognizedRSN,
+           pmfRequired != true,
+           suiteSet.contains(.sae) || suiteSet.contains(.owe) || suiteSet.contains(.enterpriseSHA256) {
             warnings.append(.pmfRequiredMissing)
+        }
+
+        if kind == .unsupportedOrUnrecognizedRSN,
+           suiteSet.contains(.suiteB192),
+           groupCipher != nil || groupManagementCipher != nil {
+            warnings.append(.incompleteEnterprise192Bit)
         }
 
         return unique(warnings)

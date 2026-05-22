@@ -16,6 +16,7 @@ public enum AKMSuite: String, Equatable, Hashable, Sendable {
 public enum CipherSuite: String, Equatable, Hashable, Sendable {
     case ccmp = "CCMP-128"
     case tkip = "TKIP"
+    case bipCmac128 = "BIP-CMAC-128"
     case gcmp256 = "GCMP-256"
     case bipGmac256 = "BIP-GMAC-256"
     case unknown = "Unknown"

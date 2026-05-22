@@ -89,6 +89,7 @@ struct CSVExportServiceTests {
             .insecureLegacySecurity,
             .owe,
             .wpaPersonal,
+            .wpaEnterprise,
             .wpaWpa2Personal,
             .wpaWpa2Enterprise,
             .wpa2Personal,

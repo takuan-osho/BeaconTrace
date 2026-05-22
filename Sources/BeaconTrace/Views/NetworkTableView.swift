@@ -114,7 +114,7 @@ struct NetworkTableView: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
-                .help([securityName, securityBadge].joined(separator: "\n"))
+                .help([securityName, securityBadge, row.securityDetailText].joined(separator: "\n"))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(securityName)
                 .accessibilityValue(securityBadge)

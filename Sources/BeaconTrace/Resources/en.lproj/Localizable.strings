@@ -89,7 +89,8 @@
 "securityInsecureLegacy" = "Insecure legacy security";
 "securityOpen" = "Open";
 "securityOwe" = "Enhanced Open";
-"securityUnknown" = "Unknown";
+"securityUnknown" = "Unknown Security";
+"securityWpaEnterprise" = "WPA-Enterprise";
 "securityUnsupportedRSN" = "Unsupported or unrecognized RSN";
 "securityWpa2Enterprise" = "WPA2-Enterprise";
 "securityWpa2Personal" = "WPA2-Personal";

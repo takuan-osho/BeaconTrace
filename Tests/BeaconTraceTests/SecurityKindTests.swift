@@ -10,6 +10,7 @@ struct SecurityKindTests {
             ("Insecure legacy security", .insecureLegacySecurity),
             ("Enhanced Open", .owe),
             ("WPA-Personal", .wpaPersonal),
+            ("WPA-Enterprise", .wpaEnterprise),
             ("WPA/WPA2-Personal", .wpaWpa2Personal),
             ("WPA/WPA2-Enterprise", .wpaWpa2Enterprise),
             ("WPA2-Personal", .wpa2Personal),

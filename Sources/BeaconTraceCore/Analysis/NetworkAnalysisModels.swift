@@ -14,6 +14,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let securityBadge: SecurityBadge
     public let securityDetailText: String
     public let securityDetailEvidence: [SecurityDetailEvidence]
+    public let securityWarningEvidence: [SecurityWarning]
     public let isConnected: Bool
     let sortIdentifier: String
     let sortsAsSSIDBacked: Bool
@@ -58,6 +59,7 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         securityBadge = Self.securityBadge(for: network.security)
         securityDetailText = Self.securityDetailText(for: network.security)
         securityDetailEvidence = network.security.detailEvidence
+        securityWarningEvidence = network.security.warnings
         isConnected = privacyContext.showsConnectedState(for: network)
         sortIdentifier = privacyContext.mode == .privacy ? display.value : network.id.value
         sortsAsSSIDBacked = privacyContext.mode == .privacy ? true : network.ssid != nil

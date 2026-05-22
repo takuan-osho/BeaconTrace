@@ -76,6 +76,7 @@
 "scanningForNetworks" = "Scanning for networks...";
 "scanningSettings" = "Scanning";
 "security" = "Security";
+"securityAccessibilityValueWithWarningsFormat" = "%1$@, warning: %2$@";
 "securityBadgeCompatibilityMode" = "Compatibility mode";
 "securityBadgeEncryptedNotAuthenticated" = "Encrypted, not authenticated";
 "securityBadgeHighSecurity" = "High security";
@@ -125,6 +126,7 @@
 "securityWarningIncompleteEnterprise192Bit" = "Incomplete WPA3 Enterprise 192-bit suite";
 "securityWarningMalformedInformationElement" = "Malformed information element";
 "securityWarningPMFRequiredMissing" = "PMF required is missing";
+"securityWarningUnsupportedDetail" = "Unsupported security detail found";
 "securityWarningUnknownSuiteSelectorFormat" = "Unknown suite selector %1$@";
 "selected" = "Selected";
 "settingsIntervalFormat" = "Scan every %1$@ seconds";

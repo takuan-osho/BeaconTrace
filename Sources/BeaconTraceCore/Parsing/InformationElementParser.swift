@@ -503,13 +503,6 @@ public struct InformationElementParser: Sendable {
             return .unsupportedOrUnrecognizedRSN
         }
 
-        if (suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise)),
-           suiteSet.contains(.enterpriseSHA256),
-           pmfCapable == true,
-           pmfRequired == false {
-            return .wpa2Wpa3Enterprise
-        }
-
         if suiteSet.contains(.suiteB192) {
             if pairwiseCiphers == [.gcmp256],
                groupCipher == .gcmp256,
@@ -520,6 +513,13 @@ public struct InformationElementParser: Sendable {
             }
 
             return .unsupportedOrUnrecognizedRSN
+        }
+
+        if (suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise)),
+           suiteSet.contains(.enterpriseSHA256),
+           pmfCapable == true,
+           pmfRequired == false {
+            return .wpa2Wpa3Enterprise
         }
 
         if suiteSet.contains(.saeExtKey) || suiteSet.contains(.ftSaeExtKey) || suiteSet.contains(.unknown) {

@@ -232,6 +232,17 @@ struct InformationElementParserTests {
         #expect(security.warnings.contains(.incompleteEnterprise192Bit))
     }
 
+    @Test("Rejects incomplete WPA3 enterprise 192-bit even with SHA256 transition AKM")
+    func rejectsIncompleteWPA3Enterprise192BitEvenWithSHA256TransitionAKM() {
+        let data = rsnElement(akmTypes: [1, 5, 12], pmfCapable: true, pmfRequired: false)
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .unsupportedOrUnrecognizedRSN)
+        #expect(!security.isTransitionMode)
+        #expect(security.warnings.contains(.incompleteEnterprise192Bit))
+    }
+
     @Test("Classifies WPA2 WPA3 enterprise transition with SHA256 enterprise AKM")
     func classifiesWPA2WPA3EnterpriseTransitionWithSHA256EnterpriseAKM() {
         let data = rsnElement(akmTypes: [1, 5], pmfCapable: true, pmfRequired: false)

@@ -100,6 +100,7 @@
 "securityWpa3Personal" = "WPA3-パーソナル";
 "securityWpaPersonal" = "WPA-パーソナル";
 "securityWpaWpa2Personal" = "WPA/WPA2-パーソナル";
+"securityWpaWpa2Enterprise" = "WPA/WPA2-エンタープライズ";
 "selected" = "選択中";
 "settingsIntervalFormat" = "%1$@ 秒ごとにスキャン";
 "signal" = "信号";

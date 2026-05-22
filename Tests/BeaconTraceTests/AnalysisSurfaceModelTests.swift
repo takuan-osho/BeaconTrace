@@ -248,6 +248,41 @@ struct AnalysisSurfaceModelTests {
         #expect(rows.map(\.security) == [.open, .wpa2Personal, .legacy("Legacy 2"), .legacy("Legacy 10")])
     }
 
+    @Test("Builds security display details from parsed evidence")
+    func buildsSecurityDisplayDetailsFromParsedEvidence() throws {
+        let selector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)
+        let security = SecurityInfo(
+            kind: .wpa3Enterprise192Bit,
+            hasWPAInformationElement: false,
+            hasRSNInformationElement: true,
+            akmSuites: [.suiteB192, .unknown],
+            pairwiseCiphers: [.gcmp256],
+            groupCipher: .gcmp256,
+            groupManagementCipher: .bipGmac256,
+            pmfCapable: true,
+            pmfRequired: true,
+            rawSuiteSelectors: [selector],
+            warnings: [.unknownSuiteSelector(selector)],
+            coreWlanClassifications: [.wpa3Enterprise],
+            sourcePriority: [.coreWLANInformationElements]
+        )
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: "Enterprise", rssi: -40, channel: 36, securityInfo: security)
+        ])
+
+        let row = try #require(model.signalRows.first)
+
+        #expect(row.security == .wpa3Enterprise192Bit)
+        #expect(row.securityBadge == "High security")
+        #expect(row.securityDetailText.localizedStandardContains("AKM: Suite-B-192, Unknown"))
+        #expect(row.securityDetailText.localizedStandardContains("Pairwise: GCMP-256"))
+        #expect(row.securityDetailText.localizedStandardContains("Group management: BIP-GMAC-256"))
+        #expect(row.securityDetailText.localizedStandardContains("PMF: Required"))
+        #expect(row.securityDetailText.localizedStandardContains("Source: CoreWLAN information elements"))
+        #expect(row.securityDetailText.localizedStandardContains("macOS: WPA3 Enterprise"))
+        #expect(row.securityDetailText.localizedStandardContains("Raw selector: 00-0F-AC:99"))
+    }
+
     @Test("Distinguishes literal hidden SSIDs from placeholders")
     func distinguishesLiteralHiddenSSIDFromPlaceholders() {
         let literalHiddenSSID = network(ssid: "(hidden)", rssi: -60, channel: 1)
@@ -411,6 +446,7 @@ struct AnalysisSurfaceModelTests {
         includesBSSID: Bool = true,
         bssidValue: String? = nil,
         security: SecurityKind = .wpa2Personal,
+        securityInfo: SecurityInfo? = nil,
         segments: [ChannelSegment] = []
     ) -> WiFiNetwork {
         let calculator = ChannelBlockCalculator()
@@ -441,7 +477,7 @@ struct AnalysisSurfaceModelTests {
                 segments: resolvedSegments,
                 uncertainty: uncertainty
             ),
-            security: SecurityInfo(
+            security: securityInfo ?? SecurityInfo(
                 kind: security,
                 hasWPAInformationElement: false,
                 hasRSNInformationElement: true

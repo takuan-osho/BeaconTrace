@@ -11,6 +11,8 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
     public let channel: Int
     public let widthMHz: Int?
     public let security: SecurityKind
+    public let securityBadge: String
+    public let securityDetailText: String
     public let isConnected: Bool
     let sortIdentifier: String
     let sortsAsSSIDBacked: Bool
@@ -52,9 +54,45 @@ public struct SignalRowModel: Identifiable, Equatable, Sendable {
         channel = network.channel.primary
         widthMHz = network.channel.widthMHz
         security = network.security.kind
+        securityBadge = Self.securityBadge(for: network.security)
+        securityDetailText = Self.securityDetailText(for: network.security)
         isConnected = privacyContext.showsConnectedState(for: network)
         sortIdentifier = privacyContext.mode == .privacy ? display.value : network.id.value
         sortsAsSSIDBacked = privacyContext.mode == .privacy ? true : network.ssid != nil
+    }
+
+    private static func securityBadge(for security: SecurityInfo) -> String {
+        if security.pairwiseCiphers.contains(.tkip) {
+            return "Legacy / weak"
+        }
+
+        switch security.kind {
+        case .open:
+            return "Insecure"
+        case .wpaPersonal, .wpaWpa2Personal:
+            return "Legacy"
+        case .wpa2Personal, .wpa2Enterprise:
+            return "Standard"
+        case .wpa2Wpa3Personal, .enhancedOpenTransition:
+            return "Compatibility mode"
+        case .wpa3Personal, .wpa3Enterprise:
+            return "Strong"
+        case .wpa3Enterprise192Bit:
+            return "High security"
+        case .owe:
+            return "Encrypted, not authenticated"
+        case .unsupportedOrUnrecognizedRSN, .unknown, .legacy:
+            return "Unknown"
+        }
+    }
+
+    private static func securityDetailText(for security: SecurityInfo) -> String {
+        let detailLines = security.detailLines
+        guard !detailLines.isEmpty else {
+            return security.displayName
+        }
+
+        return detailLines.joined(separator: "\n")
     }
 }
 

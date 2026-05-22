@@ -100,15 +100,25 @@ struct NetworkTableView: View {
 
             TableColumn(L10n.string(.security), value: \.securitySortValue) { row in
                 let securityName = L10n.securityDisplayName(row.security)
-                Text(securityName)
-                    .font(.caption)
-                    .lineLimit(1)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
-                    .help(securityName)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(securityName)
+                        .font(.caption)
+                        .lineLimit(1)
+                    Text(row.securityBadge)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(.secondary.opacity(0.12), in: .rect(cornerRadius: 4))
+                .help([securityName, row.securityBadge, row.securityDetailText].joined(separator: "\n"))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(securityName)
+                .accessibilityValue(row.securityBadge)
+                .accessibilityHint(row.securityDetailText)
             }
-            .width(min: 140, ideal: 160, max: 220)
+            .width(min: 160, ideal: 190, max: 260)
 
             if privacyContext.mode == .standard {
                 TableColumn(L10n.string(.connected), value: \.connectedSortValue) { row in

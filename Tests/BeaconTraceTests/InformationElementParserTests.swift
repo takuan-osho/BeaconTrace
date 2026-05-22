@@ -336,6 +336,43 @@ struct InformationElementParserTests {
         #expect(security.groupManagementCipher == .bipGmac256)
     }
 
+    @Test("Parses BIP CMAC 128 group management cipher")
+    func parsesBIPCMAC128GroupManagementCipher() {
+        let data = rsnElement(
+            akmTypes: [2],
+            pmfCapable: true,
+            pmfRequired: true,
+            groupManagementCipherType: 6
+        )
+
+        let security = parser.parse(data)
+
+        #expect(security.groupManagementCipher == .bipCmac128)
+        #expect(security.detailLines.contains("Group management: BIP-CMAC-128"))
+        #expect(!security.warnings.contains(.unknownSuiteSelector(
+            RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 6, role: .groupManagementCipher)
+        )))
+    }
+
+    @Test("Preserves BIP CMAC 128 selector as unknown outside group management cipher")
+    func preservesBIPCMAC128SelectorAsUnknownOutsideGroupManagementCipher() {
+        let pairwiseSelector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 6, role: .pairwiseCipher)
+        let pairwiseSecurity = parser.parse(rsnElement(pairwiseCipherTypes: [6], akmTypes: [2]))
+
+        #expect(pairwiseSecurity.pairwiseCiphers == [.unknown])
+        #expect(pairwiseSecurity.rawSuiteSelectors.contains(pairwiseSelector))
+        #expect(pairwiseSecurity.warnings.contains(.unknownSuiteSelector(pairwiseSelector)))
+        #expect(!pairwiseSecurity.detailLines.contains("Pairwise: BIP-CMAC-128"))
+
+        let groupSelector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 6, role: .groupCipher)
+        let groupSecurity = parser.parse(rsnElement(groupCipherType: 6, akmTypes: [2]))
+
+        #expect(groupSecurity.groupCipher == .unknown)
+        #expect(groupSecurity.rawSuiteSelectors.contains(groupSelector))
+        #expect(groupSecurity.warnings.contains(.unknownSuiteSelector(groupSelector)))
+        #expect(!groupSecurity.detailLines.contains("Group cipher: BIP-CMAC-128"))
+    }
+
     @Test("Marks truncated PMKID list as malformed")
     func marksTruncatedPMKIDListAsMalformed() {
         let data = rsnElement(

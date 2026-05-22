@@ -257,7 +257,11 @@ enum L10n {
     }
 
     static func securityTableDetailAccessibilityText(_ evidence: [SecurityDetailEvidence]) -> String {
-        evidence.compactMap(securityTableDetailLine).joined(separator: "\n")
+        let lines = evidence.compactMap(securityTableDetailLine)
+        var seenLines: Set<String> = []
+        return lines.filter { line in
+            seenLines.insert(line).inserted
+        }.joined(separator: "\n")
     }
 
     static func securityAccessibilityValue(badge: SecurityBadge, warnings: [SecurityWarning]) -> String {

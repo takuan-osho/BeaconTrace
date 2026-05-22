@@ -230,6 +230,31 @@ struct LocalizationFormattingTests {
         #expect(!detailText.contains("Raw selector"))
     }
 
+    @Test("Deduplicates table security unsupported detail warnings")
+    func deduplicatesTableSecurityUnsupportedDetailWarnings() {
+        let selectors = [
+            RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm),
+            RawSuiteSelector(oui: [0x12, 0x34, 0x56], suiteType: 4, role: .groupCipher)
+        ]
+        let security = SecurityInfo(
+            kind: .unsupportedOrUnrecognizedRSN,
+            hasWPAInformationElement: false,
+            hasRSNInformationElement: true,
+            rawSuiteSelectors: selectors,
+            warnings: selectors.map(SecurityWarning.unknownSuiteSelector)
+        )
+
+        let unsupportedDetail = L10n.string(.beaconTrace(
+            "securityWarningUnsupportedDetail",
+            defaultValue: "Unsupported security detail found"
+        ))
+        let detailLines = L10n.securityTableDetailAccessibilityText(security.detailEvidence)
+            .components(separatedBy: "\n")
+
+        #expect(detailLines.filter { $0 == unsupportedDetail }.count == 1)
+        #expect(!detailLines.joined(separator: "\n").contains("Raw selector"))
+    }
+
     private func assertFormatted(_ value: String, contains fragments: [String]) {
         #expect(!value.contains("%@"))
         #expect(!value.contains("%1$@"))

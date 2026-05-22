@@ -174,7 +174,7 @@ public struct InformationElementParser: Sendable {
         var rawSuiteSelectors: [RawSuiteSelector] = []
 
         let groupCipherSelector = ArraySlice(bytes[index..<index + 4])
-        let groupCipher = cipherSuite(groupCipherSelector)
+        let groupCipher = cipherSuite(groupCipherSelector, role: .groupCipher)
         appendUnknownSelector(groupCipherSelector, role: .groupCipher, to: &rawSuiteSelectors)
         index += 4
 
@@ -191,7 +191,7 @@ public struct InformationElementParser: Sendable {
 
         for _ in 0..<pairwiseCount {
             let selector = ArraySlice(bytes[index..<index + 4])
-            pairwiseCiphers.append(cipherSuite(selector))
+            pairwiseCiphers.append(cipherSuite(selector, role: .pairwiseCipher))
             appendUnknownSelector(selector, role: .pairwiseCipher, to: &rawSuiteSelectors)
             index += 4
         }
@@ -259,7 +259,7 @@ public struct InformationElementParser: Sendable {
 
         if index + 4 <= bytes.count {
             let selector = ArraySlice(bytes[index..<index + 4])
-            groupManagementCipher = cipherSuite(selector)
+            groupManagementCipher = cipherSuite(selector, role: .groupManagementCipher)
             appendUnknownSelector(selector, role: .groupManagementCipher, to: &rawSuiteSelectors)
             index += 4
         }
@@ -396,21 +396,33 @@ public struct InformationElementParser: Sendable {
         }
     }
 
-    private func cipherSuite(_ bytes: ArraySlice<UInt8>) -> CipherSuite {
+    private func cipherSuite(_ bytes: ArraySlice<UInt8>, role: SuiteSelectorRole) -> CipherSuite {
         guard bytes.count == 4, hasRSNOUI(bytes) else {
             return .unknown
         }
 
-        switch bytes.last {
-        case 2:
-            return .tkip
-        case 4:
-            return .ccmp
-        case 9:
-            return .gcmp256
-        case 12:
-            return .bipGmac256
-        default:
+        switch role {
+        case .groupCipher, .pairwiseCipher:
+            switch bytes.last {
+            case 2:
+                return .tkip
+            case 4:
+                return .ccmp
+            case 9:
+                return .gcmp256
+            default:
+                return .unknown
+            }
+        case .groupManagementCipher:
+            switch bytes.last {
+            case 6:
+                return .bipCmac128
+            case 12:
+                return .bipGmac256
+            default:
+                return .unknown
+            }
+        case .akm:
             return .unknown
         }
     }
@@ -591,7 +603,7 @@ public struct InformationElementParser: Sendable {
                 return
             }
         } else {
-            guard cipherSuite(selector) == .unknown else {
+            guard cipherSuite(selector, role: role) == .unknown else {
                 return
             }
         }

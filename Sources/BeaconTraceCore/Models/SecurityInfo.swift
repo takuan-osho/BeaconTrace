@@ -7,6 +7,8 @@ public enum AKMSuite: String, Equatable, Hashable, Sendable {
     case ftSaeExtKey = "FT-SAE-EXT-KEY"
     case owe = "OWE"
     case enterprise = "802.1X"
+    case ftEnterprise = "FT-802.1X"
+    case enterpriseSHA256 = "802.1X-SHA256"
     case suiteB192 = "Suite-B-192"
     case unknown = "Unknown"
 }
@@ -92,6 +94,7 @@ public enum SecurityDetailEvidence: Equatable, Hashable, Sendable {
     case source(SecurityDataSource)
     case coreWLANClassifications([CoreWlanSecurityClassification])
     case rawSuiteSelector(RawSuiteSelector)
+    case warning(SecurityWarning)
 }
 
 public enum CoreWlanSecurityClassification: Comparable, Hashable, Sendable {
@@ -394,6 +397,7 @@ public struct SecurityInfo: Equatable, Sendable {
         }
 
         evidence.append(contentsOf: rawSuiteSelectors.map(SecurityDetailEvidence.rawSuiteSelector))
+        evidence.append(contentsOf: warnings.map(SecurityDetailEvidence.warning))
 
         return evidence
     }
@@ -567,6 +571,23 @@ extension SecurityDetailEvidence {
             "macOS: \(classifications.map(\.displayName).joined(separator: ", "))"
         case let .rawSuiteSelector(selector):
             "Raw selector: \(selector.displayValue)"
+        case let .warning(warning):
+            "Warning: \(warning.englishDescription)"
+        }
+    }
+}
+
+extension SecurityWarning {
+    fileprivate var englishDescription: String {
+        switch self {
+        case .malformedInformationElement:
+            "Malformed information element"
+        case .pmfRequiredMissing:
+            "PMF required is missing"
+        case let .unknownSuiteSelector(selector):
+            "Unknown suite selector \(selector.displayValue)"
+        case .incompleteEnterprise192Bit:
+            "Incomplete WPA3 Enterprise 192-bit suite"
         }
     }
 }

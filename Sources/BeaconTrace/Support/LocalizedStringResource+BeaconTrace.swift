@@ -284,6 +284,8 @@ enum L10n {
             ))
         case let .rawSuiteSelector(selector):
             string(.beaconTrace("securityDetailRawSelectorFormat", defaultValue: "Raw selector: \(selector.displayValue)"))
+        case let .warning(warning):
+            string(.beaconTrace("securityDetailWarningFormat", defaultValue: "Warning: \(securityWarningDisplayName(warning))"))
         }
     }
 
@@ -310,6 +312,28 @@ enum L10n {
             string(.beaconTrace("securitySourceCoreWLANInformationElements", defaultValue: "CoreWLAN information elements"))
         case .derived:
             string(.beaconTrace("securitySourceDerived", defaultValue: "Derived"))
+        }
+    }
+
+    private static func securityWarningDisplayName(_ warning: SecurityWarning) -> String {
+        switch warning {
+        case .malformedInformationElement:
+            string(.beaconTrace(
+                "securityWarningMalformedInformationElement",
+                defaultValue: "Malformed information element"
+            ))
+        case .pmfRequiredMissing:
+            string(.beaconTrace("securityWarningPMFRequiredMissing", defaultValue: "PMF required is missing"))
+        case let .unknownSuiteSelector(selector):
+            string(.beaconTrace(
+                "securityWarningUnknownSuiteSelectorFormat",
+                defaultValue: "Unknown suite selector \(selector.displayValue)"
+            ))
+        case .incompleteEnterprise192Bit:
+            string(.beaconTrace(
+                "securityWarningIncompleteEnterprise192Bit",
+                defaultValue: "Incomplete WPA3 Enterprise 192-bit suite"
+            ))
         }
     }
 

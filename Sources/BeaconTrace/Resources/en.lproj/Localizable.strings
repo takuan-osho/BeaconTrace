@@ -96,6 +96,7 @@
 "securityDetailSourceFormat" = "Source: %1$@";
 "securityDetailTransitionMode" = "Mode: Transition";
 "securityDetailUnauthenticatedEncryption" = "Authentication: Unauthenticated encryption";
+"securityDetailWarningFormat" = "Warning: %1$@";
 "securityEnhancedOpenTransition" = "Enhanced Open Transition";
 "securityInsecureLegacy" = "Insecure legacy security";
 "securityOpen" = "Open";
@@ -121,6 +122,10 @@
 "securityWpaPersonal" = "WPA-Personal";
 "securityWpaWpa2Personal" = "WPA/WPA2-Personal";
 "securityWpaWpa2Enterprise" = "WPA/WPA2-Enterprise";
+"securityWarningIncompleteEnterprise192Bit" = "Incomplete WPA3 Enterprise 192-bit suite";
+"securityWarningMalformedInformationElement" = "Malformed information element";
+"securityWarningPMFRequiredMissing" = "PMF required is missing";
+"securityWarningUnknownSuiteSelectorFormat" = "Unknown suite selector %1$@";
 "selected" = "Selected";
 "settingsIntervalFormat" = "Scan every %1$@ seconds";
 "signal" = "Signal";

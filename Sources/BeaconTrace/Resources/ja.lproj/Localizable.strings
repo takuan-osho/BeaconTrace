@@ -96,6 +96,7 @@
 "securityDetailSourceFormat" = "ソース: %1$@";
 "securityDetailTransitionMode" = "モード: 移行";
 "securityDetailUnauthenticatedEncryption" = "認証: 認証なし暗号化";
+"securityDetailWarningFormat" = "警告: %1$@";
 "securityEnhancedOpenTransition" = "Enhanced Open移行モード";
 "securityInsecureLegacy" = "安全ではないレガシーセキュリティ";
 "securityOpen" = "オープン";
@@ -121,6 +122,10 @@
 "securityWpaPersonal" = "WPA-パーソナル";
 "securityWpaWpa2Personal" = "WPA/WPA2-パーソナル";
 "securityWpaWpa2Enterprise" = "WPA/WPA2-エンタープライズ";
+"securityWarningIncompleteEnterprise192Bit" = "WPA3-エンタープライズ 192-bit のスイート情報が不完全";
+"securityWarningMalformedInformationElement" = "情報要素が不正";
+"securityWarningPMFRequiredMissing" = "PMF必須が不足";
+"securityWarningUnknownSuiteSelectorFormat" = "不明なスイートセレクター %1$@";
 "selected" = "選択中";
 "settingsIntervalFormat" = "%1$@ 秒ごとにスキャン";
 "signal" = "信号";

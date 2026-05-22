@@ -152,6 +152,14 @@ The parser must keep recognized suite names and raw suite selectors together.
 Unknown suites must be shown as OUI plus suite type, for example
 `00-0F-AC:24`, rather than being discarded.
 
+Cipher suite names are role-sensitive. A selector type that is recognized in
+one RSN field must not automatically be treated as recognized in every cipher
+field. In particular, `00-0F-AC:6` is `BIP-CMAC-128` only when it appears as
+the group management cipher selector. If the same selector appears as a
+pairwise cipher or group cipher, BeaconTrace must preserve it as an unknown raw
+selector for that role and must not display `Pairwise: BIP-CMAC-128` or
+`Group cipher: BIP-CMAC-128`.
+
 ## WPA Vendor IE Extraction
 
 For each WPA vendor IE, BeaconTrace must detect the Microsoft WPA OUI/type and
@@ -285,10 +293,11 @@ BeaconTrace must recognize or preserve:
 1. SAE-EXT-KEY AKM selector type 24.
 2. FT-SAE-EXT-KEY AKM selector type 25.
 3. GCMP-256 cipher selectors.
-4. BIP-GMAC-256 group management cipher selectors.
-5. RSNXE / RSN Extension evidence.
-6. RSN Override evidence.
-7. MLO-related security evidence when it becomes available in parsed elements.
+4. BIP-CMAC-128 group management cipher selector type 6.
+5. BIP-GMAC-256 group management cipher selector type 12.
+6. RSNXE / RSN Extension evidence.
+7. RSN Override evidence.
+8. MLO-related security evidence when it becomes available in parsed elements.
 
 When a selector is not recognized by the current app version, the raw selector
 must remain visible in developer details and test fixtures.
@@ -338,27 +347,30 @@ label.
 7. Group management cipher is parsed when present.
 8. Unknown AKM, pairwise cipher, group cipher, and group management cipher
    selectors are preserved with OUI and suite type.
-9. Raw extension evidence is retained for RSNXE, RSN Override, and MLO-related
+9. BIP-CMAC-128 selector type 6 is recognized only as a group management
+   cipher; pairwise or group cipher occurrences remain unknown raw selectors
+   with warnings.
+10. Raw extension evidence is retained for RSNXE, RSN Override, and MLO-related
    elements.
-10. WPA3-Personal requires SAE-only with MFPC and MFPR consistency.
-11. WPA2/WPA3-Personal transition requires PSK+SAE with transition PMF
+11. WPA3-Personal requires SAE-only with MFPC and MFPR consistency.
+12. WPA2/WPA3-Personal transition requires PSK+SAE with transition PMF
     consistency.
-12. OWE requires OWE-only RSN unless explicit OWE Transition relationship
+13. OWE requires OWE-only RSN unless explicit OWE Transition relationship
     evidence exists.
-13. OWE PMF state is visible, and 6 GHz OWE without MFPR produces a warning.
-14. WPA vendor IE plus RSN IE mixed advertisements are covered by combined
+14. OWE PMF state is visible, and 6 GHz OWE without MFPR produces a warning.
+15. WPA vendor IE plus RSN IE mixed advertisements are covered by combined
     evidence rules, representative labels, badges, warnings, and tests.
-15. WPA2/WPA3-Enterprise transition is distinguishable from normal
+16. WPA2/WPA3-Enterprise transition is distinguishable from normal
     WPA3-Enterprise.
-16. WPA3 Enterprise 192-bit is emitted only for mutually consistent AKM, cipher,
+17. WPA3 Enterprise 192-bit is emitted only for mutually consistent AKM, cipher,
     group cipher, group management cipher, and PMF evidence.
-17. 6 GHz warnings are evidence-based and non-absolute.
-18. OWE is described as encrypted but not authenticated.
-19. Transition modes are explicitly marked as compatibility modes.
-20. Malformed IE data yields warnings or unknown results, never crashes.
-21. Unsupported but parseable RSN combinations are distinguishable from
+18. 6 GHz warnings are evidence-based and non-absolute.
+19. OWE is described as encrypted but not authenticated.
+20. Transition modes are explicitly marked as compatibility modes.
+21. Malformed IE data yields warnings or unknown results, never crashes.
+22. Unsupported but parseable RSN combinations are distinguishable from
     malformed data.
-22. Unit tests cover every rule table row in this document.
+23. Unit tests cover every rule table row in this document.
 
 ## Non-Goals
 
@@ -374,6 +386,10 @@ label.
 - Local macOS SDK: `CoreWLANTypes.h` `CWSecurity` enum.
 - Local macOS SDK: `CWNetwork.h` `informationElementData` and
   `supportsSecurity(_:)`.
+- Apple Developer Documentation: `CWSecurity` -
+  https://developer.apple.com/documentation/corewlan/cwsecurity
+- IEEE SA: IEEE Std 802.11-2020 -
+  https://standards.ieee.org/ieee/802.11/7028/
 - Wi-Fi Alliance: WPA3 Specification v3.4, WPA3-Enterprise 192-bit mode -
   https://device.report/m/e25f59d0ecfe79a756e2baf504b39205b01de76ee96b32154a6700cbd6998047.pdf
 - Apple Developer Documentation: `CWNetwork` -

@@ -141,6 +141,12 @@ when the absence itself matters to the user or developer.
 | Raw selector | 生のsuite selector | 00-0F-AC:24; developer detail or explicit expansion only |
 | Warning | 警告 | Unusual 6 GHz security evidence |
 
+BIP-CMAC-128 must be displayed only in the `Group management cipher` detail
+row. If selector `00-0F-AC:6` is observed in a pairwise cipher or group cipher
+field, normal table details must show an unsupported/unknown-suite warning
+instead of a misleading pairwise or group cipher name. Expanded or developer
+details may show the raw selector and role.
+
 PMF value copy:
 
 | English | Japanese |
@@ -353,7 +359,11 @@ Required Japanese tooltips:
    read as raw values and not collapsed into only `Unknown`.
 5. Every tooltip semantic must also be available through a keyboard-focusable
    detail/disclosure surface or accessibility description.
-6. Privacy mode must not reveal redacted SSID, BSSID, OWE transition peer
+6. Table-row help and accessibility hints must not expose raw selector payloads
+   by default. Multiple unknown-suite warnings that render to the same generic
+   unsupported-detail line must be collapsed to one line while preserving
+   distinct meaningful detail lines.
+7. Privacy mode must not reveal redacted SSID, BSSID, OWE transition peer
    identifiers, source/detail rows, developer details, tooltips, or
    accessibility output.
 
@@ -382,7 +392,8 @@ Required Japanese tooltips:
 7. PMF required/capable/not advertised/unknown states are visible in details.
 8. TKIP produces a legacy or weak badge/warning.
 9. Unknown suite selectors appear as concise warnings in normal details and as
-   raw OUI/type values in developer details or explicit expansion.
+   raw OUI/type values in developer details or explicit expansion; repeated
+   generic table accessibility warnings are deduplicated.
 10. CoreWLAN agreement and difference states render with distinct detail copy.
 11. 6 GHz warnings are non-absolute and source-backed.
 12. English and Japanese localizations exist for labels, badges, warnings, and

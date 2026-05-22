@@ -164,6 +164,11 @@ suite type, and selector role. Known names such as SAE, GCMP-256, or
 BIP-GMAC-256 are derived through a mapping layer so future naming updates do not
 change raw identity, de-duplication, or fixture comparisons.
 
+The mapping layer must be role-sensitive. For example, RSN selector
+`00-0F-AC:6` is `BIP-CMAC-128` only when decoded as a group management cipher;
+the same raw selector in a pairwise cipher or group cipher field remains
+unknown raw evidence for that role.
+
 `compatibilitySecurityKind` is a temporary projection for existing
 `SecurityKind` filters, sorting, CSV export, row models, and tests. It must be
 derived from `advertisedSecurity` and preserved until a separate task migrates
@@ -182,7 +187,10 @@ those surfaces to the richer security model.
 6. Return typed warnings for malformed or truncated sections.
 7. Preserve unknown suite selectors in `rawSuiteSelectors`, normal warnings,
    developer detail rows, and accessibility output.
-8. Preserve RSNXE, RSN Override, and MLO-related raw extension evidence in
+8. Decode cipher suite names using the selector role, preserving invalid-role
+   selectors as unknown raw evidence instead of applying a known name from
+   another role.
+9. Preserve RSNXE, RSN Override, and MLO-related raw extension evidence in
    `extensionEvidence`.
 
 ## Merge Policy
@@ -256,28 +264,30 @@ Add focused tests for:
 2. WPA vendor field parsing.
 3. PMF bit derivation.
 4. Group management cipher parsing.
-5. Unknown selector preservation.
-6. Unknown selector round-trip for AKM, pairwise, group, and group management
+5. Role-sensitive cipher selector decoding, including BIP-CMAC-128 only in the
+   group management cipher role.
+6. Unknown selector preservation.
+7. Unknown selector round-trip for AKM, pairwise, group, and group management
    roles.
-7. WPA3 Personal, personal transition, and enterprise transition
+8. WPA3 Personal, personal transition, and enterprise transition
    classification with valid and invalid PMF.
-8. WPA3 Enterprise 192-bit complete and per-component incomplete evidence.
-9. WPA vendor IE plus RSN IE mixed advertisement handling.
-10. OWE-only, OWE PMF, OWE mixed, and OWE Transition display.
-11. Unsupported or unrecognized RSN display.
-12. RSNXE, RSN Override, and MLO raw extension evidence retention.
-13. CoreWLAN-only fallback.
-14. CoreWLAN ambiguous IE source labeling.
-15. CoreWLAN disagreement display.
-16. CoreWLAN full-set deterministic display order.
-17. CoreWLAN unknown raw-value conversion.
-18. Developer-mode difference expansion.
-19. 6 GHz warning candidates.
-20. Badge mapping.
-21. English and Japanese label localization.
-22. Accessibility strings.
-23. Privacy-mode redaction across all security display surfaces.
-24. Malformed IE fixtures from NFR-uw2hu.
+9. WPA3 Enterprise 192-bit complete and per-component incomplete evidence.
+10. WPA vendor IE plus RSN IE mixed advertisement handling.
+11. OWE-only, OWE PMF, OWE mixed, and OWE Transition display.
+12. Unsupported or unrecognized RSN display.
+13. RSNXE, RSN Override, and MLO raw extension evidence retention.
+14. CoreWLAN-only fallback.
+15. CoreWLAN ambiguous IE source labeling.
+16. CoreWLAN disagreement display.
+17. CoreWLAN full-set deterministic display order.
+18. CoreWLAN unknown raw-value conversion.
+19. Developer-mode difference expansion.
+20. 6 GHz warning candidates.
+21. Badge mapping.
+22. English and Japanese label localization.
+23. Accessibility strings.
+24. Privacy-mode redaction across all security display surfaces.
+25. Malformed IE fixtures from NFR-uw2hu.
 
 ## Migration Notes
 

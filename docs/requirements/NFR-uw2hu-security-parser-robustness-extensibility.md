@@ -62,8 +62,9 @@ standards can be supported without losing evidence in current scan captures.
    selectors must survive model initialization, filtering, sorting, normal UI
    warning display, developer-detail raw display, and accessibility output.
 4. The model must be able to add Wi-Fi 7 selectors such as SAE-EXT-KEY,
-   FT-SAE-EXT-KEY, GCMP-256, and BIP-GMAC-256 without changing saved fixture
-   shape.
+   FT-SAE-EXT-KEY, GCMP-256, BIP-CMAC-128, and BIP-GMAC-256 without changing
+   saved fixture shape. Cipher selector mapping must remain role-sensitive so
+   management ciphers are not mislabeled as pairwise or group data ciphers.
 5. RSNXE, RSN Override, and MLO-related elements must have an explicit
    `SecurityExtensionEvidence` or equivalent raw element path even before
    BeaconTrace derives first-class labels from them.
@@ -146,15 +147,18 @@ Unit tests must include:
 30. SAE-EXT-KEY and FT-SAE-EXT-KEY fixtures.
 31. Unknown AKM, pairwise cipher, group cipher, and group management cipher
     fixtures that assert normal warning display and developer raw display.
-32. Known-plus-unknown selector fixtures for non-required and required roles.
-33. RSNXE, RSN Override, and MLO raw extension evidence retention fixtures.
-34. 6 GHz warning fixtures.
-35. CoreWLAN-only fallback fixture.
-36. CoreWLAN disagreement fixture.
-37. CoreWLAN full-set display-order fixture covering dynamic, mixed, generic,
+32. BIP-CMAC-128 fixture that recognizes selector `00-0F-AC:6` only in the
+    group management cipher role, with negative pairwise and group cipher
+    fixtures preserving the selector as unknown.
+33. Known-plus-unknown selector fixtures for non-required and required roles.
+34. RSNXE, RSN Override, and MLO raw extension evidence retention fixtures.
+35. 6 GHz warning fixtures.
+36. CoreWLAN-only fallback fixture.
+37. CoreWLAN disagreement fixture.
+38. CoreWLAN full-set display-order fixture covering dynamic, mixed, generic,
     known, unknown, and `unknownRawValue` classifications; assert stable display
     and serialized order.
-38. CoreWLAN unknown raw-value conversion fixture for conversion boundaries that
+39. CoreWLAN unknown raw-value conversion fixture for conversion boundaries that
     can expose raw integer values.
 
 ## Acceptance Criteria
@@ -171,8 +175,10 @@ Unit tests must include:
 8. Unknown selectors round-trip through each selector role, model creation,
    filtering/sorting, normal warning display, developer raw display, and
    accessibility output.
-9. RSNXE, RSN Override, and MLO raw extension evidence are retained.
-10. Unit test coverage includes all test requirements in this document or a
+9. Role-specific selector decoding preserves invalid-role selectors as unknown
+   raw evidence instead of silently normalizing them to a known name.
+10. RSNXE, RSN Override, and MLO raw extension evidence are retained.
+11. Unit test coverage includes all test requirements in this document or a
    documented reason when a fixture cannot yet be produced from available scan
    data.
 

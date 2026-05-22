@@ -145,11 +145,17 @@ struct LocalizationFormattingTests {
 
     @Test("Formats localized security warnings for accessibility")
     func formatsLocalizedSecurityWarningsForAccessibility() {
+        let selector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)
         let security = SecurityInfo(
             kind: .unsupportedOrUnrecognizedRSN,
             hasWPAInformationElement: false,
             hasRSNInformationElement: true,
-            warnings: [.malformedInformationElement, .pmfRequiredMissing]
+            warnings: [
+                .malformedInformationElement,
+                .pmfRequiredMissing,
+                .unknownSuiteSelector(selector),
+                .incompleteEnterprise192Bit
+            ]
         )
 
         let detailText = L10n.securityDetailAccessibilityText(security.detailEvidence)
@@ -161,9 +167,38 @@ struct LocalizationFormattingTests {
                     "securityWarningMalformedInformationElement",
                     defaultValue: "Malformed information element"
                 )),
-                L10n.string(.beaconTrace("securityWarningPMFRequiredMissing", defaultValue: "PMF required is missing"))
+                L10n.string(.beaconTrace("securityWarningPMFRequiredMissing", defaultValue: "PMF required is missing")),
+                L10n.string(.beaconTrace(
+                    "securityWarningUnknownSuiteSelectorFormat",
+                    defaultValue: "Unknown suite selector \(selector.displayValue)"
+                )),
+                L10n.string(.beaconTrace(
+                    "securityWarningIncompleteEnterprise192Bit",
+                    defaultValue: "Incomplete WPA3 Enterprise 192-bit suite"
+                ))
             ]
         )
+    }
+
+    @Test("Formats table security detail without raw selector payloads")
+    func formatsTableSecurityDetailWithoutRawSelectorPayloads() {
+        let selector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)
+        let security = SecurityInfo(
+            kind: .unsupportedOrUnrecognizedRSN,
+            hasWPAInformationElement: false,
+            hasRSNInformationElement: true,
+            rawSuiteSelectors: [selector],
+            warnings: [.unknownSuiteSelector(selector)]
+        )
+
+        let detailText = L10n.securityTableDetailAccessibilityText(security.detailEvidence)
+
+        #expect(detailText.contains(L10n.string(.beaconTrace(
+            "securityWarningUnsupportedDetail",
+            defaultValue: "Unsupported security detail found"
+        ))))
+        #expect(!detailText.contains(selector.displayValue))
+        #expect(!detailText.contains("Raw selector"))
     }
 
     private func assertFormatted(_ value: String, contains fragments: [String]) {

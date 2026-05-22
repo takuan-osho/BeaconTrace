@@ -76,6 +76,7 @@
 "scanningForNetworks" = "ネットワークをスキャン中...";
 "scanningSettings" = "スキャン";
 "security" = "セキュリティ";
+"securityAccessibilityValueWithWarningsFormat" = "%1$@、警告: %2$@";
 "securityBadgeCompatibilityMode" = "互換モード";
 "securityBadgeEncryptedNotAuthenticated" = "暗号化あり・認証なし";
 "securityBadgeHighSecurity" = "高セキュリティ";
@@ -125,6 +126,7 @@
 "securityWarningIncompleteEnterprise192Bit" = "WPA3-エンタープライズ 192-bit のスイート情報が不完全";
 "securityWarningMalformedInformationElement" = "情報要素が不正";
 "securityWarningPMFRequiredMissing" = "PMF必須が不足";
+"securityWarningUnsupportedDetail" = "未対応のセキュリティ詳細があります";
 "securityWarningUnknownSuiteSelectorFormat" = "不明なスイートセレクター %1$@";
 "selected" = "選択中";
 "settingsIntervalFormat" = "%1$@ 秒ごとにスキャン";

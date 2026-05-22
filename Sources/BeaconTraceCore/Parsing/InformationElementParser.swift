@@ -503,10 +503,10 @@ public struct InformationElementParser: Sendable {
             return .unsupportedOrUnrecognizedRSN
         }
 
-        if suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise),
-           suiteSet.contains(.suiteB192),
-           pmfCapable == true,
-           pmfRequired == false {
+        if (suiteSet.contains(.enterprise) || suiteSet.contains(.ftEnterprise))
+            && (suiteSet.contains(.suiteB192) || suiteSet.contains(.enterpriseSHA256))
+            && pmfCapable == true
+            && pmfRequired == false {
             return .wpa2Wpa3Enterprise
         }
 
@@ -684,9 +684,18 @@ public struct InformationElementParser: Sendable {
         warnings.append(contentsOf: rawSuiteSelectors.map(SecurityWarning.unknownSuiteSelector))
 
         let suiteSet = Set(akmSuites)
+        let hasPMFRequiredMissingCause = if suiteSet.contains(.sae), suiteSet.count == 1 {
+            pmfRequired != true
+        } else if suiteSet.contains(.owe), suiteSet.count == 1 {
+            pmfRequired != true
+        } else if suiteSet.contains(.enterpriseSHA256), suiteSet.isDisjoint(with: [.enterprise, .ftEnterprise]) {
+            pmfRequired != true
+        } else {
+            false
+        }
+
         if kind == .unsupportedOrUnrecognizedRSN,
-           pmfRequired != true,
-           suiteSet.contains(.sae) || suiteSet.contains(.owe) || suiteSet.contains(.enterpriseSHA256) {
+           hasPMFRequiredMissingCause {
             warnings.append(.pmfRequiredMissing)
         }
 

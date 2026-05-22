@@ -245,6 +245,31 @@ enum L10n {
         evidence.map(securityDetailLine).joined(separator: "\n")
     }
 
+    static func securityTableDetailAccessibilityText(_ evidence: [SecurityDetailEvidence]) -> String {
+        evidence.compactMap(securityTableDetailLine).joined(separator: "\n")
+    }
+
+    static func securityAccessibilityValue(badge: SecurityBadge, warnings: [SecurityWarning]) -> String {
+        let badgeName = securityBadgeDisplayName(badge)
+        let criticalWarnings = warnings.filter { warning in
+            switch warning {
+            case .malformedInformationElement, .pmfRequiredMissing, .incompleteEnterprise192Bit:
+                true
+            case .unknownSuiteSelector:
+                false
+            }
+        }
+
+        guard !criticalWarnings.isEmpty else {
+            return badgeName
+        }
+
+        let warningText = criticalWarnings
+            .map(securityWarningDisplayName)
+            .joined(separator: ", ")
+        return string(.beaconTrace("securityAccessibilityValueWithWarningsFormat", defaultValue: "\(badgeName), warning: \(warningText)"))
+    }
+
     private static func securityDetailLine(_ evidence: SecurityDetailEvidence) -> String {
         switch evidence {
         case .transitionMode:
@@ -286,6 +311,20 @@ enum L10n {
             string(.beaconTrace("securityDetailRawSelectorFormat", defaultValue: "Raw selector: \(selector.displayValue)"))
         case let .warning(warning):
             string(.beaconTrace("securityDetailWarningFormat", defaultValue: "Warning: \(securityWarningDisplayName(warning))"))
+        }
+    }
+
+    private static func securityTableDetailLine(_ evidence: SecurityDetailEvidence) -> String? {
+        switch evidence {
+        case .rawSuiteSelector:
+            nil
+        case .warning(.unknownSuiteSelector):
+            string(.beaconTrace(
+                "securityWarningUnsupportedDetail",
+                defaultValue: "Unsupported security detail found"
+            ))
+        default:
+            securityDetailLine(evidence)
         }
     }
 

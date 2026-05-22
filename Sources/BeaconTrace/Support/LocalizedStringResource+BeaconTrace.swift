@@ -241,6 +241,78 @@ enum L10n {
         }
     }
 
+    static func securityDetailAccessibilityText(_ evidence: [SecurityDetailEvidence]) -> String {
+        evidence.map(securityDetailLine).joined(separator: "\n")
+    }
+
+    private static func securityDetailLine(_ evidence: SecurityDetailEvidence) -> String {
+        switch evidence {
+        case .transitionMode:
+            string(.beaconTrace("securityDetailTransitionMode", defaultValue: "Mode: Transition"))
+        case let .akmSuites(suites):
+            string(.beaconTrace(
+                "securityDetailAKMFormat",
+                defaultValue: "AKM: \(suites.map(\.rawValue).joined(separator: ", "))"
+            ))
+        case let .pairwiseCiphers(ciphers):
+            string(.beaconTrace(
+                "securityDetailPairwiseFormat",
+                defaultValue: "Pairwise: \(ciphers.map(\.rawValue).joined(separator: ", "))"
+            ))
+        case let .groupCipher(cipher):
+            string(.beaconTrace("securityDetailGroupCipherFormat", defaultValue: "Group cipher: \(cipher.rawValue)"))
+        case let .groupManagementCipher(cipher):
+            string(.beaconTrace(
+                "securityDetailGroupManagementFormat",
+                defaultValue: "Group management: \(cipher.rawValue)"
+            ))
+        case let .pmf(status):
+            string(.beaconTrace("securityDetailPMFFormat", defaultValue: "PMF: \(pmfStatusDisplayName(status))"))
+        case .unauthenticatedEncryption:
+            string(.beaconTrace(
+                "securityDetailUnauthenticatedEncryption",
+                defaultValue: "Authentication: Unauthenticated encryption"
+            ))
+        case .passwordNotRequired:
+            string(.beaconTrace("securityDetailPasswordNotRequired", defaultValue: "Password: Not required"))
+        case let .source(source):
+            string(.beaconTrace("securityDetailSourceFormat", defaultValue: "Source: \(sourceDisplayName(source))"))
+        case let .coreWLANClassifications(classifications):
+            string(.beaconTrace(
+                "securityDetailMacOSFormat",
+                defaultValue: "macOS: \(classifications.map(\.displayName).joined(separator: ", "))"
+            ))
+        case let .rawSuiteSelector(selector):
+            string(.beaconTrace("securityDetailRawSelectorFormat", defaultValue: "Raw selector: \(selector.displayValue)"))
+        }
+    }
+
+    private static func pmfStatusDisplayName(_ status: SecurityPMFStatus) -> String {
+        switch status {
+        case .required:
+            string(.beaconTrace("securityPMFRequired", defaultValue: "Required"))
+        case .capableNotRequired:
+            string(.beaconTrace("securityPMFCapableNotRequired", defaultValue: "Capable, not required"))
+        case .capable:
+            string(.beaconTrace("securityPMFCapable", defaultValue: "Capable"))
+        case .notAdvertised:
+            string(.beaconTrace("securityPMFNotAdvertised", defaultValue: "Not advertised"))
+        case .unknown:
+            string(.beaconTrace("securityPMFUnknown", defaultValue: "Unknown"))
+        }
+    }
+
+    private static func sourceDisplayName(_ source: SecurityDataSource) -> String {
+        switch source {
+        case .coreWLAN:
+            string(.beaconTrace("securitySourceCoreWLAN", defaultValue: "CoreWLAN fallback"))
+        case .coreWLANInformationElements:
+            string(.beaconTrace("securitySourceCoreWLANInformationElements", defaultValue: "CoreWLAN information elements"))
+        case .derived:
+            string(.beaconTrace("securitySourceDerived", defaultValue: "Derived"))
+        }
+    }
+
     static func scanErrorDescription(_ error: ScanError) -> String {
         switch error {
         case .permissionRequired:

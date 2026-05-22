@@ -110,6 +110,39 @@ struct LocalizationFormattingTests {
         #expect(localizedTemplate("securityBadgeEncryptedNotAuthenticated", locale: "ja") == "暗号化あり・認証なし")
     }
 
+    @Test("Formats localized security evidence for accessibility")
+    func formatsLocalizedSecurityEvidenceForAccessibility() {
+        let selector = RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)
+        let security = SecurityInfo(
+            kind: .wpa3Enterprise192Bit,
+            hasWPAInformationElement: false,
+            hasRSNInformationElement: true,
+            akmSuites: [.suiteB192, .unknown],
+            pairwiseCiphers: [.gcmp256],
+            groupCipher: .gcmp256,
+            groupManagementCipher: .bipGmac256,
+            pmfCapable: true,
+            pmfRequired: true,
+            rawSuiteSelectors: [selector],
+            coreWlanClassifications: [.wpa3Enterprise],
+            sourcePriority: [.coreWLANInformationElements]
+        )
+
+        let detailText = L10n.securityDetailAccessibilityText(security.detailEvidence)
+
+        assertFormatted(
+            detailText,
+            contains: [
+                L10n.string(.beaconTrace("securityDetailAKMFormat", defaultValue: "AKM: \(AKMSuite.psk.rawValue)"))
+                    .replacing(AKMSuite.psk.rawValue, with: ""),
+                "Suite-B-192",
+                "GCMP-256",
+                "BIP-GMAC-256",
+                "00-0F-AC:99"
+            ]
+        )
+    }
+
     private func assertFormatted(_ value: String, contains fragments: [String]) {
         #expect(!value.contains("%@"))
         #expect(!value.contains("%1$@"))

@@ -93,6 +93,10 @@ struct CSVExportServiceTests {
             .wpa2Wpa3Personal,
             .wpa3Personal,
             .wpa2Enterprise,
+            .wpa3Enterprise,
+            .wpa3Enterprise192Bit,
+            .enhancedOpenTransition,
+            .unsupportedOrUnrecognizedRSN,
             .unknown
         ]
     }

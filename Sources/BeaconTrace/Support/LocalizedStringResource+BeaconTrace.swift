@@ -190,8 +190,16 @@ enum L10n {
             string(.beaconTrace("securityWpa2Wpa3Personal", defaultValue: "WPA2/WPA3-Personal"))
         case .wpa2Enterprise:
             string(.beaconTrace("securityWpa2Enterprise", defaultValue: "WPA2-Enterprise"))
+        case .wpa3Enterprise:
+            string(.beaconTrace("securityWpa3Enterprise", defaultValue: "WPA3-Enterprise"))
+        case .wpa3Enterprise192Bit:
+            string(.beaconTrace("securityWpa3Enterprise192Bit", defaultValue: "WPA3-Enterprise 192-bit"))
+        case .enhancedOpenTransition:
+            string(.beaconTrace("securityEnhancedOpenTransition", defaultValue: "Enhanced Open Transition"))
+        case .unsupportedOrUnrecognizedRSN:
+            string(.beaconTrace("securityUnsupportedRSN", defaultValue: "Unsupported or unrecognized RSN"))
         case .owe:
-            string(.beaconTrace("securityOwe", defaultValue: "OWE"))
+            string(.beaconTrace("securityOwe", defaultValue: "Enhanced Open"))
         case .unknown:
             string(.beaconTrace("securityUnknown", defaultValue: "Unknown"))
         case let .legacy(displayName):

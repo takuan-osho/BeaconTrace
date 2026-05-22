@@ -76,12 +76,16 @@
 "scanningForNetworks" = "ネットワークをスキャン中...";
 "scanningSettings" = "スキャン";
 "security" = "セキュリティ";
+"securityEnhancedOpenTransition" = "Enhanced Open移行モード";
 "securityOpen" = "オープン";
-"securityOwe" = "OWE";
+"securityOwe" = "Enhanced Open（暗号化あり・認証なし）";
 "securityUnknown" = "不明";
+"securityUnsupportedRSN" = "未対応または未認識のRSN";
 "securityWpa2Enterprise" = "WPA2-エンタープライズ";
 "securityWpa2Personal" = "WPA2-パーソナル";
 "securityWpa2Wpa3Personal" = "WPA2/WPA3-パーソナル";
+"securityWpa3Enterprise" = "WPA3-エンタープライズ";
+"securityWpa3Enterprise192Bit" = "WPA3-エンタープライズ 192-bit";
 "securityWpa3Personal" = "WPA3-パーソナル";
 "securityWpaPersonal" = "WPA-パーソナル";
 "securityWpaWpa2Personal" = "WPA/WPA2-パーソナル";

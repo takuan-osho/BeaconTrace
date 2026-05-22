@@ -76,12 +76,16 @@
 "scanningForNetworks" = "Scanning for networks...";
 "scanningSettings" = "Scanning";
 "security" = "Security";
+"securityEnhancedOpenTransition" = "Enhanced Open Transition";
 "securityOpen" = "Open";
-"securityOwe" = "OWE";
+"securityOwe" = "Enhanced Open";
 "securityUnknown" = "Unknown";
+"securityUnsupportedRSN" = "Unsupported or unrecognized RSN";
 "securityWpa2Enterprise" = "WPA2-Enterprise";
 "securityWpa2Personal" = "WPA2-Personal";
 "securityWpa2Wpa3Personal" = "WPA2/WPA3-Personal";
+"securityWpa3Enterprise" = "WPA3-Enterprise";
+"securityWpa3Enterprise192Bit" = "WPA3-Enterprise 192-bit";
 "securityWpa3Personal" = "WPA3-Personal";
 "securityWpaPersonal" = "WPA-Personal";
 "securityWpaWpa2Personal" = "WPA/WPA2-Personal";

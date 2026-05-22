@@ -1,17 +1,116 @@
 import Foundation
 
-public enum AKMSuite: String, Equatable, Sendable {
+public enum AKMSuite: String, Equatable, Hashable, Sendable {
     case psk = "PSK"
     case sae = "SAE"
+    case saeExtKey = "SAE-EXT-KEY"
+    case ftSaeExtKey = "FT-SAE-EXT-KEY"
     case owe = "OWE"
-    case enterprise = "Enterprise"
+    case enterprise = "802.1X"
+    case suiteB192 = "Suite-B-192"
     case unknown = "Unknown"
 }
 
-public enum CipherSuite: String, Equatable, Sendable {
-    case ccmp = "CCMP"
+public enum CipherSuite: String, Equatable, Hashable, Sendable {
+    case ccmp = "CCMP-128"
     case tkip = "TKIP"
+    case gcmp256 = "GCMP-256"
+    case bipGmac256 = "BIP-GMAC-256"
     case unknown = "Unknown"
+}
+
+public enum SuiteSelectorRole: String, Equatable, Hashable, Sendable {
+    case groupCipher
+    case pairwiseCipher
+    case akm
+    case groupManagementCipher
+}
+
+public struct RawSuiteSelector: Equatable, Hashable, Sendable {
+    public var oui: [UInt8]
+    public var suiteType: UInt8
+    public var role: SuiteSelectorRole
+
+    public init(oui: [UInt8], suiteType: UInt8, role: SuiteSelectorRole) {
+        self.oui = oui
+        self.suiteType = suiteType
+        self.role = role
+    }
+
+    public var displayValue: String {
+        let ouiText = oui.map { value in
+            let hex = String(value, radix: 16, uppercase: true)
+            return hex.count == 1 ? "0\(hex)" : hex
+        }
+        .joined(separator: "-")
+        return "\(ouiText):\(suiteType)"
+    }
+}
+
+public enum SecurityWarning: Equatable, Hashable, Sendable {
+    case malformedInformationElement
+    case pmfRequiredMissing
+    case unknownSuiteSelector(RawSuiteSelector)
+    case incompleteEnterprise192Bit
+}
+
+public enum SecurityDataSource: Equatable, Hashable, Sendable {
+    case coreWLANInformationElements
+    case coreWLAN
+    case derived
+}
+
+public enum CoreWlanSecurityClassification: Comparable, Hashable, Sendable {
+    case open
+    case wep
+    case wpaPersonal
+    case wpaPersonalMixed
+    case wpa2Personal
+    case wpaEnterprise
+    case wpaEnterpriseMixed
+    case wpa2Enterprise
+    case wpa3Personal
+    case wpa3Enterprise
+    case wpa3Transition
+    case owe
+    case oweTransition
+    case unknown
+    case unknownRaw(Int)
+
+    public var displayName: String {
+        switch self {
+        case .open:
+            "Open"
+        case .wep:
+            "WEP"
+        case .wpaPersonal:
+            "WPA Personal"
+        case .wpaPersonalMixed:
+            "WPA Personal Mixed"
+        case .wpa2Personal:
+            "WPA2 Personal"
+        case .wpaEnterprise:
+            "WPA Enterprise"
+        case .wpaEnterpriseMixed:
+            "WPA Enterprise Mixed"
+        case .wpa2Enterprise:
+            "WPA2 Enterprise"
+        case .wpa3Personal:
+            "WPA3 Personal"
+        case .wpa3Enterprise:
+            "WPA3 Enterprise"
+        case .wpa3Transition:
+            "WPA3 Transition"
+        case .owe:
+            "OWE"
+        case .oweTransition:
+            "OWE Transition"
+        case .unknown:
+            "Unknown"
+        case let .unknownRaw(rawValue):
+            "Unknown CoreWLAN \(rawValue)"
+        }
+    }
 }
 
 public enum SecurityKind: Comparable, Hashable, Sendable {
@@ -23,6 +122,10 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
     case wpa2Wpa3Personal
     case wpa3Personal
     case wpa2Enterprise
+    case wpa3Enterprise
+    case wpa3Enterprise192Bit
+    case enhancedOpenTransition
+    case unsupportedOrUnrecognizedRSN
     case unknown
     case legacy(String)
 
@@ -31,6 +134,8 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
         case "Open":
             self = .open
         case "OWE":
+            self = .owe
+        case "Enhanced Open":
             self = .owe
         case "WPA-Personal":
             self = .wpaPersonal
@@ -44,6 +149,14 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             self = .wpa3Personal
         case "WPA2-Enterprise":
             self = .wpa2Enterprise
+        case "WPA3-Enterprise":
+            self = .wpa3Enterprise
+        case "WPA3-Enterprise 192-bit":
+            self = .wpa3Enterprise192Bit
+        case "Enhanced Open Transition":
+            self = .enhancedOpenTransition
+        case "Unsupported or unrecognized RSN":
+            self = .unsupportedOrUnrecognizedRSN
         case "Unknown":
             self = .unknown
         default:
@@ -56,7 +169,7 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
         case .open:
             "Open"
         case .owe:
-            "OWE"
+            "Enhanced Open"
         case .wpaPersonal:
             "WPA-Personal"
         case .wpaWpa2Personal:
@@ -69,6 +182,14 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             "WPA3-Personal"
         case .wpa2Enterprise:
             "WPA2-Enterprise"
+        case .wpa3Enterprise:
+            "WPA3-Enterprise"
+        case .wpa3Enterprise192Bit:
+            "WPA3-Enterprise 192-bit"
+        case .enhancedOpenTransition:
+            "Enhanced Open Transition"
+        case .unsupportedOrUnrecognizedRSN:
+            "Unsupported or unrecognized RSN"
         case .unknown:
             "Unknown"
         case let .legacy(displayName):
@@ -94,10 +215,18 @@ public enum SecurityKind: Comparable, Hashable, Sendable {
             6
         case .wpa2Enterprise:
             7
-        case .unknown:
+        case .wpa3Enterprise:
             8
-        case .legacy:
+        case .wpa3Enterprise192Bit:
             9
+        case .enhancedOpenTransition:
+            10
+        case .unsupportedOrUnrecognizedRSN:
+            11
+        case .unknown:
+            12
+        case .legacy:
+            13
         }
     }
 
@@ -143,10 +272,69 @@ public struct SecurityInfo: Equatable, Sendable {
     public var hasRSNInformationElement: Bool
     public var akmSuites: [AKMSuite]
     public var pairwiseCiphers: [CipherSuite]
+    public var groupCipher: CipherSuite?
+    public var groupManagementCipher: CipherSuite?
+    public var pmfCapable: Bool?
+    public var pmfRequired: Bool?
+    public var isTransitionMode: Bool
+    public var rawSuiteSelectors: [RawSuiteSelector]
+    public var warnings: [SecurityWarning]
+    public var coreWlanClassifications: Set<CoreWlanSecurityClassification>
+    public var sourcePriority: [SecurityDataSource]
     public var coreWLANDiagnostics: CoreWLANSecurityDiagnostics
 
     public var displayName: String {
         kind.displayName
+    }
+
+    public var detailLines: [String] {
+        var lines: [String] = []
+
+        if isTransitionMode {
+            lines.append("Mode: Transition")
+        }
+
+        if !akmSuites.isEmpty {
+            lines.append("AKM: \(akmSuites.map(\.rawValue).joined(separator: ", "))")
+        }
+
+        if !pairwiseCiphers.isEmpty {
+            lines.append("Pairwise: \(pairwiseCiphers.map(\.rawValue).joined(separator: ", "))")
+        }
+
+        if let groupCipher {
+            lines.append("Group cipher: \(groupCipher.rawValue)")
+        }
+
+        if let groupManagementCipher {
+            lines.append("Group management: \(groupManagementCipher.rawValue)")
+        }
+
+        if let pmfDescription {
+            lines.append("PMF: \(pmfDescription)")
+        }
+
+        if kind == .owe {
+            lines.append("Authentication: Unauthenticated encryption")
+            lines.append("Password: Not required")
+        }
+
+        if let sourceDescription {
+            lines.append("Source: \(sourceDescription)")
+        }
+
+        if !coreWlanClassifications.isEmpty {
+            let macOSClassifications = coreWlanClassifications.sorted()
+                .map(\.displayName)
+                .joined(separator: ", ")
+            lines.append("macOS: \(macOSClassifications)")
+        }
+
+        for selector in rawSuiteSelectors {
+            lines.append("Raw selector: \(selector.displayValue)")
+        }
+
+        return lines
     }
 
     public init(
@@ -155,6 +343,15 @@ public struct SecurityInfo: Equatable, Sendable {
         hasRSNInformationElement: Bool,
         akmSuites: [AKMSuite] = [],
         pairwiseCiphers: [CipherSuite] = [],
+        groupCipher: CipherSuite? = nil,
+        groupManagementCipher: CipherSuite? = nil,
+        pmfCapable: Bool? = nil,
+        pmfRequired: Bool? = nil,
+        isTransitionMode: Bool = false,
+        rawSuiteSelectors: [RawSuiteSelector] = [],
+        warnings: [SecurityWarning] = [],
+        coreWlanClassifications: Set<CoreWlanSecurityClassification> = [],
+        sourcePriority: [SecurityDataSource] = [.derived],
         coreWLANDiagnostics: CoreWLANSecurityDiagnostics = CoreWLANSecurityDiagnostics()
     ) {
         self.kind = kind
@@ -162,6 +359,15 @@ public struct SecurityInfo: Equatable, Sendable {
         self.hasRSNInformationElement = hasRSNInformationElement
         self.akmSuites = akmSuites
         self.pairwiseCiphers = pairwiseCiphers
+        self.groupCipher = groupCipher
+        self.groupManagementCipher = groupManagementCipher
+        self.pmfCapable = pmfCapable
+        self.pmfRequired = pmfRequired
+        self.isTransitionMode = isTransitionMode
+        self.rawSuiteSelectors = rawSuiteSelectors
+        self.warnings = warnings
+        self.coreWlanClassifications = coreWlanClassifications
+        self.sourcePriority = sourcePriority
         self.coreWLANDiagnostics = coreWLANDiagnostics
     }
 
@@ -171,6 +377,15 @@ public struct SecurityInfo: Equatable, Sendable {
         hasRSNInformationElement: Bool,
         akmSuites: [AKMSuite] = [],
         pairwiseCiphers: [CipherSuite] = [],
+        groupCipher: CipherSuite? = nil,
+        groupManagementCipher: CipherSuite? = nil,
+        pmfCapable: Bool? = nil,
+        pmfRequired: Bool? = nil,
+        isTransitionMode: Bool = false,
+        rawSuiteSelectors: [RawSuiteSelector] = [],
+        warnings: [SecurityWarning] = [],
+        coreWlanClassifications: Set<CoreWlanSecurityClassification> = [],
+        sourcePriority: [SecurityDataSource] = [.derived],
         coreWLANDiagnostics: CoreWLANSecurityDiagnostics = CoreWLANSecurityDiagnostics()
     ) {
         self.init(
@@ -179,6 +394,15 @@ public struct SecurityInfo: Equatable, Sendable {
             hasRSNInformationElement: hasRSNInformationElement,
             akmSuites: akmSuites,
             pairwiseCiphers: pairwiseCiphers,
+            groupCipher: groupCipher,
+            groupManagementCipher: groupManagementCipher,
+            pmfCapable: pmfCapable,
+            pmfRequired: pmfRequired,
+            isTransitionMode: isTransitionMode,
+            rawSuiteSelectors: rawSuiteSelectors,
+            warnings: warnings,
+            coreWlanClassifications: coreWlanClassifications,
+            sourcePriority: sourcePriority,
             coreWLANDiagnostics: coreWLANDiagnostics
         )
     }
@@ -188,4 +412,33 @@ public struct SecurityInfo: Equatable, Sendable {
         hasWPAInformationElement: false,
         hasRSNInformationElement: false
     )
+
+    private var pmfDescription: String? {
+        switch (pmfCapable, pmfRequired) {
+        case (_, true):
+            "Required"
+        case (true, false):
+            "Capable, not required"
+        case (true, nil):
+            "Capable"
+        case (false, false):
+            "Not advertised"
+        case (nil, nil):
+            nil
+        default:
+            "Unknown"
+        }
+    }
+
+    private var sourceDescription: String? {
+        if sourcePriority.contains(.coreWLAN) {
+            return "CoreWLAN fallback"
+        }
+
+        if sourcePriority.contains(.coreWLANInformationElements) {
+            return "CoreWLAN information elements"
+        }
+
+        return nil
+    }
 }

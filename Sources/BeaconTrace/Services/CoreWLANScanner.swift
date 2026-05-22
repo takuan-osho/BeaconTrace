@@ -46,7 +46,11 @@ struct CoreWLANScanner: WiFiScanning {
         let ssid = network.ssid?.isEmpty == false ? network.ssid : nil
         let bssid = BSSID(network.bssid)
         let channel = channelInfo(from: network.wlanChannel)
-        var security = parser.parse(network.informationElementData)
+        let coreWLANClassifications = coreWLANClassifications(from: network)
+        var security = parser.parse(
+            network.informationElementData,
+            coreWLANClassifications: coreWLANClassifications
+        )
         security.coreWLANDiagnostics = CoreWLANSecurityDiagnostics(
             supportsWEP: network.supportsSecurity(.WEP),
             supportsWPA: network.supportsSecurity(.wpaPersonal),
@@ -141,5 +145,51 @@ struct CoreWLANScanner: WiFiScanning {
         default:
             nil
         }
+    }
+
+    private func coreWLANClassifications(from network: CWNetwork) -> Set<CoreWlanSecurityClassification> {
+        var classifications: Set<CoreWlanSecurityClassification> = []
+
+        if network.supportsSecurity(.none) {
+            classifications.insert(.open)
+        }
+        if network.supportsSecurity(.WEP) {
+            classifications.insert(.wep)
+        }
+        if network.supportsSecurity(.wpaPersonal) {
+            classifications.insert(.wpaPersonal)
+        }
+        if network.supportsSecurity(.wpaPersonalMixed) {
+            classifications.insert(.wpaPersonalMixed)
+        }
+        if network.supportsSecurity(.wpa2Personal) {
+            classifications.insert(.wpa2Personal)
+        }
+        if network.supportsSecurity(.wpaEnterprise) {
+            classifications.insert(.wpaEnterprise)
+        }
+        if network.supportsSecurity(.wpaEnterpriseMixed) {
+            classifications.insert(.wpaEnterpriseMixed)
+        }
+        if network.supportsSecurity(.wpa2Enterprise) {
+            classifications.insert(.wpa2Enterprise)
+        }
+        if network.supportsSecurity(.wpa3Personal) {
+            classifications.insert(.wpa3Personal)
+        }
+        if network.supportsSecurity(.wpa3Enterprise) {
+            classifications.insert(.wpa3Enterprise)
+        }
+        if network.supportsSecurity(.wpa3Transition) {
+            classifications.insert(.wpa3Transition)
+        }
+        if network.supportsSecurity(.OWE) {
+            classifications.insert(.owe)
+        }
+        if network.supportsSecurity(.oweTransition) {
+            classifications.insert(.oweTransition)
+        }
+
+        return classifications.isEmpty ? [.unknown] : classifications
     }
 }

@@ -66,23 +66,39 @@ struct InformationElementParserTests {
 
     @Test("Classifies WPA3 transition mode")
     func classifiesWPA3Transition() {
-        let data = rsnElement(akmTypes: [2, 8])
+        let data = rsnElement(akmTypes: [2, 8], pmfCapable: true, pmfRequired: false)
 
         let security = parser.parse(data)
 
         #expect(security.kind == .wpa2Wpa3Personal)
         #expect(security.displayName == "WPA2/WPA3-Personal")
         #expect(security.akmSuites == [.psk, .sae])
+        #expect(security.pmfCapable == true)
+        #expect(security.pmfRequired == false)
+        #expect(security.isTransitionMode)
     }
 
     @Test("Classifies WPA3 personal RSN")
     func classifiesWPA3Personal() {
-        let data = rsnElement(akmTypes: [8])
+        let data = rsnElement(akmTypes: [8], pmfCapable: true, pmfRequired: true)
 
         let security = parser.parse(data)
 
         #expect(security.kind == .wpa3Personal)
         #expect(security.displayName == "WPA3-Personal")
+        #expect(security.pmfRequired == true)
+        #expect(security.detailLines.contains("PMF: Required"))
+    }
+
+    @Test("Rejects SAE-only RSN without PMF required")
+    func rejectsSAEOnlyRSNWithoutPMFRequired() {
+        let data = rsnElement(akmTypes: [8], pmfCapable: true, pmfRequired: false)
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .unsupportedOrUnrecognizedRSN)
+        #expect(security.displayName == "Unsupported or unrecognized RSN")
+        #expect(security.warnings.contains(.pmfRequiredMissing))
     }
 
     @Test("Classifies WPA2 enterprise RSN")
@@ -102,7 +118,48 @@ struct InformationElementParserTests {
         let security = parser.parse(data)
 
         #expect(security.kind == .owe)
-        #expect(security.displayName == "OWE")
+        #expect(security.displayName == "Enhanced Open")
+        #expect(security.detailLines.contains("Authentication: Unauthenticated encryption"))
+        #expect(security.detailLines.contains("Password: Not required"))
+    }
+
+    @Test("Classifies WPA3 enterprise 192-bit only with complete suite evidence")
+    func classifiesWPA3Enterprise192BitWithCompleteSuiteEvidence() {
+        let data = rsnElement(
+            groupCipherType: 9,
+            pairwiseCipherTypes: [9],
+            akmTypes: [12],
+            pmfCapable: true,
+            pmfRequired: true,
+            groupManagementCipherType: 12
+        )
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpa3Enterprise192Bit)
+        #expect(security.displayName == "WPA3-Enterprise 192-bit")
+        #expect(security.akmSuites == [.suiteB192])
+        #expect(security.pairwiseCiphers == [.gcmp256])
+        #expect(security.groupCipher == .gcmp256)
+        #expect(security.groupManagementCipher == .bipGmac256)
+    }
+
+    @Test("Preserves unknown suite selectors")
+    func preservesUnknownSuiteSelectors() {
+        let data = rsnElement(
+            pairwiseCipherTypes: [9],
+            akmTypes: [24, 25, 99],
+            pmfCapable: true,
+            pmfRequired: true,
+            groupManagementCipherType: 12
+        )
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .unsupportedOrUnrecognizedRSN)
+        #expect(security.akmSuites == [.saeExtKey, .ftSaeExtKey, .unknown])
+        #expect(security.rawSuiteSelectors.contains(RawSuiteSelector(oui: [0x00, 0x0f, 0xac], suiteType: 99, role: .akm)))
+        #expect(security.detailLines.contains("Raw selector: 00-0F-AC:99"))
     }
 
     @Test("Marks malformed RSN as unknown")
@@ -113,21 +170,63 @@ struct InformationElementParserTests {
 
         #expect(security.kind == .unknown)
         #expect(security.displayName == "Unknown")
+        #expect(security.warnings.contains(.malformedInformationElement))
     }
 
-    private func rsnElement(akmTypes: [UInt8]) -> Data {
+    @Test("Falls back to CoreWLAN when beacon parser is unavailable")
+    func fallsBackToCoreWLANWhenBeaconParserUnavailable() {
+        let security = parser.parse(
+            nil,
+            coreWLANClassifications: [.wpa3Transition, .wpa3Personal]
+        )
+
+        #expect(security.kind == .wpa2Wpa3Personal)
+        #expect(security.sourcePriority == [.coreWLAN])
+        #expect(security.coreWlanClassifications == [.wpa3Personal, .wpa3Transition])
+        #expect(security.detailLines.contains("Source: CoreWLAN fallback"))
+    }
+
+    private func rsnElement(
+        groupCipherType: UInt8 = 4,
+        pairwiseCipherTypes: [UInt8] = [4],
+        akmTypes: [UInt8],
+        pmfCapable: Bool? = nil,
+        pmfRequired: Bool? = nil,
+        groupManagementCipherType: UInt8? = nil
+    ) -> Data {
         var body: [UInt8] = [
             0x01, 0x00,
-            0x00, 0x0f, 0xac, 0x04,
-            0x01, 0x00,
-            0x00, 0x0f, 0xac, 0x04
+            0x00, 0x0f, 0xac, groupCipherType
         ]
+
+        body.append(UInt8(pairwiseCipherTypes.count))
+        body.append(0x00)
+
+        for pairwiseCipherType in pairwiseCipherTypes {
+            body.append(contentsOf: [0x00, 0x0f, 0xac, pairwiseCipherType])
+        }
 
         body.append(UInt8(akmTypes.count))
         body.append(0x00)
 
         for akmType in akmTypes {
             body.append(contentsOf: [0x00, 0x0f, 0xac, akmType])
+        }
+
+        if pmfCapable != nil || pmfRequired != nil || groupManagementCipherType != nil {
+            var capabilities: UInt16 = 0
+            if pmfRequired == true {
+                capabilities |= 1 << 6
+            }
+            if pmfCapable == true {
+                capabilities |= 1 << 7
+            }
+            body.append(UInt8(capabilities & 0xff))
+            body.append(UInt8(capabilities >> 8))
+        }
+
+        if let groupManagementCipherType {
+            body.append(contentsOf: [0x00, 0x0f, 0xac, groupManagementCipherType])
         }
 
         return Data([48, UInt8(body.count)] + body)

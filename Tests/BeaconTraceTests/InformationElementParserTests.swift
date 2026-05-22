@@ -221,15 +221,15 @@ struct InformationElementParserTests {
         #expect(security.akmSuites.contains(.enterprise))
     }
 
-    @Test("Classifies WPA2 WPA3 enterprise transition RSN")
-    func classifiesWPA2WPA3EnterpriseTransition() {
+    @Test("Rejects incomplete WPA3 enterprise 192-bit transition-looking RSN")
+    func rejectsIncompleteWPA3Enterprise192BitTransitionLookingRSN() {
         let data = rsnElement(akmTypes: [1, 12], pmfCapable: true, pmfRequired: false)
 
         let security = parser.parse(data)
 
-        #expect(security.kind == .wpa2Wpa3Enterprise)
-        #expect(security.displayName == "WPA2/WPA3-Enterprise")
-        #expect(security.isTransitionMode)
+        #expect(security.kind == .unsupportedOrUnrecognizedRSN)
+        #expect(!security.isTransitionMode)
+        #expect(security.warnings.contains(.incompleteEnterprise192Bit))
     }
 
     @Test("Classifies WPA2 WPA3 enterprise transition with SHA256 enterprise AKM")

@@ -1,10 +1,47 @@
 @testable import BeaconTrace
 import BeaconTraceCore
+import CoreWLAN
 import Foundation
 import Testing
 
 @Suite("CoreWLAN scanner")
 struct CoreWLANScannerTests {
+    @Test(
+        "Maps CoreWLAN supported security values",
+        arguments: [
+            (CWSecurity.none, CoreWlanSecurityClassification.open),
+            (.WEP, .wep),
+            (.wpaPersonal, .wpaPersonal),
+            (.wpaPersonalMixed, .wpaPersonalMixed),
+            (.wpa2Personal, .wpa2Personal),
+            (.wpaEnterprise, .wpaEnterprise),
+            (.wpaEnterpriseMixed, .wpaEnterpriseMixed),
+            (.wpa2Enterprise, .wpa2Enterprise),
+            (.wpa3Personal, .wpa3Personal),
+            (.wpa3Enterprise, .wpa3Enterprise),
+            (.wpa3Transition, .wpa3Transition),
+            (.OWE, .owe),
+            (.oweTransition, .oweTransition)
+        ]
+    )
+    func mapsCoreWLANSupportedSecurityValues(
+        security: CWSecurity,
+        classification: CoreWlanSecurityClassification
+    ) {
+        let classifications = CoreWLANScanner.coreWLANClassifications { candidate in
+            candidate == security
+        }
+
+        #expect(classifications == [classification])
+    }
+
+    @Test("Maps missing CoreWLAN security values to unknown")
+    func mapsMissingCoreWLANSecurityValuesToUnknown() {
+        let classifications = CoreWLANScanner.coreWLANClassifications { _ in false }
+
+        #expect(classifications == [.unknown])
+    }
+
     @Test("Deduplicates repeated BSSIDs and keeps the most useful row")
     func deduplicatesRepeatedBSSIDs() {
         let bssid = BSSID("aa:bb:cc:dd:ee:ff")

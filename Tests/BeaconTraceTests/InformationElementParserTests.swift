@@ -28,6 +28,19 @@ struct InformationElementParserTests {
         #expect(!security.hasRSNInformationElement)
     }
 
+    @Test("Falls back to CoreWLAN when security IEs are redacted")
+    func fallsBackToCoreWLANWhenSecurityInformationElementsAreRedacted() {
+        let data = Data([0, 3, 0x01, 0x02, 0x03])
+
+        let security = parser.parse(data, coreWLANClassifications: [.wpa2Personal])
+
+        #expect(security.kind == .wpa2Personal)
+        #expect(!security.hasWPAInformationElement)
+        #expect(!security.hasRSNInformationElement)
+        #expect(security.sourcePriority == [.coreWLANInformationElements, .coreWLAN])
+        #expect(security.detailLines.contains("Source: CoreWLAN fallback"))
+    }
+
     @Test("Classifies WPA vendor information element")
     func classifiesWPA() {
         let data = wpaVendorElement()
@@ -163,6 +176,17 @@ struct InformationElementParserTests {
         #expect(security.displayName == "WPA2-Enterprise")
     }
 
+    @Test("Classifies WPA3 enterprise RSN with PMF required")
+    func classifiesWPA3EnterpriseWithPMFRequired() {
+        let data = rsnElement(akmTypes: [1], pmfCapable: true, pmfRequired: true)
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .wpa3Enterprise)
+        #expect(security.displayName == "WPA3-Enterprise")
+        #expect(security.pmfRequired == true)
+    }
+
     @Test("Classifies mixed WPA and WPA2 enterprise")
     func classifiesMixedWPAAndWPA2Enterprise() {
         let data = wpaVendorElement(akmType: 1) + rsnElement(akmTypes: [1])
@@ -198,7 +222,7 @@ struct InformationElementParserTests {
 
     @Test("Classifies OWE RSN")
     func classifiesOWE() {
-        let data = rsnElement(akmTypes: [18])
+        let data = rsnElement(akmTypes: [18], pmfCapable: true, pmfRequired: true)
 
         let security = parser.parse(data)
 
@@ -206,6 +230,16 @@ struct InformationElementParserTests {
         #expect(security.displayName == "Enhanced Open")
         #expect(security.detailLines.contains("Authentication: Unauthenticated encryption"))
         #expect(security.detailLines.contains("Password: Not required"))
+    }
+
+    @Test("Rejects OWE RSN without PMF required")
+    func rejectsOWEWithoutPMFRequired() {
+        let data = rsnElement(akmTypes: [18])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .unsupportedOrUnrecognizedRSN)
+        #expect(security.warnings.contains(.pmfRequiredMissing))
     }
 
     @Test("Rejects mixed OWE with personal AKM")
@@ -378,6 +412,27 @@ struct InformationElementParserTests {
         #expect(security.warnings.contains(.malformedInformationElement))
     }
 
+    @Test("Rejects unsupported RSN version")
+    func rejectsUnsupportedRSNVersion() {
+        let data = rsnElement(version: 2, akmTypes: [2])
+
+        let security = parser.parse(data)
+
+        #expect(security.kind == .unknown)
+        #expect(security.warnings.contains(.malformedInformationElement))
+    }
+
+    @Test("Falls back to CoreWLAN for truncated top-level IE")
+    func fallsBackToCoreWLANForTruncatedTopLevelInformationElement() {
+        let data = Data([48, 10, 0x01, 0x00, 0x00])
+
+        let security = parser.parse(data, coreWLANClassifications: [.wpa2Personal])
+
+        #expect(security.kind == .wpa2Personal)
+        #expect(security.sourcePriority == [.coreWLANInformationElements, .coreWLAN])
+        #expect(security.warnings.contains(.malformedInformationElement))
+    }
+
     @Test("Marks truncated RSN capability tail as malformed")
     func marksTruncatedRSNCapabilityTailAsMalformed() {
         let data = rsnElement(akmTypes: [2]) + Data([48, 1, 0x80])
@@ -428,7 +483,26 @@ struct InformationElementParserTests {
         #expect(parser.parse(nil, coreWLANClassifications: [.wpaEnterprise]).kind == .wpaEnterprise)
     }
 
+    @Test("Falls back to CoreWLAN OWE transition")
+    func fallsBackToCoreWLANOWETransition() {
+        let security = parser.parse(nil, coreWLANClassifications: [.oweTransition])
+
+        #expect(security.kind == .enhancedOpenTransition)
+        #expect(security.isTransitionMode)
+        #expect(security.sourcePriority == [.coreWLAN])
+        #expect(security.detailLines.contains("Source: CoreWLAN fallback"))
+    }
+
+    @Test("Falls back to CoreWLAN WPA3 enterprise")
+    func fallsBackToCoreWLANWPA3Enterprise() {
+        let security = parser.parse(nil, coreWLANClassifications: [.wpa3Enterprise])
+
+        #expect(security.kind == .wpa3Enterprise)
+        #expect(security.sourcePriority == [.coreWLAN])
+    }
+
     private func rsnElement(
+        version: UInt8 = 1,
         groupCipherType: UInt8 = 4,
         pairwiseCipherTypes: [UInt8] = [4],
         akmTypes: [UInt8] = [],
@@ -448,7 +522,7 @@ struct InformationElementParserTests {
         let resolvedAKMSelectors = akmSelectors
             ?? akmTypes.map { [0x00, 0x0f, 0xac, $0] }
         var body: [UInt8] = [
-            0x01, 0x00,
+            version, 0x00,
         ]
         body.append(contentsOf: resolvedGroupCipherSelector)
 

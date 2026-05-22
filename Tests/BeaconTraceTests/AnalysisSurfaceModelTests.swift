@@ -305,6 +305,63 @@ struct AnalysisSurfaceModelTests {
         #expect(row.securityBadge == .legacyWeak)
     }
 
+    @Test(
+        "Maps security kinds to user-facing badges",
+        arguments: [
+            (SecurityKind.open, SecurityBadge.insecure),
+            (.insecureLegacySecurity, .insecure),
+            (.wpaPersonal, .legacy),
+            (.wpaEnterprise, .legacy),
+            (.wpaWpa2Personal, .legacy),
+            (.wpaWpa2Enterprise, .legacy),
+            (.wpa2Personal, .standard),
+            (.wpa2Enterprise, .standard),
+            (.wpa2Wpa3Personal, .compatibilityMode),
+            (.wpa2Wpa3Enterprise, .compatibilityMode),
+            (.enhancedOpenTransition, .compatibilityMode),
+            (.wpa3Personal, .strong),
+            (.wpa3Enterprise, .strong),
+            (.wpa3Enterprise192Bit, .highSecurity),
+            (.owe, .encryptedNotAuthenticated),
+            (.unsupportedOrUnrecognizedRSN, .unknown),
+            (.unknown, .unknown),
+            (.legacy("Vendor"), .unknown)
+        ]
+    )
+    func mapsSecurityKindsToUserFacingBadges(
+        kind: SecurityKind,
+        badge: SecurityBadge
+    ) throws {
+        let model = AnalysisSurfaceModel(networks: [
+            network(ssid: kind.displayName, rssi: -40, channel: 1, security: kind)
+        ])
+
+        let row = try #require(model.signalRows.first)
+
+        #expect(row.securityBadge == badge)
+    }
+
+    @Test("TKIP overrides otherwise stronger badge")
+    func tkipOverridesOtherwiseStrongerBadge() throws {
+        let model = AnalysisSurfaceModel(networks: [
+            network(
+                ssid: "TKIP WPA3",
+                rssi: -40,
+                channel: 1,
+                securityInfo: SecurityInfo(
+                    kind: .wpa3Personal,
+                    hasWPAInformationElement: false,
+                    hasRSNInformationElement: true,
+                    pairwiseCiphers: [.tkip]
+                )
+            )
+        ])
+
+        let row = try #require(model.signalRows.first)
+
+        #expect(row.securityBadge == .legacyWeak)
+    }
+
     @Test("Distinguishes literal hidden SSIDs from placeholders")
     func distinguishesLiteralHiddenSSIDFromPlaceholders() {
         let literalHiddenSSID = network(ssid: "(hidden)", rssi: -60, channel: 1)

@@ -49,3 +49,12 @@ layout.
 - Proposed robustness requirement: [NFR-uw2hu](requirements/NFR-uw2hu-security-parser-robustness-extensibility.md)
 - Proposed ADR: [ADR-9ju7x](adr/ADR-9ju7x-ie-primary-security-model.md)
 - Planned task: [T-6f20k design](tasks/T-6f20k-wifi-security-display/design.md), [T-6f20k plan](tasks/T-6f20k-wifi-security-display/plan.md)
+
+## App Language Override Chain
+
+- Source prompt: `prompt-2026-05-23-app-language-picker`
+- Completed analysis: [AN-1n3l4](analysis/AN-1n3l4-app-language-override-analysis.md)
+- Accepted requirement: [FR-9pug6](requirements/FR-9pug6-app-language-override.md)
+- Accepted ADR: [ADR-8jmii](adr/ADR-8jmii-app-language-override-policy.md)
+- Task in progress: [T-l5a4a design](tasks/T-l5a4a-app-language-override/design.md), [T-l5a4a plan](tasks/T-l5a4a-app-language-override/plan.md)
+- Supersedes the OS-driven-only language policy in [T-g8yte](tasks/T-g8yte-settings-i18n/design.md) while preserving System Default as the default behavior.

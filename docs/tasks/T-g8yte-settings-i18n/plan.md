@@ -6,14 +6,15 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS SwiftUI reviewer, localization reviewer, QA reviewer, privacy reviewer
-- **Status**: Under Review
+- **Status**: Completed
 - **Date**: 2026-05-17
 
 ## Links
 
 - **Analysis**: N/A - Direct follow-up to existing architecture and analysis surface work
 - **Requirements**: [FR-5nsmh](../../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
-- **Related ADRs**: [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
+- **Related ADRs**: [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md), [ADR-8jmii](../../adr/ADR-8jmii-app-language-override-policy.md)
+- **Superseding language policy**: [FR-9pug6](../../requirements/FR-9pug6-app-language-override.md), [T-l5a4a](../T-l5a4a-app-language-override/design.md)
 - **Tasks**: [T-g8yte design](design.md)
 - **Issue**: N/A - No issue linked
 - **PR**: [#3](https://github.com/takuan-osho/BeaconTrace/pull/3)
@@ -128,6 +129,12 @@ Status: Completed.
   narrow sidebar while radio options remain readable.
 - 2026-05-17 - Updated task links after opening PR #3.
 - 2026-05-17 - Set task status to Under Review while PR #3 is open.
+- 2026-05-23 - Verified PR #3 is closed and merged, then updated this
+  historical task status to Completed.
+- 2026-05-23 - The OS-driven-only language policy from this task was
+  superseded by `FR-9pug6`, `ADR-8jmii`, and `T-l5a4a`. Future language
+  selection work should use an app Settings picker while preserving System
+  Default as the default behavior.
 
 ## External References
 

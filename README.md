@@ -6,17 +6,6 @@ A native macOS Wi-Fi analyzer that shows what's actually on the air — without 
 [![Swift](https://img.shields.io/badge/swift-6.3-orange)](https://swift.org)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-blue)](https://www.gnu.org/licenses/agpl-3.0)
 
-> [!NOTE]
-> This software is primarily written by AI agents (Codex and others).
-
-> [!WARNING]
-> BeaconTrace is alpha-stage software. Behavior, file formats, and CLI flags may change without notice. Not recommended for production use.
-
-> [!IMPORTANT]
-> Because of its strongly experimental nature, this project does not currently accept pull requests or issues.
-
-<!-- TODO: add screenshot or short demo GIF here (window with table + channel chart) -->
-
 ## Why I asked Codex to create BeaconTrace?
 
 I discovered that macOS-native technologies (e.g. CoreWLAN) can analyze Wi-Fi information, but there were no readily available software solutions that seemed suitable for casual use on macOS.
@@ -31,6 +20,17 @@ I discovered that macOS-native technologies (e.g. CoreWLAN) can analyze Wi-Fi in
 - CSV export
 - Privacy-mode redaction for screenshots and screen sharing
 - Fixture mode for development without real hardware
+
+<!-- TODO: add screenshot or short demo GIF here (window with table + channel chart) -->
+
+> [!NOTE]
+> This software is primarily written by AI agents (Codex and others).
+
+> [!WARNING]
+> BeaconTrace is alpha-stage software. Behavior, file formats, and CLI flags may change without notice. Not recommended for production use.
+
+> [!IMPORTANT]
+> Because of its strongly experimental nature, this project does not currently accept pull requests or issues.
 
 ## Requirements
 

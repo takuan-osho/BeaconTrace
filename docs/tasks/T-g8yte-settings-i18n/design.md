@@ -6,14 +6,15 @@
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS SwiftUI reviewer, localization reviewer, QA reviewer, privacy reviewer
-- **Status**: Under Review
+- **Status**: Completed
 - **Date**: 2026-05-17
 
 ## Links
 
 - **Analysis**: N/A - Direct follow-up to existing architecture and analysis surface work
 - **Requirements**: [FR-5nsmh](../../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
-- **Related ADRs**: [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
+- **Related ADRs**: [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md), [ADR-8jmii](../../adr/ADR-8jmii-app-language-override-policy.md)
+- **Superseding language policy**: [FR-9pug6](../../requirements/FR-9pug6-app-language-override.md), [T-l5a4a](../T-l5a4a-app-language-override/design.md)
 - **Tasks**: [T-g8yte plan](plan.md)
 - **Issue**: N/A - No issue linked
 - **PR**: [#3](https://github.com/takuan-osho/BeaconTrace/pull/3)
@@ -49,6 +50,16 @@ picker. User-facing SwiftUI strings are backed by `Localizable.xcstrings` in
 the executable target resources, with English as the source language and
 Japanese translations. CSV headers remain English in this task to avoid
 changing exported data shape.
+
+## Supersession Note
+
+As of 2026-05-23, the OS-driven-only language policy above is superseded by
+[ADR-8jmii](../../adr/ADR-8jmii-app-language-override-policy.md) and
+[FR-9pug6](../../requirements/FR-9pug6-app-language-override.md). New language
+selection work must prioritize an app Settings picker with System Default,
+English, and Japanese. The historical `T-g8yte` implementation remains the
+source for the native Settings structure, `SettingsStore`, bundled English and
+Japanese resources, SwiftPM resource staging, and English CSV header policy.
 
 The SwiftPM app-bundle script must copy resource bundles and localized
 `InfoPlist.strings` into `dist/BeaconTrace.app` so fixture verification tests

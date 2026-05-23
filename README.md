@@ -21,7 +21,7 @@ I discovered that macOS-native technologies (e.g. CoreWLAN) can analyze Wi-Fi in
 - Privacy-mode redaction for screenshots and screen sharing
 - Fixture mode for development without real hardware
 
-<!-- TODO: add screenshot or short demo GIF here (window with table + channel chart) -->
+<img width="2793" height="2073" alt="CleanShot 2026-05-23@2x" src="https://github.com/user-attachments/assets/b8017642-3584-4bb5-83c8-452c536619bc" />
 
 > [!NOTE]
 > This software is primarily written by AI agents (Codex and others).

@@ -134,4 +134,4 @@ In particular, the following software and article by [acidlemon](https://github.
 
 ## License
 
-BeaconTrace is licensed under the [GNU General Public License v3.0](LICENSE).
+BeaconTrace is licensed under the [GNU Affero General Public License v3.0](LICENSE).

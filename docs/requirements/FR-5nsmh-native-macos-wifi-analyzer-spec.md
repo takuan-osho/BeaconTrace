@@ -78,7 +78,7 @@ The main constraints are:
 1. Highlight the currently connected AP.
 2. Filter by SSID, BSSID, band, and security.
 3. Show short-term RSSI history.
-4. Provide CSV export and PNG export.
+4. Provide CSV export.
 5. Provide a path to macOS System Settings.
 
 ### Non-Goals
@@ -713,3 +713,7 @@ export, and fixture-based performance tests remain Swift Testing targets.
 ## External References
 
 - N/A - This requirement is the initial local source specification.
+
+## Revision History
+
+- **2026-05-23**: Removed PNG export from the Should list (Design Goals → Should, item 4). The CSV-and-PNG bullet is split so that CSV remains in scope and PNG export becomes its own Proposed requirement, [FR-8lgjh](FR-8lgjh-png-export-analysis-surface.md). Rationale: The initial implementation shipped CSV export only and PNG export was never started. Keeping a never-implemented "Should" inside this foundational spec made it harder to see which Should items were genuinely deferred versus actively worked on. Tracking PNG export as a separate Proposed FR makes its lifecycle (Proposed → Accepted → Implemented) explicit. The `Date` field above is preserved at its original value to avoid implying that the foundational spec itself was reauthored.

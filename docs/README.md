@@ -22,6 +22,7 @@ layout.
 - Analysis surface ADR: [ADR-esxfh](adr/ADR-esxfh-native-analysis-surface-rendering.md)
 - Completed task: [T-smuj7](tasks/T-smuj7-improve-analysis-surface/design.md)
 - Completed task: [T-k7p9x](tasks/T-k7p9x-channel-occupancy-curves/design.md)
+- Proposed requirement (split off from FR-5nsmh Should item 4): [FR-8lgjh](requirements/FR-8lgjh-png-export-analysis-surface.md)
 
 ## Channel Footprint Graph Chain
 

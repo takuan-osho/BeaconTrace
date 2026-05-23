@@ -9,6 +9,9 @@ A native macOS Wi-Fi analyzer that shows what's actually on the air — without 
 > [!NOTE]
 > This software is primarily written by AI agents (Codex and others).
 
+> [!WARNING]
+> BeaconTrace is alpha-stage software. Behavior, file formats, and CLI flags may change without notice. Not recommended for production use.
+
 > [!IMPORTANT]
 > Because of its strongly experimental nature, this project does not currently accept pull requests or issues.
 

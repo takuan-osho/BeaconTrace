@@ -16,7 +16,11 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(store: store, privacyModeEnabled: settingsStore.privacyModeEnabled)
+            SidebarView(
+                store: store,
+                privacyModeEnabled: settingsStore.privacyModeEnabled,
+                appLanguage: settingsStore.appLanguage
+            )
         } detail: {
             VStack(alignment: .leading) {
                 ScanToolbarView(store: store, settingsStore: settingsStore)

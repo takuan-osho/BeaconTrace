@@ -7,7 +7,22 @@ enum ScanState: Equatable {
     case idle
     case scanning
     case permissionRequired
-    case failed(String)
+    case failed(ScanFailure)
+}
+
+enum ScanFailure: Equatable {
+    case scanError(ScanError)
+    case unexpected
+
+    @MainActor
+    func localizedDescription(language: AppLanguage) -> String {
+        switch self {
+        case let .scanError(error):
+            L10n.scanErrorDescription(error, language: language)
+        case .unexpected:
+            L10n.string(.scanErrorUnexpected, language: language)
+        }
+    }
 }
 
 enum AutoScanLoopPhase: Equatable {
@@ -266,13 +281,13 @@ final class ScanStore {
             guard !Task.isCancelled, locationState == .authorized else {
                 return
             }
-            scanState = .failed(L10n.scanErrorDescription(error))
+            scanState = .failed(.scanError(error))
         } catch {
             guard !Task.isCancelled, locationState == .authorized else {
                 return
             }
             logger.error("Unexpected Wi-Fi scan error: \(String(describing: error), privacy: .private)")
-            scanState = .failed(L10n.string(.scanErrorUnexpected))
+            scanState = .failed(.unexpected)
         }
     }
 }

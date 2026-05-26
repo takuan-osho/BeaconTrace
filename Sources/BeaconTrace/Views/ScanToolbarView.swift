@@ -52,6 +52,6 @@ struct ScanToolbarView: View {
     }
 
     private var formattedInterval: String {
-        settingsStore.autoScanIntervalSeconds.formatted(.number.precision(.fractionLength(0)))
+        L10n.integer(settingsStore.autoScanIntervalSeconds)
     }
 }

@@ -111,6 +111,34 @@ struct ScanStoreTests {
         #expect(store.isAutoScanEnabled)
     }
 
+    @Test("Failed scan state re-localizes without another scan")
+    func failedScanStateRelocalizesWithoutAnotherScan() async {
+        let recorder = ScanRecorder()
+        let settingsStore = SettingsStore(defaults: makeDefaults())
+        let store = ScanStore(
+            scanner: FailingScanner(error: .interfaceUnavailable, recorder: recorder),
+            settingsStore: settingsStore,
+            locationPermissionService: FakeLocationPermissionService(state: .authorized)
+        )
+
+        settingsStore.appLanguage = .english
+        store.scanNow()
+        #expect(await waitForScanFailure(store))
+
+        guard case let .failed(failure) = store.scanState else {
+            Issue.record("Expected failed scan state.")
+            return
+        }
+
+        #expect(await recorder.scanCountValue() == 1)
+        #expect(failure.localizedDescription(language: settingsStore.appLanguage) == "Wi-Fi interface is unavailable.")
+
+        settingsStore.appLanguage = .japanese
+        #expect(store.scanState == .failed(failure))
+        #expect(await recorder.scanCountValue() == 1)
+        #expect(failure.localizedDescription(language: settingsStore.appLanguage) == "Wi-Fi インターフェイスを利用できません。")
+    }
+
     @Test("Auto scan interval updates persist without starting disabled auto scan")
     func autoScanIntervalUpdatesPersistWithoutStartingDisabledAutoScan() async {
         let recorder = ScanRecorder()
@@ -427,6 +455,16 @@ private struct RecordingScanner: WiFiScanning {
     }
 }
 
+private struct FailingScanner: WiFiScanning {
+    let error: ScanError
+    let recorder: ScanRecorder
+
+    func scan() async throws -> ScanSnapshot {
+        await recorder.recordScan()
+        throw error
+    }
+}
+
 private struct SuspendedScanner: WiFiScanning {
     let gate: ScanGate
 
@@ -702,6 +740,19 @@ private func waitForAutoScanPhase(_ store: ScanStore, _ phase: AutoScanLoopPhase
         }
 
         try? await Task.sleep(for: .milliseconds(10))
+    }
+
+    return false
+}
+
+@MainActor
+private func waitForScanFailure(_ store: ScanStore) async -> Bool {
+    for _ in 0..<50 {
+        if case .failed = store.scanState {
+            return true
+        }
+
+        try? await Task.sleep(for: .milliseconds(20))
     }
 
     return false

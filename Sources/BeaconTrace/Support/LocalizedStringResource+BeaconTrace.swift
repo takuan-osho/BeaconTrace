@@ -1,116 +1,206 @@
 import BeaconTraceCore
 import Foundation
 
+@MainActor
 extension LocalizedStringResource {
-    static let appName = beaconTrace("appName", defaultValue: "BeaconTrace")
-    static let all = beaconTrace("all", defaultValue: "All")
-    static let allowLocation = beaconTrace("allowLocation", defaultValue: "Allow Location")
-    static let analysis = beaconTrace("analysis", defaultValue: "Analysis")
-    static let autoScan = beaconTrace("autoScan", defaultValue: "Auto Scan")
-    static let band = beaconTrace("band", defaultValue: "Band")
-    static let bands = beaconTrace("bands", defaultValue: "Bands")
-    static let bssid = beaconTrace("bssid", defaultValue: "BSSID")
-    static let channel = beaconTrace("channel", defaultValue: "Channel")
-    static let channelBandAccessibilityPrefix = beaconTrace(
-        "channelBandAccessibilityPrefix",
-        defaultValue: "Channel band"
-    )
-    static let channelFootprint = beaconTrace("channelFootprint", defaultValue: "Channel Footprint")
-    static let channelFootprintNote = beaconTrace(
-        "channelFootprintNote",
-        defaultValue: "Advertised channel footprint, not a live spectrum view."
-    )
-    static let channelOccupancy = beaconTrace("channelOccupancy", defaultValue: "Channel Footprint")
-    static let connected = beaconTrace("connected", defaultValue: "Connected")
-    static let defaultAutoScanEnabled = beaconTrace(
-        "defaultAutoScanEnabled",
-        defaultValue: "Enable Auto Scan at launch"
-    )
-    static let defaultAutoScanEnabledDescription = beaconTrace(
-        "defaultAutoScanEnabledDescription",
-        defaultValue: "When this is on, BeaconTrace starts scanning automatically after Location permission has already been granted."
-    )
-    static let exportCSV = beaconTrace("exportCSV", defaultValue: "Export CSV")
-    static let general = beaconTrace("general", defaultValue: "General")
-    static let language = beaconTrace("language", defaultValue: "Language")
-    static let languageFollowsSystem = beaconTrace(
-        "languageFollowsSystem",
-        defaultValue: "BeaconTrace follows the language selected in macOS System Settings."
-    )
-    static let lastScan = beaconTrace("lastScan", defaultValue: "Last Scan")
-    static let locationAuthorized = beaconTrace("locationAuthorized", defaultValue: "Authorized")
-    static let locationDenied = beaconTrace("locationDenied", defaultValue: "Denied")
-    static let locationNotDetermined = beaconTrace("locationNotDetermined", defaultValue: "Not Determined")
-    static let locationRestricted = beaconTrace("locationRestricted", defaultValue: "Restricted")
-    static let locationUnknown = beaconTrace("locationUnknown", defaultValue: "Unknown")
-    static let networkHidden = beaconTrace("networkHidden", defaultValue: "(hidden)")
-    static let matchChartBandToSidebar = beaconTrace(
-        "matchChartBandToSidebar",
-        defaultValue: "Match chart band to sidebar Band filter"
-    )
-    static let networks = beaconTrace("networks", defaultValue: "Networks")
-    static let noScanYet = beaconTrace("noScanYet", defaultValue: "No scan yet")
-    static let notSelected = beaconTrace("notSelected", defaultValue: "Not selected")
-    static let notConnected = beaconTrace("notConnected", defaultValue: "Not connected")
-    static let notAvailable = beaconTrace("notAvailable", defaultValue: "N/A")
-    static let permissionRequired = beaconTrace("permissionRequired", defaultValue: "Permission required")
-    static let privacy = beaconTrace("privacy", defaultValue: "Privacy")
-    static let privacyMode = beaconTrace("privacyMode", defaultValue: "Privacy Mode")
-    static let privacyModeDescription = beaconTrace(
-        "privacyModeDescription",
-        defaultValue: "Hide network identifiers while sharing screenshots or recordings."
-    )
-    static let privacyModeOn = beaconTrace("privacyModeOn", defaultValue: "Privacy Mode On")
-    static let privacySearchDisabledDescription = beaconTrace(
-        "privacySearchDisabledDescription",
-        defaultValue: "Search is unavailable while Privacy Mode hides network identifiers."
-    )
-    static let privacySSIDRedactedDescription = beaconTrace(
-        "privacySSIDRedactedDescription",
-        defaultValue: "SSID redacted by Privacy Mode."
-    )
-    static let privacyBSSIDRedactedDescription = beaconTrace(
-        "privacyBSSIDRedactedDescription",
-        defaultValue: "BSSID hidden by Privacy Mode."
-    )
-    static let protectedIdentifier = beaconTrace("protectedIdentifier", defaultValue: "Protected")
-    static let ready = beaconTrace("ready", defaultValue: "Ready")
-    static let rssi = beaconTrace("rssi", defaultValue: "RSSI")
-    static let scan = beaconTrace("scan", defaultValue: "Scan")
-    static let scanErrorUnexpected = beaconTrace(
-        "scanErrorUnexpected",
-        defaultValue: "Scan failed. Check Wi-Fi and Location settings, then try again."
-    )
-    static let scanning = beaconTrace("scanning", defaultValue: "Scanning")
-    static let scanningForNetworks = beaconTrace("scanningForNetworks", defaultValue: "Scanning for networks...")
-    static let scanningSettings = beaconTrace("scanningSettings", defaultValue: "Scanning")
-    static let security = beaconTrace("security", defaultValue: "Security")
-    static let selected = beaconTrace("selected", defaultValue: "Selected")
-    static let signal = beaconTrace("signal", defaultValue: "Signal")
-    static let signalQuality = beaconTrace("signalQuality", defaultValue: "Signal quality")
-    static let ssid = beaconTrace("ssid", defaultValue: "SSID")
-    static let ssidOrBSSID = beaconTrace("ssidOrBSSID", defaultValue: "SSID or BSSID")
-    static let status = beaconTrace("status", defaultValue: "Status")
-    static let strongestRSSI = beaconTrace("strongestRSSI", defaultValue: "Strongest RSSI")
-    static let strongestSignals = beaconTrace("strongestSignals", defaultValue: "Strongest Signals")
-    static let syncAllPreservesManualBand = beaconTrace(
-        "syncAllPreservesManualBand",
-        defaultValue: "When the sidebar is set to All, the chart keeps its manual band selection."
-    )
-    static let width = beaconTrace("width", defaultValue: "Width")
-    static let widthUnknown = beaconTrace("widthUnknown", defaultValue: "Unknown")
+    static var appName: LocalizedStringResource { beaconTrace("appName", defaultValue: "BeaconTrace") }
+    static var all: LocalizedStringResource { beaconTrace("all", defaultValue: "All") }
+    static var allowLocation: LocalizedStringResource { beaconTrace("allowLocation", defaultValue: "Allow Location") }
+    static var analysis: LocalizedStringResource { beaconTrace("analysis", defaultValue: "Analysis") }
+    static var appLanguageEnglish: LocalizedStringResource { beaconTrace("appLanguageEnglish", defaultValue: "English") }
+    static var appLanguageJapanese: LocalizedStringResource { beaconTrace("appLanguageJapanese", defaultValue: "Japanese") }
+    static var appLanguagePickerDescription: LocalizedStringResource {
+        beaconTrace(
+            "appLanguagePickerDescription",
+            defaultValue: "Choose the display language for BeaconTrace. System Default follows macOS."
+        )
+    }
+    static var appLanguagePickerHelp: LocalizedStringResource {
+        beaconTrace(
+            "appLanguagePickerHelp",
+            defaultValue: "Changes only BeaconTrace's interface language and does not modify macOS language settings."
+        )
+    }
+    static var appLanguageSystemDefault: LocalizedStringResource {
+        beaconTrace("appLanguageSystemDefault", defaultValue: "System Default")
+    }
+    static var autoScan: LocalizedStringResource { beaconTrace("autoScan", defaultValue: "Auto Scan") }
+    static var band: LocalizedStringResource { beaconTrace("band", defaultValue: "Band") }
+    static var bands: LocalizedStringResource { beaconTrace("bands", defaultValue: "Bands") }
+    static var bssid: LocalizedStringResource { beaconTrace("bssid", defaultValue: "BSSID") }
+    static var channel: LocalizedStringResource { beaconTrace("channel", defaultValue: "Channel") }
+    static var channelBandAccessibilityPrefix: LocalizedStringResource {
+        beaconTrace("channelBandAccessibilityPrefix", defaultValue: "Channel band")
+    }
+    static var channelFootprint: LocalizedStringResource {
+        beaconTrace("channelFootprint", defaultValue: "Channel Footprint")
+    }
+    static var channelFootprintNote: LocalizedStringResource {
+        beaconTrace(
+            "channelFootprintNote",
+            defaultValue: "Advertised channel footprint, not a live spectrum view."
+        )
+    }
+    static var channelOccupancy: LocalizedStringResource {
+        beaconTrace("channelOccupancy", defaultValue: "Channel Footprint")
+    }
+    static var connected: LocalizedStringResource { beaconTrace("connected", defaultValue: "Connected") }
+    static var defaultAutoScanEnabled: LocalizedStringResource {
+        beaconTrace("defaultAutoScanEnabled", defaultValue: "Enable Auto Scan at launch")
+    }
+    static var defaultAutoScanEnabledDescription: LocalizedStringResource {
+        beaconTrace(
+            "defaultAutoScanEnabledDescription",
+            defaultValue: "When this is on, BeaconTrace starts scanning automatically after Location permission has already been granted."
+        )
+    }
+    static var exportCSV: LocalizedStringResource { beaconTrace("exportCSV", defaultValue: "Export CSV") }
+    static var general: LocalizedStringResource { beaconTrace("general", defaultValue: "General") }
+    static var language: LocalizedStringResource { beaconTrace("language", defaultValue: "Language") }
+    static var languageFollowsSystem: LocalizedStringResource {
+        beaconTrace(
+            "languageFollowsSystem",
+            defaultValue: "BeaconTrace follows the language selected in macOS System Settings."
+        )
+    }
+    static var lastScan: LocalizedStringResource { beaconTrace("lastScan", defaultValue: "Last Scan") }
+    static var locationAuthorized: LocalizedStringResource {
+        beaconTrace("locationAuthorized", defaultValue: "Authorized")
+    }
+    static var locationDenied: LocalizedStringResource { beaconTrace("locationDenied", defaultValue: "Denied") }
+    static var locationNotDetermined: LocalizedStringResource {
+        beaconTrace("locationNotDetermined", defaultValue: "Not Determined")
+    }
+    static var locationRestricted: LocalizedStringResource {
+        beaconTrace("locationRestricted", defaultValue: "Restricted")
+    }
+    static var locationUnknown: LocalizedStringResource { beaconTrace("locationUnknown", defaultValue: "Unknown") }
+    static var networkHidden: LocalizedStringResource { beaconTrace("networkHidden", defaultValue: "(hidden)") }
+    static var matchChartBandToSidebar: LocalizedStringResource {
+        beaconTrace("matchChartBandToSidebar", defaultValue: "Match chart band to sidebar Band filter")
+    }
+    static var networks: LocalizedStringResource { beaconTrace("networks", defaultValue: "Networks") }
+    static var noScanYet: LocalizedStringResource { beaconTrace("noScanYet", defaultValue: "No scan yet") }
+    static var notSelected: LocalizedStringResource { beaconTrace("notSelected", defaultValue: "Not selected") }
+    static var notConnected: LocalizedStringResource { beaconTrace("notConnected", defaultValue: "Not connected") }
+    static var notAvailable: LocalizedStringResource { beaconTrace("notAvailable", defaultValue: "N/A") }
+    static var permissionRequired: LocalizedStringResource {
+        beaconTrace("permissionRequired", defaultValue: "Permission required")
+    }
+    static var privacy: LocalizedStringResource { beaconTrace("privacy", defaultValue: "Privacy") }
+    static var privacyMode: LocalizedStringResource { beaconTrace("privacyMode", defaultValue: "Privacy Mode") }
+    static var privacyModeDescription: LocalizedStringResource {
+        beaconTrace(
+            "privacyModeDescription",
+            defaultValue: "Hide network identifiers while sharing screenshots or recordings."
+        )
+    }
+    static var privacyModeOn: LocalizedStringResource { beaconTrace("privacyModeOn", defaultValue: "Privacy Mode On") }
+    static var privacySearchDisabledDescription: LocalizedStringResource {
+        beaconTrace(
+            "privacySearchDisabledDescription",
+            defaultValue: "Search is unavailable while Privacy Mode hides network identifiers."
+        )
+    }
+    static var privacySSIDRedactedDescription: LocalizedStringResource {
+        beaconTrace("privacySSIDRedactedDescription", defaultValue: "SSID redacted by Privacy Mode.")
+    }
+    static var privacyBSSIDRedactedDescription: LocalizedStringResource {
+        beaconTrace("privacyBSSIDRedactedDescription", defaultValue: "BSSID hidden by Privacy Mode.")
+    }
+    static var protectedIdentifier: LocalizedStringResource {
+        beaconTrace("protectedIdentifier", defaultValue: "Protected")
+    }
+    static var ready: LocalizedStringResource { beaconTrace("ready", defaultValue: "Ready") }
+    static var rssi: LocalizedStringResource { beaconTrace("rssi", defaultValue: "RSSI") }
+    static var scan: LocalizedStringResource { beaconTrace("scan", defaultValue: "Scan") }
+    static var scanErrorUnexpected: LocalizedStringResource {
+        beaconTrace(
+            "scanErrorUnexpected",
+            defaultValue: "Scan failed. Check Wi-Fi and Location settings, then try again."
+        )
+    }
+    static var scanning: LocalizedStringResource { beaconTrace("scanning", defaultValue: "Scanning") }
+    static var scanningForNetworks: LocalizedStringResource {
+        beaconTrace("scanningForNetworks", defaultValue: "Scanning for networks...")
+    }
+    static var scanningSettings: LocalizedStringResource {
+        beaconTrace("scanningSettings", defaultValue: "Scanning")
+    }
+    static var security: LocalizedStringResource { beaconTrace("security", defaultValue: "Security") }
+    static var selected: LocalizedStringResource { beaconTrace("selected", defaultValue: "Selected") }
+    static var signal: LocalizedStringResource { beaconTrace("signal", defaultValue: "Signal") }
+    static var signalQuality: LocalizedStringResource {
+        beaconTrace("signalQuality", defaultValue: "Signal quality")
+    }
+    static var ssid: LocalizedStringResource { beaconTrace("ssid", defaultValue: "SSID") }
+    static var ssidOrBSSID: LocalizedStringResource { beaconTrace("ssidOrBSSID", defaultValue: "SSID or BSSID") }
+    static var status: LocalizedStringResource { beaconTrace("status", defaultValue: "Status") }
+    static var strongestRSSI: LocalizedStringResource {
+        beaconTrace("strongestRSSI", defaultValue: "Strongest RSSI")
+    }
+    static var strongestSignals: LocalizedStringResource {
+        beaconTrace("strongestSignals", defaultValue: "Strongest Signals")
+    }
+    static var syncAllPreservesManualBand: LocalizedStringResource {
+        beaconTrace(
+            "syncAllPreservesManualBand",
+            defaultValue: "When the sidebar is set to All, the chart keeps its manual band selection."
+        )
+    }
+    static var width: LocalizedStringResource { beaconTrace("width", defaultValue: "Width") }
+    static var widthUnknown: LocalizedStringResource { beaconTrace("widthUnknown", defaultValue: "Unknown") }
 
     static func beaconTrace(
         _ key: StaticString,
         defaultValue: String.LocalizationValue
     ) -> LocalizedStringResource {
-        LocalizedStringResource(key, defaultValue: defaultValue, bundle: .atURL(BeaconTraceResources.bundle.bundleURL))
+        LocalizedStringResource(
+            key,
+            defaultValue: defaultValue,
+            locale: L10n.locale,
+            bundle: .atURL(BeaconTraceResources.bundle.bundleURL)
+        )
     }
 }
 
+@MainActor
 enum L10n {
+    static var appLanguage: AppLanguage = .system
+
+    static var locale: Locale {
+        appLanguage.locale
+    }
+
     static func string(_ resource: LocalizedStringResource) -> String {
         String(localized: resource)
+    }
+
+    static func string(_ resource: @autoclosure () -> LocalizedStringResource, language: AppLanguage) -> String {
+        withAppLanguage(language) {
+            String(localized: resource())
+        }
+    }
+
+    static func withAppLanguage<T>(_ language: AppLanguage, operation: () -> T) -> T {
+        let previousLanguage = appLanguage
+        appLanguage = language
+        defer {
+            appLanguage = previousLanguage
+        }
+        return operation()
+    }
+
+    static func integer(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0)).locale(locale))
+    }
+
+    static func integer(_ value: Int) -> String {
+        value.formatted(.number.locale(locale))
+    }
+
+    static func time(_ date: Date) -> String {
+        date.formatted(.dateTime.hour().minute().second().locale(locale))
     }
 
     static func locationStatus(_ status: String) -> String {
@@ -152,7 +242,7 @@ enum L10n {
     }
 
     static func networkAlias(_ index: Int) -> String {
-        let indexText = index < 10 ? "0\(index)" : index.formatted(.number)
+        let indexText = index < 10 ? "0\(index)" : integer(index)
         return string(.beaconTrace("networkAliasFormat", defaultValue: "Network \(indexText)"))
     }
 
@@ -171,7 +261,7 @@ enum L10n {
     }
 
     static func widthDescription(widthMHz: Int?) -> String {
-        widthMHz.map { "\($0) MHz" } ?? string(.widthUnknown)
+        widthMHz.map { "\(integer($0)) MHz" } ?? string(.widthUnknown)
     }
 
     static func securityDisplayName(_ kind: SecurityKind) -> String {
@@ -405,9 +495,15 @@ enum L10n {
         }
     }
 
+    static func scanErrorDescription(_ error: ScanError, language: AppLanguage) -> String {
+        withAppLanguage(language) {
+            scanErrorDescription(error)
+        }
+    }
+
     static func signalAccessibilityValue(rssi: Int, percentage: Int) -> String {
-        let rssiText = rssi.formatted(.number)
-        let percentageText = percentage.formatted(.number)
+        let rssiText = integer(rssi)
+        let percentageText = integer(percentage)
         return string(.beaconTrace(
             "signalAccessibilityValueFormat",
             defaultValue: "\(rssiText) dBm, \(percentageText) percent"
@@ -437,8 +533,8 @@ enum L10n {
         uncertainty: ChannelGraphUncertainty,
         rssi: Int
     ) -> String {
-        let channelText = channel.formatted(.number)
-        let rssiText = rssi.formatted(.number)
+        let channelText = integer(channel)
+        let rssiText = integer(rssi)
         let uncertaintyText = uncertaintyDescription(uncertainty)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityValueFormat",
@@ -458,8 +554,8 @@ enum L10n {
         let localizedDisplayName = privacyModeEnabled
             ? privacyNetworkAccessibilityLabel(displayName, isPlaceholder: displayNameIsPlaceholder)
             : networkDisplayName(displayName, isPlaceholder: displayNameIsPlaceholder)
-        let channelText = channel.formatted(.number)
-        let rssiText = rssi.formatted(.number)
+        let channelText = integer(channel)
+        let rssiText = integer(rssi)
         let uncertaintyText = uncertaintyDescription(uncertainty)
         return string(.beaconTrace(
             "channelOccupancyAccessibilityRowFormat",
@@ -468,17 +564,17 @@ enum L10n {
     }
 
     static func channelLabel(_ channel: Int) -> String {
-        let channelText = channel.formatted(.number)
+        let channelText = integer(channel)
         return string(.beaconTrace("channelShortFormat", defaultValue: "Ch \(channelText)"))
     }
 
     static func percentValue(_ percentage: Int) -> String {
-        let percentageText = percentage.formatted(.number)
+        let percentageText = integer(percentage)
         return string(.beaconTrace("percentValueFormat", defaultValue: "\(percentageText)%"))
     }
 
     static func dbmValue(_ rssi: Int) -> String {
-        let rssiText = rssi.formatted(.number)
+        let rssiText = integer(rssi)
         return string(.beaconTrace("dbmValueFormat", defaultValue: "\(rssiText) dBm"))
     }
 }

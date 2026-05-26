@@ -4,26 +4,28 @@ import SwiftUI
 struct SidebarView: View {
     @Bindable var store: ScanStore
     let privacyModeEnabled: Bool
+    let appLanguage: AppLanguage
 
     var body: some View {
-        SidebarListContent(store: store, privacyModeEnabled: privacyModeEnabled)
+        SidebarListContent(store: store, privacyModeEnabled: privacyModeEnabled, appLanguage: appLanguage)
     }
 }
 
 private struct SidebarListContent: View {
     @Bindable var store: ScanStore
     let privacyModeEnabled: Bool
+    let appLanguage: AppLanguage
 
     var body: some View {
         if privacyModeEnabled {
-            SidebarList(store: store, privacyModeEnabled: privacyModeEnabled)
+            SidebarList(store: store, privacyModeEnabled: privacyModeEnabled, appLanguage: appLanguage)
                 .safeAreaInset(edge: .top) {
                     PrivacySearchDisabledField()
                 }
                 .help(L10n.string(.privacySearchDisabledDescription))
                 .accessibilityHint(L10n.string(.privacySearchDisabledDescription))
         } else {
-            SidebarList(store: store, privacyModeEnabled: privacyModeEnabled)
+            SidebarList(store: store, privacyModeEnabled: privacyModeEnabled, appLanguage: appLanguage)
                 .searchable(text: $store.filterState.query, prompt: Text(.ssidOrBSSID))
         }
     }
@@ -54,6 +56,7 @@ private struct PrivacySearchDisabledField: View {
 private struct SidebarList: View {
     @Bindable var store: ScanStore
     let privacyModeEnabled: Bool
+    let appLanguage: AppLanguage
 
     var body: some View {
         List {
@@ -125,8 +128,8 @@ private struct SidebarList: View {
             L10n.string(.scanning)
         case .permissionRequired:
             L10n.string(.permissionRequired)
-        case .failed(let message):
-            message
+        case .failed(let failure):
+            failure.localizedDescription(language: appLanguage)
         }
     }
 

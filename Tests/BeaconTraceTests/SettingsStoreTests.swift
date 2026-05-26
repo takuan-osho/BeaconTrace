@@ -14,6 +14,7 @@ struct SettingsStoreTests {
         #expect(store.autoScanIntervalSeconds == 5.0)
         #expect(store.syncChannelOccupancyBandWithSidebar == true)
         #expect(store.privacyModeEnabled == false)
+        #expect(store.appLanguage == .system)
     }
 
     @Test("Persists updated preference values")
@@ -25,6 +26,7 @@ struct SettingsStoreTests {
         store.autoScanIntervalSeconds = 8.0
         store.syncChannelOccupancyBandWithSidebar = false
         store.privacyModeEnabled = true
+        store.appLanguage = .japanese
 
         let reloadedStore = SettingsStore(defaults: defaults)
 
@@ -32,6 +34,7 @@ struct SettingsStoreTests {
         #expect(reloadedStore.autoScanIntervalSeconds == 8.0)
         #expect(reloadedStore.syncChannelOccupancyBandWithSidebar == false)
         #expect(reloadedStore.privacyModeEnabled == true)
+        #expect(reloadedStore.appLanguage == .japanese)
     }
 
     @Test("Clamps auto scan interval to the supported range")
@@ -68,6 +71,30 @@ struct SettingsStoreTests {
 
         #expect(store.autoScanIntervalSeconds == 10.0)
         #expect(defaults.double(forKey: "autoScanIntervalSeconds") == 10.0)
+    }
+
+    @Test("Persists English and Japanese language selections")
+    func persistsEnglishAndJapaneseLanguageSelections() {
+        let defaults = makeDefaults()
+        let store = SettingsStore(defaults: defaults)
+
+        store.appLanguage = .english
+        #expect(SettingsStore(defaults: defaults).appLanguage == .english)
+
+        store.appLanguage = .japanese
+        #expect(SettingsStore(defaults: defaults).appLanguage == .japanese)
+    }
+
+    @Test("Repairs invalid persisted language values")
+    func repairsInvalidPersistedLanguageValues() {
+        let defaults = makeDefaults()
+        defaults.set("klingon", forKey: "appLanguage")
+
+        let store = SettingsStore(defaults: defaults)
+
+        #expect(store.appLanguage == .system)
+        #expect(defaults.string(forKey: "appLanguage") == AppLanguage.system.rawValue)
+        #expect(SettingsStore(defaults: defaults).appLanguage == .system)
     }
 
     private func makeDefaults() -> UserDefaults {

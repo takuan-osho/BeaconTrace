@@ -13,7 +13,7 @@ public struct PrivacyDisplayContext: Equatable, Sendable {
         mode: PrivacyDisplayMode = .standard,
         networks: [WiFiNetwork] = [],
         protectedBSSIDLabel: String = "Protected",
-        aliasLabel: @Sendable (Int) -> String = PrivacyDisplayContext.defaultAliasLabel(for:)
+        aliasLabel: (Int) -> String = PrivacyDisplayContext.defaultAliasLabel(for:)
     ) {
         self.mode = mode
         self.protectedBSSIDLabel = protectedBSSIDLabel

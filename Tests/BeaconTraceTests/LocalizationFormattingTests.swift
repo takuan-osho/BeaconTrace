@@ -3,12 +3,45 @@ import BeaconTraceCore
 import Foundation
 import Testing
 
-@Suite("Localization formatting")
+@MainActor
+@Suite("Localization formatting", .serialized)
 struct LocalizationFormattingTests {
     @Test("Resolves Japanese strings from generated resources")
     func resolvesJapaneseStringsFromGeneratedResources() {
         #expect(localizedTemplate("general", locale: "ja") == "一般")
         #expect(localizedTemplate("settingsIntervalFormat", locale: "ja") == "%1$@ 秒ごとにスキャン")
+    }
+
+    @Test("Overrides simple and SwiftUI resource language")
+    func overridesSimpleAndSwiftUIResourceLanguage() {
+        withAppLanguage(.english) {
+            #expect(L10n.string(.general) == "General")
+            #expect(L10n.string(.appLanguageSystemDefault) == "System Default")
+            #expect(L10n.string(.privacyModeDescription).localizedStandardContains("screenshots"))
+        }
+
+        withAppLanguage(.japanese) {
+            #expect(L10n.string(.general) == "一般")
+            #expect(L10n.string(.appLanguageSystemDefault) == "システムデフォルト")
+            #expect(L10n.string(.privacyModeDescription).localizedStandardContains("スクリーンショット"))
+        }
+    }
+
+    @Test("Overrides interpolated security and formatted strings")
+    func overridesInterpolatedSecurityAndFormattedStrings() {
+        withAppLanguage(.english) {
+            #expect(L10n.settingsInterval(seconds: L10n.integer(5.0)) == "Scan every 5 seconds")
+            #expect(L10n.securityDisplayName(.unknown) == "Unknown Security")
+            #expect(L10n.securityDetailAccessibilityText(securityDetailEvidence).contains("Group cipher:"))
+            #expect(L10n.signalAccessibilityValue(rssi: -43, percentage: 94) == "-43 dBm, 94 percent")
+        }
+
+        withAppLanguage(.japanese) {
+            #expect(L10n.settingsInterval(seconds: L10n.integer(5.0)) == "5 秒ごとにスキャン")
+            #expect(L10n.securityDisplayName(.unknown) == "不明なセキュリティ")
+            #expect(L10n.securityDetailAccessibilityText(securityDetailEvidence).contains("グループ暗号:"))
+            #expect(L10n.signalAccessibilityValue(rssi: -43, percentage: 94) == "-43 dBm、94 パーセント")
+        }
     }
 
     @Test("Formats interval values without leaking placeholders")
@@ -265,6 +298,17 @@ struct LocalizationFormattingTests {
         for fragment in fragments {
             #expect(value.contains(fragment))
         }
+    }
+
+    private func withAppLanguage(_ language: AppLanguage, operation: () -> Void) {
+        L10n.withAppLanguage(language, operation: operation)
+    }
+
+    private var securityDetailEvidence: [SecurityDetailEvidence] {
+        [
+            .groupCipher(.ccmp),
+            .warning(.pmfRequiredMissing)
+        ]
     }
 
     private func localizedTemplate(_ key: String, locale: String) -> String {

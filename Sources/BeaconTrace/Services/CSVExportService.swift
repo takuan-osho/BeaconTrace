@@ -34,7 +34,7 @@ struct CSVExportService {
                 network.channel.widthMHz.map(String.init) ?? "Unknown",
                 network.security.displayName,
                 redactsSensitiveIdentifiers ? "[redacted]" : network.isConnected ? "Yes" : "No",
-                network.observedAt.formatted(date: .numeric, time: .standard)
+                network.observedAt.formatted(.iso8601)
             ]
             .map(escape)
             .joined(separator: ",")

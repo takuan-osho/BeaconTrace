@@ -62,6 +62,26 @@ struct CSVExportServiceTests {
         }
     }
 
+    @Test("CSV stays English and locale-stable under Japanese app override")
+    func csvStaysEnglishAndLocaleStableUnderJapaneseAppOverride() {
+        let csv = L10n.withAppLanguage(.japanese) {
+            CSVExportService().csv(
+                for: [
+                    network(
+                        ssid: "CSV-SENTINEL",
+                        bssid: "aa:bb:cc:dd:ee:ff",
+                        isConnected: true
+                    )
+                ],
+                redactsSensitiveIdentifiers: false
+            )
+        }
+
+        #expect(csv.split(separator: "\n").first == "SSID,BSSID,RSSI,Band,Channel,Width,Security,Connected,Observed At")
+        #expect(csv.localizedStandardContains("Yes"))
+        #expect(csv.localizedStandardContains("1970-01-01T00:00:00Z"))
+    }
+
     private func network(ssid: String, bssid: String, isConnected: Bool) -> WiFiNetwork {
         network(ssid: ssid, bssid: bssid, security: .wpa2Personal, isConnected: isConnected)
     }

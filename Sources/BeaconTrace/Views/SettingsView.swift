@@ -30,8 +30,22 @@ struct SettingsView: View {
                     }
 
                     Section {
-                        Text(.languageFollowsSystem)
+                        Picker(selection: $settingsStore.appLanguage) {
+                            ForEach(AppLanguage.allCases) { language in
+                                Text(language.displayName)
+                                    .tag(language)
+                            }
+                        } label: {
+                            Text(.language)
+                        }
+                        .accessibilityLabel(L10n.string(.language))
+                        .accessibilityValue(L10n.string(settingsStore.appLanguage.displayName))
+                        .accessibilityHint(L10n.string(.appLanguagePickerHelp))
+                        .help(L10n.string(.appLanguagePickerHelp))
+
+                        Text(.appLanguagePickerDescription)
                             .foregroundStyle(.secondary)
+                            .accessibilityHint(L10n.string(.appLanguagePickerHelp))
                     } header: {
                         Text(.language)
                     }
@@ -74,6 +88,6 @@ struct SettingsView: View {
     }
 
     private var formattedInterval: String {
-        settingsStore.autoScanIntervalSeconds.formatted(.number.precision(.fractionLength(0)))
+        L10n.integer(settingsStore.autoScanIntervalSeconds)
     }
 }

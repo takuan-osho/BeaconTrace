@@ -6,9 +6,9 @@ struct SummaryMetricsView: View {
 
     var body: some View {
         HStack {
-            MetricView(title: .networks, value: summary.totalNetworks.formatted(.number))
+            MetricView(title: .networks, value: L10n.integer(summary.totalNetworks))
             if !privacyModeEnabled {
-                MetricView(title: .connected, value: summary.connectedNetworks.formatted(.number))
+                MetricView(title: .connected, value: L10n.integer(summary.connectedNetworks))
             }
             MetricView(title: .strongestRSSI, value: strongestRSSI)
             MetricView(title: .lastScan, value: lastScan)
@@ -24,7 +24,7 @@ struct SummaryMetricsView: View {
             return L10n.string(.notAvailable)
         }
 
-        return summary.scannedAt.formatted(date: .omitted, time: .standard)
+        return L10n.time(summary.scannedAt)
     }
 }
 

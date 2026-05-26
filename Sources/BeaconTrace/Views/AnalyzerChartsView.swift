@@ -308,7 +308,7 @@ private struct ChannelOccupancyPanel: View {
         if let channel = converter.channelNumber(centerFrequencyMHz: centerFrequencyMHz, band: selectedBand) {
             return L10n.channelLabel(channel)
         }
-        return "\(centerFrequencyMHz.formatted(.number)) MHz"
+        return "\(L10n.integer(centerFrequencyMHz)) MHz"
     }
 
 }

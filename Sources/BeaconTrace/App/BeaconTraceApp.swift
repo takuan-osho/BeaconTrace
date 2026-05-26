@@ -8,7 +8,7 @@ struct BeaconTraceApp: App {
 
     init() {
         let usesFixtures = Self.usesFixtures()
-        let settingsStore = SettingsStore()
+        let settingsStore = SettingsStore(synchronizesLocalizationBridge: true)
         _settingsStore = State(initialValue: settingsStore)
         _scanStore = State(
             initialValue: ScanStore(
@@ -28,6 +28,7 @@ struct BeaconTraceApp: App {
         WindowGroup("BeaconTrace", id: "beacontrace-main") {
             ContentView(store: scanStore, settingsStore: settingsStore)
                 .frame(minWidth: 900, minHeight: 600)
+                .environment(\.locale, settingsStore.appLocale)
         }
         .windowStyle(.titleBar)
         .defaultSize(width: 1_200, height: 760)
@@ -35,6 +36,7 @@ struct BeaconTraceApp: App {
 
         Settings {
             SettingsView(store: scanStore, settingsStore: settingsStore)
+                .environment(\.locale, settingsStore.appLocale)
         }
     }
 

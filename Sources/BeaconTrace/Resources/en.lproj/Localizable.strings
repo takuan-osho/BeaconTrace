@@ -3,6 +3,11 @@
 "allowLocation" = "Allow Location";
 "analysis" = "Analysis";
 "appName" = "BeaconTrace";
+"appLanguageEnglish" = "English";
+"appLanguageJapanese" = "Japanese";
+"appLanguagePickerDescription" = "Choose the display language for BeaconTrace. System Default follows macOS.";
+"appLanguagePickerHelp" = "Changes only BeaconTrace's interface language and does not modify macOS language settings.";
+"appLanguageSystemDefault" = "System Default";
 "autoScan" = "Auto Scan";
 "band" = "Band";
 "bandUnknown" = "Unknown";

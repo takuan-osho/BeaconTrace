@@ -5,6 +5,10 @@ struct ContentView: View {
     @Bindable var store: ScanStore
     @Bindable var settingsStore: SettingsStore
 
+    private var appLanguage: AppLanguage {
+        settingsStore.appLanguage
+    }
+
     private var privacyContext: PrivacyDisplayContext {
         PrivacyDisplayContext(
             mode: settingsStore.privacyModeEnabled ? .privacy : .standard,
@@ -37,10 +41,15 @@ struct ContentView: View {
                             isScanning: store.scanState == .scanning,
                             selectedFilterBand: store.filterState.selectedBand,
                             syncsChannelBandWithSidebar: settingsStore.syncChannelOccupancyBandWithSidebar,
-                            privacyContext: privacyContext
+                            privacyContext: privacyContext,
+                            appLanguage: appLanguage
                         )
                         Divider()
-                        NetworkTableView(networks: store.filteredNetworks, privacyContext: privacyContext)
+                        NetworkTableView(
+                            networks: store.filteredNetworks,
+                            privacyContext: privacyContext,
+                            appLanguage: appLanguage
+                        )
                             .frame(minHeight: 260)
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)

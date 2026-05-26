@@ -9,6 +9,7 @@ struct AnalyzerChartsView: View {
     let selectedFilterBand: WiFiBand?
     let syncsChannelBandWithSidebar: Bool
     let privacyContext: PrivacyDisplayContext
+    let appLanguage: AppLanguage
     @State private var selectedChannelBand: WiFiBand = .twoPointFourGHz
 
     private var signalModel: AnalysisSurfaceModel {
@@ -40,7 +41,8 @@ struct AnalyzerChartsView: View {
                 StrongestSignalsPanel(
                     rows: signalModel.strongestSignals(),
                     isScanning: isScanning,
-                    privacyModeEnabled: privacyContext.mode == .privacy
+                    privacyModeEnabled: privacyContext.mode == .privacy,
+                    appLanguage: appLanguage
                 )
                 .frame(minWidth: 320, maxWidth: 460)
                 ChannelOccupancyPanel(
@@ -48,7 +50,8 @@ struct AnalyzerChartsView: View {
                     isScanning: isScanning,
                     selectedBand: displayedChannelBand,
                     allowsManualSelection: allowsManualChannelBandSelection,
-                    privacyModeEnabled: privacyContext.mode == .privacy
+                    privacyModeEnabled: privacyContext.mode == .privacy,
+                    appLanguage: appLanguage
                 ) { band in
                     selectedChannelBand = band
                 }
@@ -59,14 +62,16 @@ struct AnalyzerChartsView: View {
                 StrongestSignalsPanel(
                     rows: signalModel.strongestSignals(),
                     isScanning: isScanning,
-                    privacyModeEnabled: privacyContext.mode == .privacy
+                    privacyModeEnabled: privacyContext.mode == .privacy,
+                    appLanguage: appLanguage
                 )
                 ChannelOccupancyPanel(
                     model: channelOccupancyModel,
                     isScanning: isScanning,
                     selectedBand: displayedChannelBand,
                     allowsManualSelection: allowsManualChannelBandSelection,
-                    privacyModeEnabled: privacyContext.mode == .privacy
+                    privacyModeEnabled: privacyContext.mode == .privacy,
+                    appLanguage: appLanguage
                 ) { band in
                     selectedChannelBand = band
                 }
@@ -79,6 +84,7 @@ private struct StrongestSignalsPanel: View {
     let rows: [SignalRowModel]
     let isScanning: Bool
     let privacyModeEnabled: Bool
+    let appLanguage: AppLanguage
 
     var body: some View {
         AnalysisPanel(title: .strongestSignals) {
@@ -109,6 +115,7 @@ private struct StrongestSignalsPanel: View {
                     .accessibilityLabel(accessibilityLabel)
                     .accessibilityValue(L10n.signalAccessibilityValue(rssi: row.rssi, percentage: row.quality.percentage))
                 }
+                .id(appLanguage)
                 .chartXScale(domain: -90 ... -40)
                 .chartXAxis {
                     AxisMarks(values: [-90, -80, -70, -60, -50, -40]) {
@@ -132,6 +139,7 @@ private struct ChannelOccupancyPanel: View {
     let selectedBand: WiFiBand
     let allowsManualSelection: Bool
     let privacyModeEnabled: Bool
+    let appLanguage: AppLanguage
     let selectBand: (WiFiBand) -> Void
 
     private var rows: [ChannelOccupancyModel] {
@@ -235,7 +243,7 @@ private struct ChannelOccupancyPanel: View {
                             .accessibilityHidden(true)
                         }
                     }
-                    .id(selectedBand)
+                    .id(channelChartIdentity)
                     .chartXScale(domain: chartDomain)
                     .chartYScale(domain: ChannelOccupancyModel.noiseFloorRSSI ... ChannelOccupancyModel.chartCeilingRSSI)
                     .chartXAxis {
@@ -260,8 +268,13 @@ private struct ChannelOccupancyPanel: View {
                     .accessibilityHidden(true)
                     .frame(minHeight: 240)
 
-                    ChannelFootprintDetailList(rows: rows, privacyModeEnabled: privacyModeEnabled)
+                    ChannelFootprintDetailList(
+                        rows: rows,
+                        privacyModeEnabled: privacyModeEnabled,
+                        appLanguage: appLanguage
+                    )
                     ChannelOccupancyLegend(rows: legendRows)
+                        .id(appLanguage)
                 }
             }
         }
@@ -288,6 +301,10 @@ private struct ChannelOccupancyPanel: View {
         let lower = min(baseDomain.lowerBound, rows.map(\.lowerChannel).min() ?? baseDomain.lowerBound)
         let upper = max(baseDomain.upperBound, rows.map(\.upperChannel).max() ?? baseDomain.upperBound)
         return lower...upper
+    }
+
+    private var channelChartIdentity: String {
+        "\(selectedBand.rawValue)-\(appLanguage.rawValue)"
     }
 
     private var axisValues: [Double] {
@@ -382,6 +399,7 @@ private struct ChannelOccupancyLegend: View {
 private struct ChannelFootprintDetailList: View {
     let rows: [ChannelOccupancyModel]
     let privacyModeEnabled: Bool
+    let appLanguage: AppLanguage
 
     var body: some View {
         ScrollView {
@@ -401,6 +419,7 @@ private struct ChannelFootprintDetailList: View {
                 }
             }
         }
+        .id(appLanguage)
         .frame(height: 44)
         .scrollIndicators(.hidden)
     }

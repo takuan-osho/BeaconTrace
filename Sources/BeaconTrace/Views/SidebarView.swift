@@ -94,6 +94,7 @@ private struct SidebarList: View {
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
+                .id(appLanguage)
             } header: {
                 Text(.bands)
             }
@@ -109,6 +110,7 @@ private struct SidebarList: View {
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
+                .id(appLanguage)
             } header: {
                 Text(.security)
             }

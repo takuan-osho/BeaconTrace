@@ -4,6 +4,7 @@ import SwiftUI
 struct NetworkTableView: View {
     let networks: [WiFiNetwork]
     let privacyContext: PrivacyDisplayContext
+    let appLanguage: AppLanguage
     @State private var sortOrder = NetworkTableView.defaultSortOrder
 
     static var defaultSortOrder: [KeyPathComparator<SignalRowModel>] {
@@ -146,6 +147,7 @@ struct NetworkTableView: View {
                 .width(min: 70, ideal: 78, max: 90)
             }
         }
+        .id(appLanguage)
     }
 }
 

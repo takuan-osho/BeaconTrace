@@ -12,7 +12,7 @@
 ## Links
 
 - **Analysis**: N/A - This initial specification is the project starting point
-- **Requirements**: N/A - This document is the source requirement
+- **Requirements**: [FR-m6v9d](FR-m6v9d-xcode-app-shell-swiftpm-modules.md) refines the app-project packaging direction with an Xcode app shell plus SwiftPM modules
 - **Related ADRs**: [ADR-ifyc8](../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - **Tasks**: [T-4ynzy](../tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)
 - **Issue**: N/A - No issue linked

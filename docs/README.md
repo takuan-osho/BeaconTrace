@@ -58,3 +58,12 @@ layout.
 - Accepted ADR: [ADR-8jmii](adr/ADR-8jmii-app-language-override-policy.md)
 - Task in progress: [T-l5a4a design](tasks/T-l5a4a-app-language-override/design.md), [T-l5a4a plan](tasks/T-l5a4a-app-language-override/plan.md)
 - Supersedes the OS-driven-only language policy in [T-g8yte](tasks/T-g8yte-settings-i18n/design.md) while preserving System Default as the default behavior.
+
+## Xcode App Shell And SwiftPM Migration Chain
+
+- Source prompt: `prompt-2026-05-29-xcode-shell-swiftpm-migration`
+- Completed analysis: [AN-x2p7k](analysis/AN-x2p7k-xcode-shell-swiftpm-migration-analysis.md)
+- Accepted requirement: [FR-m6v9d](requirements/FR-m6v9d-xcode-app-shell-swiftpm-modules.md)
+- Accepted ADR: [ADR-q4h8s](adr/ADR-q4h8s-xcode-app-shell-swiftpm-modules.md)
+- Task in progress: [T-r2b7x design](tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/design.md), [T-r2b7x plan](tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/plan.md)
+- Refines the foundational native app target direction in [FR-5nsmh](requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md) and [ADR-ifyc8](adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md) by selecting Scenario D: an Xcode app shell with SwiftPM modules.

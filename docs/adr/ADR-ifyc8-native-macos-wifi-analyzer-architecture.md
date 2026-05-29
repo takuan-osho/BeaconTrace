@@ -13,7 +13,7 @@
 
 - **Analysis**: N/A - Initial specification is the project starting point
 - **Requirements**: [FR-5nsmh](../requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md)
-- **Related ADRs**: N/A - First architecture decision
+- **Related ADRs**: [ADR-q4h8s](ADR-q4h8s-xcode-app-shell-swiftpm-modules.md) refines app-product ownership for Xcode while preserving SwiftPM modules
 - **Tasks**: [T-4ynzy](../tasks/T-4ynzy-build-native-macos-wifi-analyzer/design.md)
 - **Issue**: N/A - No issue linked
 - **PR**: N/A - Not yet submitted

@@ -28,9 +28,9 @@ capabilities, schemes, Archive, and future distribution checks. This analysis
 records why the next migration should use an Xcode app shell while preserving
 SwiftPM modules for reusable logic and tests.
 
-## Current Baseline
+## Pre-Migration Baseline
 
-The current repository has:
+Before the implementation phase, the repository had:
 
 - `Package.swift` with `BeaconTraceCore`, `BeaconTrace`, and
   `BeaconTraceTests`.
@@ -52,8 +52,12 @@ The current repository has:
   discovery only becomes useful for project build/run once a real project or
   workspace exists.
 
-The app is therefore SwiftPM-valid, but not yet Xcode-project-shaped for normal
-macOS app configuration.
+The app was therefore SwiftPM-valid, but not yet Xcode-project-shaped for normal
+macOS app configuration. The implementation recorded in
+`T-r2b7x` has since added a checked-in `BeaconTrace.xcodeproj`, moved testable
+app code into `Sources/BeaconTraceFeature`, added `BeaconTraceApp` and
+`Config`, and left `Sources/BeaconTrace` as a thin SwiftPM compatibility
+executable wrapper.
 
 ## Problem Statement
 

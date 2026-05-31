@@ -1,2 +1,0 @@
-"NSLocationUsageDescription" = "BeaconTrace は、近くの Wi-Fi ネットワーク名とアクセスポイント識別子を macOS から取得するためだけに位置情報サービスを使用します。スキャン結果は、書き出さない限りこの Mac 上に残ります。";
-"NSLocationWhenInUseUsageDescription" = "BeaconTrace は、近くの Wi-Fi ネットワーク名とアクセスポイント識別子を macOS から取得するためだけに位置情報サービスを使用します。スキャン結果は、書き出さない限りこの Mac 上に残ります。";

@@ -25,8 +25,6 @@ fi
 required_files=(
   "$RESOURCES_DIR/en.lproj/InfoPlist.strings"
   "$RESOURCES_DIR/ja.lproj/InfoPlist.strings"
-  "$MODULE_RESOURCES_DIR/en.lproj/InfoPlist.strings"
-  "$MODULE_RESOURCES_DIR/ja.lproj/InfoPlist.strings"
   "$MODULE_RESOURCES_DIR/en.lproj/Localizable.strings"
   "$MODULE_RESOURCES_DIR/ja.lproj/Localizable.strings"
 )
@@ -36,4 +34,28 @@ for file in "${required_files[@]}"; do
     echo "missing localized resource: $file" >&2
     exit 1
   fi
+  plutil -lint "$file" >/dev/null
+done
+
+require_strings_key() {
+  local file="$1"
+  local key="$2"
+
+  local value
+  if ! value="$(plutil -extract "$key" raw "$file" 2>/dev/null)" || [[ -z "$value" ]]; then
+    echo "missing or empty localized key '$key' in: $file" >&2
+    exit 1
+  fi
+}
+
+for locale in en ja; do
+  info_strings="$RESOURCES_DIR/$locale.lproj/InfoPlist.strings"
+  localizable_strings="$MODULE_RESOURCES_DIR/$locale.lproj/Localizable.strings"
+
+  require_strings_key "$info_strings" "NSLocationUsageDescription"
+  require_strings_key "$info_strings" "NSLocationWhenInUseUsageDescription"
+  require_strings_key "$localizable_strings" "scan"
+  require_strings_key "$localizable_strings" "permissionRequired"
+  require_strings_key "$localizable_strings" "privacyMode"
+  require_strings_key "$localizable_strings" "exportCSV"
 done

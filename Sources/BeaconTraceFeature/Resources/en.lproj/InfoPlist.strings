@@ -1,2 +1,0 @@
-"NSLocationUsageDescription" = "BeaconTrace uses Location Services only to let macOS return nearby Wi-Fi network names and access point identifiers. Scan results stay on this Mac unless you export them.";
-"NSLocationWhenInUseUsageDescription" = "BeaconTrace uses Location Services only to let macOS return nearby Wi-Fi network names and access point identifiers. Scan results stay on this Mac unless you export them.";

@@ -65,5 +65,5 @@ layout.
 - Completed analysis: [AN-x2p7k](analysis/AN-x2p7k-xcode-shell-swiftpm-migration-analysis.md)
 - Accepted requirement: [FR-m6v9d](requirements/FR-m6v9d-xcode-app-shell-swiftpm-modules.md)
 - Accepted ADR: [ADR-q4h8s](adr/ADR-q4h8s-xcode-app-shell-swiftpm-modules.md)
-- Task in progress: [T-r2b7x design](tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/design.md), [T-r2b7x plan](tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/plan.md)
+- Completed task: [T-r2b7x design](tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/design.md), [T-r2b7x plan](tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/plan.md)
 - Refines the foundational native app target direction in [FR-5nsmh](requirements/FR-5nsmh-native-macos-wifi-analyzer-spec.md) and [ADR-ifyc8](adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md) by selecting Scenario D: an Xcode app shell with SwiftPM modules.

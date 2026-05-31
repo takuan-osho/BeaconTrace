@@ -84,7 +84,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
   xcodebuild -project BeaconTrace.xcodeproj -scheme BeaconTrace -configuration Debug build
 ```
 
-The checked-in Xcode project owns the macOS app product settings, AppIcon placeholder, localized `InfoPlist.strings`, signing entitlements, and shared `BeaconTrace` scheme. The app target is intentionally thin and imports the local `BeaconTraceFeature` SwiftPM product. `script/build_and_run.sh` remains a supported SwiftPM staging path for local smoke checks, but it is not a release packaging path.
+The checked-in Xcode project owns the macOS app product settings, AppIcon asset catalog, localized `InfoPlist.strings`, signing entitlements, SwiftUI preview entry point, and shared `BeaconTrace` app scheme. The app target is intentionally thin and imports the local `BeaconTraceFeature` SwiftPM product. `script/build_and_run.sh` remains a supported SwiftPM staging path for local smoke checks, but it is not a release packaging path.
 
 ### Project layout
 
@@ -92,7 +92,7 @@ The checked-in Xcode project owns the macOS app product settings, AppIcon placeh
 Sources/
   BeaconTraceCore/      # Pure logic: models, IE parsers, channel plan, analysis
   BeaconTraceFeature/   # Testable app feature code: SwiftUI views, stores, services
-  BeaconTrace/          # SwiftPM compatibility executable wrapper
+  BeaconTrace/          # SwiftPM compatibility executable wrapper target source
 BeaconTraceApp/         # Xcode app shell, app assets, localized InfoPlist strings
 Config/                 # Xcode build settings and entitlements
 Tests/

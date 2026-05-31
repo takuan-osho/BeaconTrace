@@ -11,7 +11,7 @@ let package = Package(
     products: [
         .library(name: "BeaconTraceCore", targets: ["BeaconTraceCore"]),
         .library(name: "BeaconTraceFeature", targets: ["BeaconTraceFeature"]),
-        .executable(name: "BeaconTrace", targets: ["BeaconTrace"])
+        .executable(name: "BeaconTraceSwiftPM", targets: ["BeaconTraceSwiftPM"])
     ],
     targets: [
         .target(
@@ -36,7 +36,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "BeaconTrace",
+            name: "BeaconTraceSwiftPM",
             dependencies: ["BeaconTraceFeature"],
             path: "Sources/BeaconTrace",
             swiftSettings: [

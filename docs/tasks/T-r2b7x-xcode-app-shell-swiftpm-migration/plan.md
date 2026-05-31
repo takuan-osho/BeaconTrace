@@ -6,7 +6,7 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS architecture reviewer, build/release reviewer, TDL reviewer, QA reviewer
-- **Status**: Implemented - Pending Final Review
+- **Status**: Completed
 - **Date**: 2026-05-29
 
 ## Links
@@ -102,7 +102,7 @@ Status: Completed.
 
 ### Phase 6: Verification And Closure
 
-Status: In Progress.
+Status: Completed.
 
 1. Completed - Run SwiftPM tests with the Xcode toolchain.
 2. Completed - Run path-parameterized localization resource verification against
@@ -119,10 +119,10 @@ Status: In Progress.
 8. Completed - Launch fixture mode from the verified workflow.
 9. Completed - Record one failure-path check for denied/unavailable Location
    Services or no Wi-Fi interface.
-10. In Progress - Run review from TDL, macOS architecture, build/release, and QA
+10. Completed - Run review from TDL, macOS architecture, build/release, and QA
    perspectives.
-11. Pending - Fix accepted findings and re-run affected checks.
-12. In Progress - Update this plan's validation log and status.
+11. Completed - Fix accepted findings and re-run affected checks.
+12. Completed - Update this plan's validation log and status.
 
 ## Rollback And Go/No-Go Gates
 
@@ -142,7 +142,7 @@ Status: In Progress.
 | App name | `BeaconTrace` | `/usr/libexec/PlistBuddy -c 'Print :CFBundleName' <App>/Contents/Info.plist` |
 | Minimum macOS | macOS 15 or newer | `/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' <App>/Contents/Info.plist` and XcodeBuildMCP build settings |
 | Usage strings | Location Services usage text present and localized per selected resource model | `plutil -p <App>/Contents/Info.plist` and localization verifier |
-| App icon | Xcode-owned AppIcon referenced | XcodeBuildMCP build settings and bundle inspection |
+| App icon | Xcode-owned AppIcon referenced and compiled to bundle resources | XcodeBuildMCP build settings and bundle inspection |
 | Entitlements | Debug and Release entitlements explicit | `codesign -d --entitlements :- <App>` and XcodeBuildMCP build settings for `CODE_SIGN_ENTITLEMENTS` |
 | Hardened runtime | Debug and Release policy recorded without claiming notarization readiness | XcodeBuildMCP build settings for `ENABLE_HARDENED_RUNTIME` |
 
@@ -160,7 +160,8 @@ Status: In Progress.
   path after verification.
 - XcodeBuildMCP discovery and scheme/build commands are documented with
   results.
-- Release readiness is not overstated.
+- Release readiness is not overstated; Release records Developer ID and
+  hardened-runtime policy but is not claimed notarization-ready.
 - Rollback gates are satisfied before the next migration phase proceeds.
 
 ## Validation Log
@@ -194,6 +195,11 @@ Status: In Progress.
   `Localizable.xcstrings` remains the catalog of record and is excluded from
   SwiftPM resource processing to avoid duplicate Xcode package outputs; the
   generated `Localizable.strings` files are the bundled runtime resources.
+  App permission-prompt strings are owned only by `BeaconTraceApp/*.lproj`;
+  `script/build_and_run.sh` copies those app-owned strings into
+  `dist/BeaconTrace.app`. The SwiftPM app executable product is named
+  `BeaconTraceSwiftPM` so Xcode's scheme menu has a single `BeaconTrace` app
+  scheme.
 - 2026-05-31 - Tooling evidence: `xcode-select -p` returned
   `/Library/Developer/CommandLineTools`; `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun --find xcodebuild`
   returned `/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild`;
@@ -205,8 +211,9 @@ Status: In Progress.
   `--workspace-root` and `--scan-path` found exactly one project,
   `BeaconTrace.xcodeproj`, and no workspaces. `BeaconTrace.xcodeproj/project.pbxproj`
   is checked in, replacing the previous placeholder directory. Scheme listing
-  against the project listed `BeaconTrace` plus local SwiftPM package schemes;
-  the shared app scheme is `BeaconTrace`.
+  against the project listed `BeaconTrace`, `BeaconTraceCore`,
+  `BeaconTraceFeature`, and `BeaconTraceSwiftPM`; the shared app scheme is the
+  single `BeaconTrace` app scheme.
 - 2026-05-31 - Xcode.app was launched with `open -a Xcode
   BeaconTrace.xcodeproj` and inspected through Computer Use. The project opened
   as `BeaconTrace — BeaconTrace.xcodeproj`; Project Navigator showed the
@@ -216,6 +223,32 @@ Status: In Progress.
   `com.takuan-osho.BeaconTrace`, version `0.1.0`, build `1`, AppIcon
   `AppIcon`, linked `BeaconTraceFeature`, active scheme `BeaconTrace`, and run
   destination `My Mac`.
+- 2026-05-31 - Reproducible command transcript for implementation validation:
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`;
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuildmcp project-discovery discover-projects --workspace-root /Users/taku/ghq/github.com/takuan-osho/BeaconTrace --scan-path /Users/taku/ghq/github.com/takuan-osho/BeaconTrace --max-depth 3 --output json`;
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuildmcp project-discovery list-schemes --project-path BeaconTrace.xcodeproj --output json`;
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuildmcp macos build --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPBuild --extra-args ARCHS=arm64 --output json`;
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project BeaconTrace.xcodeproj -scheme BeaconTrace -showBuildSettings`;
+  `/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app/Contents/Info.plist`;
+  `/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app/Contents/Info.plist`;
+  `/usr/libexec/PlistBuddy -c 'Print :CFBundleName' .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app/Contents/Info.plist`;
+  `/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app/Contents/Info.plist`;
+  `plutil -p .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app/Contents/Info.plist`;
+  `codesign --verify --deep --strict --verbose=2 .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app`;
+  `codesign -d --entitlements :- .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app`;
+  `script/verify_localization_resources.sh .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app`;
+  `script/build_and_run.sh --verify-fixture`;
+  `script/build_and_run.sh --verify`;
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPRun --extra-args ARCHS=arm64 --launch-args --fixture-mode --output json`;
+  and `open -a Xcode BeaconTrace.xcodeproj` followed by Computer Use
+  inspection. The negative localization check copied the Xcode app to
+  `/private/tmp/BeaconTraceLocalizationNegative.app`, removed
+  `Contents/Resources/BeaconTrace_BeaconTraceFeature.bundle/Contents/Resources/ja.lproj/Localizable.strings`,
+  and confirmed `script/verify_localization_resources.sh` failed with the
+  expected missing-resource error. Failure-path coverage is represented by
+  `ScanStoreTests` cases named `Authorization denial prevents active scan from
+  publishing`, `Authorization denial stops active auto scan`, and
+  `Requires permission without requesting it at startup`.
 - 2026-05-31 - XcodeBuildMCP macOS build used explicit flags rather than a
   defaults profile:
   `xcodebuildmcp macos build --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPBuild --extra-args ARCHS=arm64`.
@@ -223,20 +256,25 @@ Status: In Progress.
   recorded `PRODUCT_BUNDLE_IDENTIFIER=com.takuan-osho.BeaconTrace`,
   `MACOSX_DEPLOYMENT_TARGET=15.0`, `ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon`,
   `CODE_SIGN_ENTITLEMENTS=Config/BeaconTrace.entitlements`,
-  `ENABLE_APP_SANDBOX=YES`, `ENABLE_RESOURCE_ACCESS_LOCATION=YES`, and
-  `ENABLE_HARDENED_RUNTIME=NO` for Debug.
+  `ENABLE_APP_SANDBOX=YES`, `ENABLE_RESOURCE_ACCESS_LOCATION=YES`,
+  `ENABLE_HARDENED_RUNTIME=NO`, and `SWIFT_OPTIMIZATION_LEVEL=-Onone` for
+  Debug. Release build settings record `CODE_SIGN_IDENTITY=Developer ID
+  Application`, `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO`, and
+  `ENABLE_HARDENED_RUNTIME=YES`; Release distribution still requires the
+  maintainer's signing identity/team and notarization workflow.
 - 2026-05-31 - App-product oracle passed for
   `.xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app`: bundle ID
   `com.takuan-osho.BeaconTrace`, executable `BeaconTrace`, app name
   `BeaconTrace`, minimum macOS `15.0`, Location usage strings present,
-  `codesign --verify --deep --strict --verbose=2` passed, and entitlements
-  included app sandbox, user-selected read-write files, Location, and
-  `get-task-allow` for Debug.
+  `AppIcon.icns` and `Assets.car` present, `codesign --verify --deep --strict
+  --verbose=2` passed, and entitlements included app sandbox,
+  user-selected read-write files, Location, and `get-task-allow` for Debug.
 - 2026-05-31 - `script/verify_localization_resources.sh` is now
   path-parameterized and passed against both the Xcode-built app and
-  `dist/BeaconTrace.app`. A negative check that removed
-  `ja.lproj/Localizable.strings` from a copied Xcode app failed with the
-  expected missing-resource error.
+  `dist/BeaconTrace.app`. It checks required files plus non-empty required
+  keys for app `InfoPlist.strings` and feature `Localizable.strings`. Negative
+  checks that removed `ja.lproj/Localizable.strings` and emptied the `scan`
+  key in copied Xcode apps failed with the expected verifier errors.
 - 2026-05-31 - Compatibility launch evidence: `script/build_and_run.sh
   --verify-fixture` and `script/build_and_run.sh --verify` both launched the
   SwiftPM-staged app successfully after updating the script for the
@@ -248,9 +286,18 @@ Status: In Progress.
   `xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPRun --extra-args ARCHS=arm64 --launch-args --fixture-mode`
   succeeded. Computer Use confirmed the app window displayed fixture mode data:
   12 networks, Location authorized, auto scan on, channel footprint charts, and
-  the network table. The failure-path behavior for unavailable/denied Location
-  Services remains represented by existing `ScanStoreTests` authorization denial
-  cases; fixture mode starts authorized by design.
+  the network table. Runtime failure-path evidence uses
+  `--simulate-location-denied` / `--verify-location-denied`; Computer Use
+  confirmed the SwiftPM-staged app displayed `権限が必要` and
+  `位置情報: 拒否` without changing the host Mac's real privacy settings.
+- 2026-05-31 - Xcode preview evidence: `BeaconTraceApp/BeaconTracePreview.swift`
+  contains the app-target-only `#Preview("Fixture Networks")` entry point, and
+  `Sources/BeaconTraceFeature/Preview/BeaconTraceContentPreview.swift` provides
+  the fixture-backed preview host without putting preview macros in SwiftPM
+  package source. Xcode was opened on `BeaconTrace.xcodeproj`, active scheme was
+  `BeaconTrace`, destination `My Mac`, and Computer Use confirmed the Preview
+  Canvas rendered `Fixture Networks` with fixture scan data after Debug was
+  made explicitly `-Onone`.
 
 ## External References
 

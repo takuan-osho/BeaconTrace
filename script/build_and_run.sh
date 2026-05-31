@@ -3,6 +3,7 @@ set -euo pipefail
 
 MODE="${1:-run}"
 APP_NAME="BeaconTrace"
+SWIFTPM_EXECUTABLE_NAME="BeaconTraceSwiftPM"
 BUNDLE_ID="com.takuan-osho.BeaconTrace"
 MIN_SYSTEM_VERSION="15.0"
 
@@ -25,8 +26,9 @@ pkill -x "$APP_NAME" >/dev/null 2>&1 || true
 
 swift build
 BUILD_DIR="$(swift build --show-bin-path)"
-BUILD_BINARY="$BUILD_DIR/$APP_NAME"
+BUILD_BINARY="$BUILD_DIR/$SWIFTPM_EXECUTABLE_NAME"
 RESOURCE_BUNDLE="$BUILD_DIR/${APP_NAME}_${APP_NAME}Feature.bundle"
+APP_INFO_STRINGS_DIR="$ROOT_DIR/BeaconTraceApp"
 
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_MACOS" "$APP_RESOURCES"
@@ -35,11 +37,12 @@ chmod +x "$APP_BINARY"
 
 if [[ -d "$RESOURCE_BUNDLE" ]]; then
   cp -R "$RESOURCE_BUNDLE" "$APP_RESOURCES/"
-  find "$RESOURCE_BUNDLE" -maxdepth 1 -name "*.lproj" -type d -exec cp -R {} "$APP_RESOURCES/" \;
 else
   echo "missing feature resource bundle: $RESOURCE_BUNDLE" >&2
   exit 1
 fi
+
+find "$APP_INFO_STRINGS_DIR" -maxdepth 1 -name "*.lproj" -type d -exec cp -R {} "$APP_RESOURCES/" \;
 
 cat >"$INFO_PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -80,6 +83,12 @@ run_fixture_app() {
   /usr/bin/open -n "$APP_BUNDLE"
 }
 
+run_denied_app() {
+  rm -f "$APP_RESOURCES/fixture-mode"
+  rm -f /tmp/beacontrace-fixture-mode
+  /usr/bin/open -n "$APP_BUNDLE" --args --simulate-location-denied
+}
+
 case "$MODE" in
   run)
     open_app
@@ -108,8 +117,16 @@ case "$MODE" in
     sleep 2
     pgrep -x "$APP_NAME" >/dev/null
     ;;
+  --simulate-location-denied|simulate-location-denied)
+    run_denied_app
+    ;;
+  --verify-location-denied|verify-location-denied)
+    run_denied_app
+    sleep 2
+    pgrep -x "$APP_NAME" >/dev/null
+    ;;
   *)
-    echo "usage: $0 [run|--debug|--logs|--telemetry|--verify|--fixture|--verify-fixture]" >&2
+    echo "usage: $0 [run|--debug|--logs|--telemetry|--verify|--fixture|--verify-fixture|--simulate-location-denied|--verify-location-denied]" >&2
     exit 2
     ;;
 esac

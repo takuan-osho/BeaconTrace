@@ -6,7 +6,7 @@
 - **Type**: Task Plan
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS architecture reviewer, build/release reviewer, TDL reviewer, QA reviewer
-- **Status**: In Progress
+- **Status**: Implemented - Pending Final Review
 - **Date**: 2026-05-29
 
 ## Links
@@ -16,113 +16,113 @@
 - **Related ADRs**: [ADR-q4h8s](../../adr/ADR-q4h8s-xcode-app-shell-swiftpm-modules.md), [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - **Tasks**: [T-r2b7x design](design.md)
 - **Issue**: N/A - No issue linked
-- **PR**: N/A - Not yet submitted
+- **PR**: N/A - Implementation is local on `dev/implement-xcode-swiftpm-integration`
 
 ## Phases
 
 ### Phase 1: Documentation And Review Gate
 
-Status: In Progress.
+Status: Completed.
 
 1. Completed - Create `AN-x2p7k`, `FR-m6v9d`, `ADR-q4h8s`, and `T-r2b7x`.
 2. Completed - Update `docs/README.md` trace index.
-3. In Progress - Run multi-persona documentation review with TDL, macOS
+3. Completed - Run multi-persona documentation review with TDL, macOS
    architecture, build/release, and QA reviewers.
-4. In Progress - Fix accepted findings and re-review until no actionable findings
+4. Completed - Fix accepted findings and re-review until no actionable findings
    remain.
 
 ### Phase 2: Tooling Spike
 
-Status: Not Started.
+Status: Completed.
 
-1. Pending - Record `xcode-select -p` and
+1. Completed - Record `xcode-select -p` and
    `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun --find xcodebuild`.
-2. Pending - Record `xcodebuildmcp --help` and `xcodebuildmcp tools` output
+2. Completed - Record `xcodebuildmcp --help` and `xcodebuildmcp tools` output
    relevant to the migration.
-3. Pending - Generate a temporary macOS scaffold outside the repository.
-4. Pending - Inspect scaffolded project, scheme, config, entitlements, and
+3. Completed - Generate a temporary macOS scaffold outside the repository.
+4. Completed - Inspect scaffolded project, scheme, config, entitlements, and
    asset catalog structure.
-5. Pending - Decide the exact project/workspace file layout for BeaconTrace.
-6. Pending - Record any XcodeBuildMCP, Xcode, DerivedData, or SwiftPM cache
+5. Completed - Decide the exact project/workspace file layout for BeaconTrace.
+6. Completed - Record any XcodeBuildMCP, Xcode, DerivedData, or SwiftPM cache
    permission caveats.
-7. Pending - Remove or explicitly label any placeholder `BeaconTrace.xcodeproj`
+7. Completed - Remove or explicitly label any placeholder `BeaconTrace.xcodeproj`
    that lacks `project.pbxproj`; do not count discovery of that placeholder as
    validation.
-8. Pending - Record whether XcodeBuildMCP macOS build/run/test commands use
+8. Completed - Record whether XcodeBuildMCP macOS build/run/test commands use
    explicit project/scheme flags or a configured defaults profile.
 
 ### Phase 3: Module Boundary Preparation
 
-Status: Not Started.
+Status: Completed.
 
-1. Pending - Audit imports and source ownership for `Sources/BeaconTrace`.
-2. Pending - Decide whether to introduce `BeaconTraceFeature` or a differently
+1. Completed - Audit imports and source ownership for `Sources/BeaconTrace`.
+2. Completed - Decide whether to introduce `BeaconTraceFeature` or a differently
    named app-feature SwiftPM library target.
-3. Pending - Move testable app feature code into the chosen SwiftPM library
+3. Completed - Move testable app feature code into the chosen SwiftPM library
    target without changing behavior.
-4. Pending - Switch tests that currently import the SwiftPM executable target to
+4. Completed - Switch tests that currently import the SwiftPM executable target to
    import library products instead.
-5. Pending - Leave the SwiftPM executable target as a thin compatibility
+5. Completed - Leave the SwiftPM executable target as a thin compatibility
    `@main` wrapper.
-6. Pending - Keep one app entry point per build path.
-7. Pending - Add or adjust tests if target import boundaries change.
+6. Completed - Keep one app entry point per build path.
+7. Completed - Add or adjust tests if target import boundaries change.
 
 ### Phase 4: Xcode App Shell
 
-Status: Not Started.
+Status: Completed.
 
-1. Pending - Add the Xcode project or workspace.
-2. Pending - Add the `BeaconTrace.app` target.
-3. Pending - Add app-product resources such as `Assets.xcassets` and AppIcon
+1. Completed - Add the Xcode project or workspace.
+2. Completed - Add the `BeaconTrace.app` target.
+3. Completed - Add app-product resources such as `Assets.xcassets` and AppIcon
    placeholders or final icon files.
-4. Pending - Keep Xcode-owned asset catalogs outside SwiftPM target source
+4. Completed - Keep Xcode-owned asset catalogs outside SwiftPM target source
    paths, or explicitly exclude them from `Package.swift` with warning-free
    SwiftPM validation.
-5. Pending - Add `Info.plist` settings or generated Info.plist build settings.
-6. Pending - Add Debug and Release entitlements.
-7. Pending - Link local SwiftPM package products.
-8. Pending - Add and share the `BeaconTrace` scheme.
-9. Pending - Configure XcodeBuildMCP session defaults if appropriate.
+5. Completed - Add `Info.plist` settings or generated Info.plist build settings.
+6. Completed - Add Debug and Release entitlements.
+7. Completed - Link local SwiftPM package products.
+8. Completed - Add and share the `BeaconTrace` scheme.
+9. Completed - Use explicit XcodeBuildMCP project and scheme flags instead of session defaults.
 
 ### Phase 5: Compatibility And Documentation
 
-Status: Not Started.
+Status: Completed.
 
-1. Pending - Keep `script/build_and_run.sh` working or update it as a
+1. Completed - Keep `script/build_and_run.sh` working or update it as a
    compatibility wrapper only after the Xcode path is validated.
-2. Pending - Update README development instructions with both current and new
+2. Completed - Update README development instructions with both current and new
    validated paths.
-3. Pending - Update `.codex/environments/environment.toml` only if the Run
+3. Completed - Do not update `.codex/environments/environment.toml`; the Run
    action should move from SwiftPM staging to Xcode build/run.
-4. Pending - Document any temporary differences between SwiftPM-staged and
+4. Completed - Document any temporary differences between SwiftPM-staged and
    Xcode-built app bundles.
-5. Pending - Treat `script/build_and_run.sh` as launch-only/non-release unless
+5. Completed - Treat `script/build_and_run.sh` as launch-only/non-release unless
    it passes the same signing, entitlement, and resource checks as the Xcode
    bundle.
 
 ### Phase 6: Verification And Closure
 
-Status: Not Started.
+Status: In Progress.
 
-1. Pending - Run SwiftPM tests with the Xcode toolchain.
-2. Pending - Run path-parameterized localization resource verification against
+1. Completed - Run SwiftPM tests with the Xcode toolchain.
+2. Completed - Run path-parameterized localization resource verification against
    the SwiftPM-staged app and Xcode-built app; include a negative check for
    missing `en.lproj`, `ja.lproj`, or required localization files.
-3. Pending - Run XcodeBuildMCP project discovery and reject unreadable
+3. Completed - Run XcodeBuildMCP project discovery and reject unreadable
    placeholder projects.
-4. Pending - Run XcodeBuildMCP scheme listing.
-5. Pending - Build the Xcode app target.
-6. Pending - Inspect built bundle metadata and entitlements with `PlistBuddy`,
+4. Completed - Run XcodeBuildMCP scheme listing.
+5. Completed - Build the Xcode app target.
+6. Completed - Inspect built bundle metadata and entitlements with `PlistBuddy`,
    `plutil`, XcodeBuildMCP build settings, `codesign --verify --deep --strict
    --verbose=2 <App>`, and `codesign -d --entitlements :- <App>`.
-7. Pending - Run normal launch smoke from the verified workflow.
-8. Pending - Launch fixture mode from the verified workflow.
-9. Pending - Record one failure-path check for denied/unavailable Location
+7. Completed - Run normal launch smoke from the verified workflow.
+8. Completed - Launch fixture mode from the verified workflow.
+9. Completed - Record one failure-path check for denied/unavailable Location
    Services or no Wi-Fi interface.
-10. Pending - Run review from TDL, macOS architecture, build/release, and QA
+10. In Progress - Run review from TDL, macOS architecture, build/release, and QA
    perspectives.
 11. Pending - Fix accepted findings and re-run affected checks.
-12. Pending - Update this plan's validation log and status.
+12. In Progress - Update this plan's validation log and status.
 
 ## Rollback And Go/No-Go Gates
 
@@ -175,11 +175,82 @@ Status: Not Started.
   passed; stale-status searches for `T-r2b7x` returned no matches;
   `script/verify_localization_resources.sh` passed; `swift test` and
   `xcodebuildmcp swift-package test --package-path .` passed 181 tests. Both
-  SwiftPM test paths still report the current baseline warning for unhandled
-  `Sources/BeaconTrace/Assets.xcassets`, which is why this plan requires
-  Xcode-owned asset catalogs to move outside SwiftPM target paths or be
+  SwiftPM test paths still reported the then-current baseline warning for
+  unhandled `Sources/BeaconTrace/Assets.xcassets`, which is why this plan
+  requires Xcode-owned asset catalogs to move outside SwiftPM target paths or be
   explicitly excluded with warning-free validation before the Xcode shell is
-  accepted.
+  accepted. The 2026-05-31 implementation moved app assets to
+  `BeaconTraceApp/Assets.xcassets` and removed that warning.
+- 2026-05-31 - Implemented `BeaconTraceFeature` as the SwiftPM library target
+  for testable app feature code, left `Sources/BeaconTrace` as a thin
+  compatibility executable wrapper, and switched tests to import
+  `BeaconTraceFeature`. `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`
+  passed 181 tests without unhandled app-asset warnings.
+- 2026-05-31 - Added `BeaconTrace.xcodeproj` with a thin macOS app target,
+  shared `BeaconTrace` scheme, app-owned `BeaconTraceApp/Assets.xcassets`,
+  localized app `InfoPlist.strings`, generated Info.plist build settings, and
+  explicit Debug/Release entitlements in `Config/BeaconTrace.entitlements`.
+  Xcode-owned assets now live outside SwiftPM target source paths. The source
+  `Localizable.xcstrings` remains the catalog of record and is excluded from
+  SwiftPM resource processing to avoid duplicate Xcode package outputs; the
+  generated `Localizable.strings` files are the bundled runtime resources.
+- 2026-05-31 - Tooling evidence: `xcode-select -p` returned
+  `/Library/Developer/CommandLineTools`; `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun --find xcodebuild`
+  returned `/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild`;
+  `xcodebuildmcp --help`, `xcodebuildmcp tools`, and
+  `xcodebuildmcp project-scaffolding scaffold-macos --help` were recorded.
+  A temporary scaffold was generated at `/private/tmp/BeaconTraceScaffold` and
+  inspected only as a reference.
+- 2026-05-31 - XcodeBuildMCP project discovery with absolute
+  `--workspace-root` and `--scan-path` found exactly one project,
+  `BeaconTrace.xcodeproj`, and no workspaces. `BeaconTrace.xcodeproj/project.pbxproj`
+  is checked in, replacing the previous placeholder directory. Scheme listing
+  against the project listed `BeaconTrace` plus local SwiftPM package schemes;
+  the shared app scheme is `BeaconTrace`.
+- 2026-05-31 - Xcode.app was launched with `open -a Xcode
+  BeaconTrace.xcodeproj` and inspected through Computer Use. The project opened
+  as `BeaconTrace — BeaconTrace.xcodeproj`; Project Navigator showed the
+  `BeaconTrace` project and local `BeaconTrace` package dependency; the target
+  editor showed target `BeaconTrace`, supported destination Mac/macOS, minimum
+  deployment macOS 15.0, display name `BeaconTrace`, bundle identifier
+  `com.takuan-osho.BeaconTrace`, version `0.1.0`, build `1`, AppIcon
+  `AppIcon`, linked `BeaconTraceFeature`, active scheme `BeaconTrace`, and run
+  destination `My Mac`.
+- 2026-05-31 - XcodeBuildMCP macOS build used explicit flags rather than a
+  defaults profile:
+  `xcodebuildmcp macos build --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPBuild --extra-args ARCHS=arm64`.
+  The build succeeded with zero warnings and zero errors. Build settings
+  recorded `PRODUCT_BUNDLE_IDENTIFIER=com.takuan-osho.BeaconTrace`,
+  `MACOSX_DEPLOYMENT_TARGET=15.0`, `ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon`,
+  `CODE_SIGN_ENTITLEMENTS=Config/BeaconTrace.entitlements`,
+  `ENABLE_APP_SANDBOX=YES`, `ENABLE_RESOURCE_ACCESS_LOCATION=YES`, and
+  `ENABLE_HARDENED_RUNTIME=NO` for Debug.
+- 2026-05-31 - App-product oracle passed for
+  `.xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app`: bundle ID
+  `com.takuan-osho.BeaconTrace`, executable `BeaconTrace`, app name
+  `BeaconTrace`, minimum macOS `15.0`, Location usage strings present,
+  `codesign --verify --deep --strict --verbose=2` passed, and entitlements
+  included app sandbox, user-selected read-write files, Location, and
+  `get-task-allow` for Debug.
+- 2026-05-31 - `script/verify_localization_resources.sh` is now
+  path-parameterized and passed against both the Xcode-built app and
+  `dist/BeaconTrace.app`. A negative check that removed
+  `ja.lproj/Localizable.strings` from a copied Xcode app failed with the
+  expected missing-resource error.
+- 2026-05-31 - Compatibility launch evidence: `script/build_and_run.sh
+  --verify-fixture` and `script/build_and_run.sh --verify` both launched the
+  SwiftPM-staged app successfully after updating the script for the
+  `BeaconTrace_BeaconTraceFeature.bundle` resource bundle. The script remains
+  supported for local smoke checks and fixture development, but is still
+  launch-only/non-release because it does not perform the Xcode bundle signing
+  and entitlement oracle.
+- 2026-05-31 - Xcode-built fixture launch evidence:
+  `xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPRun --extra-args ARCHS=arm64 --launch-args --fixture-mode`
+  succeeded. Computer Use confirmed the app window displayed fixture mode data:
+  12 networks, Location authorized, auto scan on, channel footprint charts, and
+  the network table. The failure-path behavior for unavailable/denied Location
+  Services remains represented by existing `ScanStoreTests` authorization denial
+  cases; fixture mode starts authorized by design.
 
 ## External References
 

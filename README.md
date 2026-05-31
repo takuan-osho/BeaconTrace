@@ -77,12 +77,24 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 Tests are written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/). The local Command Line Tools developer directory cannot build this package reliably, which is why a full Xcode install is required.
 
+### Xcode app
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  xcodebuild -project BeaconTrace.xcodeproj -scheme BeaconTrace -configuration Debug build
+```
+
+The checked-in Xcode project owns the macOS app product settings, AppIcon placeholder, localized `InfoPlist.strings`, signing entitlements, and shared `BeaconTrace` scheme. The app target is intentionally thin and imports the local `BeaconTraceFeature` SwiftPM product. `script/build_and_run.sh` remains a supported SwiftPM staging path for local smoke checks, but it is not a release packaging path.
+
 ### Project layout
 
 ```
 Sources/
   BeaconTraceCore/      # Pure logic: models, IE parsers, channel plan, analysis
-  BeaconTrace/          # App: SwiftUI views, stores, services, scheduler
+  BeaconTraceFeature/   # Testable app feature code: SwiftUI views, stores, services
+  BeaconTrace/          # SwiftPM compatibility executable wrapper
+BeaconTraceApp/         # Xcode app shell, app assets, localized InfoPlist strings
+Config/                 # Xcode build settings and entitlements
 Tests/
   BeaconTraceTests/     # Swift Testing suites
 script/                 # build_and_run.sh and verification helpers

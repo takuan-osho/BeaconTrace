@@ -38,7 +38,7 @@ The current repository has:
   and scanning protocols.
 - `Sources/BeaconTrace` for the SwiftUI app, stores, views, CoreWLAN service,
   Location Services service, CSV export, resources, and app entry point.
-- `Sources/BeaconTrace/Resources` with `Localizable.xcstrings`,
+- `Sources/BeaconTraceFeature/Resources` with `Localizable.xcstrings`,
   generated `Localizable.strings`, and localized `InfoPlist.strings`.
 - `script/build_and_run.sh`, which builds with SwiftPM, stages
   `dist/BeaconTrace.app`, writes a generated `Info.plist`, copies resources,

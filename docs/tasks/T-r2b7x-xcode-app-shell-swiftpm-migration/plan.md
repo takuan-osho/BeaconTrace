@@ -316,6 +316,20 @@ Status: Completed.
   listed the Swift Testing suite, and the same command without
   `-enumerate-tests` passed. `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`
   also passed 181 tests.
+- 2026-05-31 - Third review found that the `BeaconTraceTests` Release
+  configuration inherited `Debug.xcconfig`, which made direct Release test
+  target settings look like ordinary Debug settings. Added
+  `Config/TestRelease.xcconfig` and pointed only the test bundle's Release
+  configuration at it. The setting is intentionally test-bundle-specific:
+  optimized, locally signed, testability-enabled, and not a substitute for the
+  app target's Developer ID Release signing/notarization path. Verified
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project BeaconTrace.xcodeproj -target BeaconTraceTests -configuration Release -showBuildSettings`
+  reports `SWIFT_OPTIMIZATION_LEVEL=-O`, `ENABLE_TESTABILITY=YES`, local
+  signing, no hardened runtime, and macOS 15.0. Direct
+  `xcodebuild -target BeaconTraceTests -configuration Release build` is not a
+  validation gate because the package products used by `@testable` tests are
+  not built with testability in that invocation; the supported Xcode test gate
+  remains the shared `BeaconTrace` scheme's Debug test action.
 
 ## External References
 

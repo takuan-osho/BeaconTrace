@@ -24,6 +24,7 @@
 				Debug.xcconfig,
 				Release.xcconfig,
 				Shared.xcconfig,
+				TestRelease.xcconfig,
 			);
 			target = 8BC2655B2DEDD3F400F279A4 /* BeaconTrace */;
 		};
@@ -285,7 +286,7 @@
 		8B92A42C2DEEF780003A1001 /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReferenceAnchor = 8B90D1BC2DEE373300FBD189 /* Config */;
-			baseConfigurationReferenceRelativePath = Debug.xcconfig;
+			baseConfigurationReferenceRelativePath = TestRelease.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				GENERATE_INFOPLIST_FILE = YES;

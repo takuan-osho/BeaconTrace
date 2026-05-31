@@ -92,8 +92,9 @@ Status: Completed.
    compatibility wrapper only after the Xcode path is validated.
 2. Completed - Update README development instructions with both current and new
    validated paths.
-3. Completed - Do not update `.codex/environments/environment.toml`; the Run
-   action should move from SwiftPM staging to Xcode build/run.
+3. Completed - Do not update `.codex/environments/environment.toml`; the Codex
+   Run action remains on the SwiftPM staging path until a separate change moves
+   it to Xcode build/run.
 4. Completed - Document any temporary differences between SwiftPM-staged and
    Xcode-built app bundles.
 5. Completed - Treat `script/build_and_run.sh` as launch-only/non-release unless
@@ -163,6 +164,8 @@ Status: Completed.
   results.
 - The shared `BeaconTrace` Xcode scheme has a test action that runs the existing
   Swift Testing suite from Xcode.
+- Xcode Preview opens from the checked-in app project and renders the
+  fixture-backed preview.
 - Release readiness is not overstated; Release records Developer ID and
   hardened-runtime policy but is not claimed notarization-ready.
 - Rollback gates are satisfied before the next migration phase proceeds.
@@ -242,7 +245,9 @@ Status: Completed.
   `script/verify_localization_resources.sh .xcode-derived/MCPBuild/Build/Products/Debug/BeaconTrace.app`;
   `script/build_and_run.sh --verify-fixture`;
   `script/build_and_run.sh --verify`;
+  `script/build_and_run.sh --verify-location-denied`;
   `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPRun --extra-args ARCHS=arm64 --launch-args --fixture-mode --output json`;
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPDenied --extra-args ARCHS=arm64 --launch-args --simulate-location-denied --output json`;
   and `open -a Xcode BeaconTrace.xcodeproj` followed by Computer Use
   inspection. The negative localization check copied the Xcode app to
   `/private/tmp/BeaconTraceLocalizationNegative.app`, removed
@@ -289,10 +294,13 @@ Status: Completed.
   `xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPRun --extra-args ARCHS=arm64 --launch-args --fixture-mode`
   succeeded. Computer Use confirmed the app window displayed fixture mode data:
   12 networks, Location authorized, auto scan on, channel footprint charts, and
-  the network table. Runtime failure-path evidence uses
-  `--simulate-location-denied` / `--verify-location-denied`; Computer Use
-  confirmed the SwiftPM-staged app displayed `権限が必要` and
-  `位置情報: 拒否` without changing the host Mac's real privacy settings.
+  the network table. Xcode-built runtime failure-path evidence:
+  `xcodebuildmcp macos build-and-run --project-path BeaconTrace.xcodeproj --scheme BeaconTrace --configuration Debug --derived-data-path .xcode-derived/MCPDenied --extra-args ARCHS=arm64 --launch-args --simulate-location-denied --output json`
+  succeeded with bundle ID `com.takuan-osho.BeaconTrace` and no diagnostics.
+  The SwiftPM-staged compatibility path also passed
+  `script/build_and_run.sh --verify-location-denied`, and Computer Use
+  previously confirmed that denied-location simulation can display
+  `権限が必要` without changing the host Mac's real privacy settings.
 - 2026-05-31 - Xcode preview evidence: `BeaconTraceApp/BeaconTracePreview.swift`
   contains the app-target-only `#Preview("Fixture Networks")` entry point, and
   `Sources/BeaconTraceFeature/Preview/BeaconTraceContentPreview.swift` provides

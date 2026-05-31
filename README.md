@@ -35,7 +35,7 @@ I discovered that macOS-native technologies (e.g. CoreWLAN) can analyze Wi-Fi in
 ## Requirements
 
 - macOS 15 (Sequoia) or later
-- Xcode 16+ installed at `/Applications/Xcode.app` (the script falls back to this automatically)
+- Xcode with Swift 6.2 or later installed at `/Applications/Xcode.app` (the script falls back to this automatically)
 - A Mac with a working Wi-Fi interface (or use fixture mode)
 
 ## Quick start
@@ -59,7 +59,7 @@ On first launch, macOS will ask for Location permission. BeaconTrace needs it so
 ./script/build_and_run.sh --fixture   # launch with synthetic networks (no real Wi-Fi needed)
 ./script/build_and_run.sh --logs      # launch and stream process logs
 ./script/build_and_run.sh --telemetry # launch and stream OSLog subsystem logs
-./script/build_and_run.sh --debug     # launch the staged binary under lldb
+./script/build_and_run.sh --debug     # open the staged binary in lldb
 ./script/build_and_run.sh --verify    # launch and confirm the process is alive
 ```
 

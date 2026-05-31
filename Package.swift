@@ -10,6 +10,7 @@ let package = Package(
     ],
     products: [
         .library(name: "BeaconTraceCore", targets: ["BeaconTraceCore"]),
+        .library(name: "BeaconTraceFeature", targets: ["BeaconTraceFeature"]),
         .executable(name: "BeaconTrace", targets: ["BeaconTrace"])
     ],
     targets: [
@@ -20,10 +21,10 @@ let package = Package(
                 .enableUpcomingFeature("ExistentialAny")
             ]
         ),
-        .executableTarget(
-            name: "BeaconTrace",
+        .target(
+            name: "BeaconTraceFeature",
             dependencies: ["BeaconTraceCore"],
-            path: "Sources/BeaconTrace",
+            path: "Sources/BeaconTraceFeature",
             resources: [
                 .process("Resources")
             ],
@@ -31,9 +32,17 @@ let package = Package(
                 .enableUpcomingFeature("ExistentialAny")
             ]
         ),
+        .executableTarget(
+            name: "BeaconTrace",
+            dependencies: ["BeaconTraceFeature"],
+            path: "Sources/BeaconTrace",
+            swiftSettings: [
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
         .testTarget(
             name: "BeaconTraceTests",
-            dependencies: ["BeaconTraceCore", "BeaconTrace"],
+            dependencies: ["BeaconTraceCore", "BeaconTraceFeature"],
             path: "Tests/BeaconTraceTests"
         )
     ]

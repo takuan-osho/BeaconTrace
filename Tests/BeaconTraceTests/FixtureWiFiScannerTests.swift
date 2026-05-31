@@ -1,4 +1,4 @@
-@testable import BeaconTrace
+@testable import BeaconTraceFeature
 import BeaconTraceCore
 import Testing
 

@@ -1,4 +1,4 @@
-@testable import BeaconTrace
+@testable import BeaconTraceFeature
 import BeaconTraceCore
 import Foundation
 import Testing
@@ -395,7 +395,7 @@ struct LocalizationCatalogTests {
     }
 
     private func beaconTraceCallSites() throws -> [BeaconTraceCallSite] {
-        let sourceRoot = repositoryRoot.appending(path: "Sources/BeaconTrace")
+        let sourceRoot = repositoryRoot.appending(path: "Sources/BeaconTraceFeature")
         let swiftFiles = FileManager.default.enumerator(at: sourceRoot, includingPropertiesForKeys: nil)?
             .compactMap { $0 as? URL }
             .filter { $0.pathExtension == "swift" } ?? []
@@ -423,7 +423,7 @@ struct LocalizationCatalogTests {
 
     private func loadCatalog() throws -> StringCatalog {
         let catalogURL = repositoryRoot
-            .appending(path: "Sources/BeaconTrace/Resources/Localizable.xcstrings")
+            .appending(path: "Sources/BeaconTraceFeature/Resources/Localizable.xcstrings")
         let data = try Data(contentsOf: catalogURL)
         return try JSONDecoder().decode(StringCatalog.self, from: data)
     }
@@ -444,7 +444,7 @@ struct LocalizationCatalogTests {
 
     private func loadStringsFile(locale: String) throws -> [String: String] {
         let stringsURL = repositoryRoot
-            .appending(path: "Sources/BeaconTrace/Resources/\(locale).lproj/Localizable.strings")
+            .appending(path: "Sources/BeaconTraceFeature/Resources/\(locale).lproj/Localizable.strings")
         let source = try String(contentsOf: stringsURL, encoding: .utf8)
         let pattern = #"^\s*"([^"]+)"\s*=\s*"((?:\\"|[^"])*)";"#
         let regex = try NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])

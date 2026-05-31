@@ -16,7 +16,7 @@
 - **Related ADRs**: [ADR-ifyc8](ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - **Tasks**: [T-r2b7x](../tasks/T-r2b7x-xcode-app-shell-swiftpm-migration/design.md)
 - **Issue**: N/A - No issue linked
-- **PR**: N/A - Not yet submitted
+- **PR**: [#14](https://github.com/takuan-osho/BeaconTrace/pull/14) - TDL documentation
 
 ## Context
 

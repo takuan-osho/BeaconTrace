@@ -59,7 +59,7 @@ On first launch, macOS will ask for Location permission. BeaconTrace needs it so
 ./script/build_and_run.sh --fixture   # launch with synthetic networks (no real Wi-Fi needed)
 ./script/build_and_run.sh --logs      # launch and stream process logs
 ./script/build_and_run.sh --telemetry # launch and stream OSLog subsystem logs
-./script/build_and_run.sh --debug     # attach lldb
+./script/build_and_run.sh --debug     # launch the staged binary under lldb
 ./script/build_and_run.sh --verify    # launch and confirm the process is alive
 ```
 

@@ -112,17 +112,18 @@ Status: Completed.
    placeholder projects.
 4. Completed - Run XcodeBuildMCP scheme listing.
 5. Completed - Build the Xcode app target.
-6. Completed - Inspect built bundle metadata and entitlements with `PlistBuddy`,
+6. Completed - Run Xcode scheme tests through the shared `BeaconTrace` scheme.
+7. Completed - Inspect built bundle metadata and entitlements with `PlistBuddy`,
    `plutil`, XcodeBuildMCP build settings, `codesign --verify --deep --strict
    --verbose=2 <App>`, and `codesign -d --entitlements :- <App>`.
-7. Completed - Run normal launch smoke from the verified workflow.
-8. Completed - Launch fixture mode from the verified workflow.
-9. Completed - Record one failure-path check for denied/unavailable Location
+8. Completed - Run normal launch smoke from the verified workflow.
+9. Completed - Launch fixture mode from the verified workflow.
+10. Completed - Record one failure-path check for denied/unavailable Location
    Services or no Wi-Fi interface.
-10. Completed - Run review from TDL, macOS architecture, build/release, and QA
+11. Completed - Run review from TDL, macOS architecture, build/release, and QA
    perspectives.
-11. Completed - Fix accepted findings and re-run affected checks.
-12. Completed - Update this plan's validation log and status.
+12. Completed - Fix accepted findings and re-run affected checks.
+13. Completed - Update this plan's validation log and status.
 
 ## Rollback And Go/No-Go Gates
 
@@ -160,6 +161,8 @@ Status: Completed.
   path after verification.
 - XcodeBuildMCP discovery and scheme/build commands are documented with
   results.
+- The shared `BeaconTrace` Xcode scheme has a test action that runs the existing
+  Swift Testing suite from Xcode.
 - Release readiness is not overstated; Release records Developer ID and
   hardened-runtime policy but is not claimed notarization-ready.
 - Rollback gates are satisfied before the next migration phase proceeds.
@@ -298,6 +301,13 @@ Status: Completed.
   `BeaconTrace`, destination `My Mac`, and Computer Use confirmed the Preview
   Canvas rendered `Fixture Networks` with fixture scan data after Debug was
   made explicitly `-Onone`.
+- 2026-05-31 - Second review found that the shared `BeaconTrace` scheme had no
+  test action. Added a native `BeaconTraceTests` Xcode test bundle that points
+  at the existing `Tests` folder and links the local `BeaconTraceCore` and
+  `BeaconTraceFeature` SwiftPM products. `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild test -project BeaconTrace.xcodeproj -scheme BeaconTrace -destination 'platform=macOS,arch=arm64' -enumerate-tests`
+  listed the Swift Testing suite, and the same command without
+  `-enumerate-tests` passed. `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`
+  also passed 181 tests.
 
 ## External References
 

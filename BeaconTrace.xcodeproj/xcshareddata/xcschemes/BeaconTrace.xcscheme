@@ -28,6 +28,28 @@
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8B92A4272DEEF780003A1001"
+               BuildableName = "BeaconTraceTests.xctest"
+               BlueprintName = "BeaconTraceTests"
+               ReferencedContainer = "container:BeaconTrace.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "8BC2655B2DEDD3F400F279A4"
+            BuildableName = "BeaconTrace.app"
+            BlueprintName = "BeaconTrace"
+            ReferencedContainer = "container:BeaconTrace.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

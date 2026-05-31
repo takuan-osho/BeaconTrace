@@ -6,7 +6,7 @@
 - **Type**: Task Design
 - **Owner**: BeaconTrace maintainers and implementation agents
 - **Reviewers**: macOS architecture reviewer, build/release reviewer, TDL reviewer, QA reviewer
-- **Status**: In Progress
+- **Status**: Completed
 - **Date**: 2026-05-29
 
 ## Links
@@ -16,7 +16,7 @@
 - **Related ADRs**: [ADR-q4h8s](../../adr/ADR-q4h8s-xcode-app-shell-swiftpm-modules.md), [ADR-ifyc8](../../adr/ADR-ifyc8-native-macos-wifi-analyzer-architecture.md)
 - **Tasks**: [T-r2b7x plan](plan.md)
 - **Issue**: N/A - No issue linked
-- **PR**: N/A - Not yet submitted
+- **PR**: N/A - Implementation is local on `dev/implement-xcode-swiftpm-integration`
 
 ## Objective
 

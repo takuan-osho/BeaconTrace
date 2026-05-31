@@ -25,6 +25,9 @@ let package = Package(
             name: "BeaconTraceFeature",
             dependencies: ["BeaconTraceCore"],
             path: "Sources/BeaconTraceFeature",
+            exclude: [
+                "Resources/Localizable.xcstrings"
+            ],
             resources: [
                 .process("Resources")
             ],

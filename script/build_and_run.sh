@@ -26,7 +26,7 @@ pkill -x "$APP_NAME" >/dev/null 2>&1 || true
 swift build
 BUILD_DIR="$(swift build --show-bin-path)"
 BUILD_BINARY="$BUILD_DIR/$APP_NAME"
-RESOURCE_BUNDLE="$BUILD_DIR/${APP_NAME}_${APP_NAME}.bundle"
+RESOURCE_BUNDLE="$BUILD_DIR/${APP_NAME}_${APP_NAME}Feature.bundle"
 
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_MACOS" "$APP_RESOURCES"
@@ -36,6 +36,9 @@ chmod +x "$APP_BINARY"
 if [[ -d "$RESOURCE_BUNDLE" ]]; then
   cp -R "$RESOURCE_BUNDLE" "$APP_RESOURCES/"
   find "$RESOURCE_BUNDLE" -maxdepth 1 -name "*.lproj" -type d -exec cp -R {} "$APP_RESOURCES/" \;
+else
+  echo "missing feature resource bundle: $RESOURCE_BUNDLE" >&2
+  exit 1
 fi
 
 cat >"$INFO_PLIST" <<PLIST
